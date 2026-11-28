@@ -1,0 +1,71 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_ar_arca_status_monitor_pos
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-28 02:48+0000\n"
+"PO-Revision-Date: 2026-11-28 02:48+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: l10n_ar_arca_status_monitor_pos
+#. odoo-javascript
+#: code:addons/l10n_ar_arca_status_monitor_pos/static/src/app/payment_screen/payment_screen.js:0
+msgid ""
+"ARCA is not responding (this is not a point of sale problem). If you "
+"validate this sale with an electronic invoice, it cannot be registered until"
+" ARCA responds. Try again in a few minutes or ask your supervisor."
+msgstr ""
+
+#. module: l10n_ar_arca_status_monitor_pos
+#. odoo-javascript
+#: code:addons/l10n_ar_arca_status_monitor_pos/static/src/app/payment_screen/payment_screen.js:0
+msgid ""
+"ARCA is not responding (this is not a point of sale problem). If you "
+"validate this sale with an electronic invoice, it cannot be registered until"
+" ARCA responds. Try again in a few minutes, ask your supervisor, or turn on "
+"the invoicing contingency."
+msgstr ""
+
+#. module: l10n_ar_arca_status_monitor_pos
+#. odoo-javascript
+#: code:addons/l10n_ar_arca_status_monitor_pos/static/src/app/payment_screen/payment_screen.js:0
+msgid ""
+"ARCA is responding slowly: the invoice may take a few more seconds to be "
+"issued. If it fails, try again in a few minutes."
+msgstr ""
+
+#. module: l10n_ar_arca_status_monitor_pos
+#: model:ir.model,name:l10n_ar_arca_status_monitor_pos.model_arca_service_status
+msgid "ARCA service status"
+msgstr ""
+
+#. module: l10n_ar_arca_status_monitor_pos
+#. odoo-javascript
+#: code:addons/l10n_ar_arca_status_monitor_pos/static/src/app/arca_status_indicator/arca_status_indicator.xml:0
+msgid "Close"
+msgstr ""
+
+#. module: l10n_ar_arca_status_monitor_pos
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor_pos.field_arca_service_status__display_name
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor_pos.field_pos_config__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: l10n_ar_arca_status_monitor_pos
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor_pos.field_arca_service_status__id
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor_pos.field_pos_config__id
+msgid "ID"
+msgstr ""
+
+#. module: l10n_ar_arca_status_monitor_pos
+#: model:ir.model,name:l10n_ar_arca_status_monitor_pos.model_pos_config
+msgid "Point of Sale Configuration"
+msgstr ""
