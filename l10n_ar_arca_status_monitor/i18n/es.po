@@ -1,0 +1,795 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* l10n_ar_arca_status_monitor
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-28 03:07+0000\n"
+"PO-Revision-Date: 2026-11-28 03:07+0000\n"
+"Last-Translator: Zinapsia\n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: l10n_ar_arca_status_monitor
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.view_move_form
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.view_sale_advance_payment_inv
+msgid "<i class=\"fa fa-exclamation-triangle mt-1\" title=\"ARCA\"/>"
+msgstr "<i class=\"fa fa-exclamation-triangle mt-1\" title=\"ARCA\"/>"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "A real request to ARCA failed at %(time)s"
+msgstr "Un pedido real a ARCA falló a las %(time)s"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model,name:l10n_ar_arca_status_monitor.model_l10n_ar_afipws_connection
+msgid "ARCA Webservice Connection"
+msgstr "Conexión del webservice de ARCA"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "ARCA check requested. The status will be updated in a few seconds."
+msgstr ""
+"Se pidió un chequeo de ARCA. El estado se va a actualizar en unos segundos."
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "ARCA is not responding (electronic invoicing)."
+msgstr "ARCA no está respondiendo (factura electrónica)."
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "ARCA is not responding."
+msgstr "ARCA no está respondiendo."
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "ARCA is responding slowly."
+msgstr "ARCA está respondiendo con demoras."
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid ""
+"ARCA is responding, but slower than usual. Invoices can be confirmed; if one"
+" fails, try again in a few minutes."
+msgstr ""
+"ARCA responde, pero más lento de lo normal. Las facturas se pueden "
+"confirmar; si alguna falla, reintentá en unos minutos."
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.actions.act_window,name:l10n_ar_arca_status_monitor.action_arca_service_incident
+msgid "ARCA server incidents"
+msgstr "Incidentes de servidores ARCA"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+#: model:ir.actions.act_window,name:l10n_ar_arca_status_monitor.action_arca_service_status
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.res_config_settings_view_form
+msgid "ARCA server status"
+msgstr "Estado servidores ARCA"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_res_config_settings__l10n_ar_arca_status_enabled
+msgid "ARCA server status monitor"
+msgstr "Monitor de estado de servidores ARCA"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid ""
+"ARCA servers are not responding. This is not an Odoo problem. Electronic "
+"invoices cannot be confirmed until ARCA is back to normal."
+msgstr ""
+"Los servidores de ARCA no responden. No es un problema de Odoo. Las facturas"
+" electrónicas no se van a poder confirmar hasta que ARCA se normalice."
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid ""
+"ARCA servers are not responding. This is not an Odoo problem: this invoice "
+"cannot be confirmed until ARCA is back to normal. You can leave it in draft "
+"and confirm it later."
+msgstr ""
+"Los servidores de ARCA no responden. No es un problema de Odoo: esta factura"
+" no se va a poder confirmar hasta que ARCA se normalice. Podés dejarla en "
+"borrador y confirmarla más tarde."
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid ""
+"ARCA servers have not been responding since %(time)s. This is not an Odoo "
+"problem. Electronic invoices cannot be confirmed until ARCA is back to "
+"normal."
+msgstr ""
+"Los servidores de ARCA no responden desde las %(time)s. No es un problema de"
+" Odoo. Las facturas electrónicas no se van a poder confirmar hasta que ARCA "
+"se normalice."
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid ""
+"ARCA servers have not been responding since %(time)s. This is not an Odoo "
+"problem: this invoice cannot be confirmed until ARCA is back to normal. You "
+"can leave it in draft and confirm it later."
+msgstr ""
+"Desde las %(time)s los servidores de ARCA no responden. No es un problema de"
+" Odoo: esta factura no se va a poder confirmar hasta que ARCA se normalice. "
+"Podés dejarla en borrador y confirmarla más tarde."
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model,name:l10n_ar_arca_status_monitor.model_arca_service_incident
+msgid "ARCA service incident"
+msgstr "Incidente de servicio ARCA"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model,name:l10n_ar_arca_status_monitor.model_arca_service_status
+msgid "ARCA service status"
+msgstr "Estado de servicio ARCA"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_account_bank_statement_line__l10n_ar_arca_status_alert
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_account_move__l10n_ar_arca_status_alert
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_sale_advance_payment_inv__l10n_ar_arca_status_alert
+msgid "ARCA status alert"
+msgstr "Aviso de estado de ARCA"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_account_bank_statement_line__l10n_ar_arca_status_message
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_account_move__l10n_ar_arca_status_message
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_sale_advance_payment_inv__l10n_ar_arca_status_message
+msgid "ARCA status alert message"
+msgstr "Mensaje del aviso de estado de ARCA"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_account_bank_statement_line__l10n_ar_arca_status_title
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_account_move__l10n_ar_arca_status_title
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_sale_advance_payment_inv__l10n_ar_arca_status_title
+msgid "ARCA status alert title"
+msgstr "Título del aviso de estado de ARCA"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "ARCA · No data"
+msgstr "ARCA · Sin datos"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "ARCA · Not responding"
+msgstr "ARCA · No responde"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "ARCA · Operational"
+msgstr "ARCA · Operativo"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "ARCA · Slow"
+msgstr "ARCA · Con demoras"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.actions.server,name:l10n_ar_arca_status_monitor.ir_cron_arca_status_check_ir_actions_server
+msgid "ARCA: check server status"
+msgstr "ARCA: verificar estado de servidores"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.actions.server,name:l10n_ar_arca_status_monitor.ir_cron_arca_status_cleanup_ir_actions_server
+msgid "ARCA: delete old server incidents"
+msgstr "ARCA: borrar incidentes viejos de servidores"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "All ARCA services in use are responding normally."
+msgstr "Todos los servicios de ARCA en uso responden con normalidad."
+
+#. module: l10n_ar_arca_status_monitor
+#: model_terms:ir.actions.act_window,help:l10n_ar_arca_status_monitor.action_arca_service_incident
+msgid ""
+"An incident is opened when an ARCA service stops responding normally and "
+"closed when it recovers."
+msgstr ""
+"Se abre un incidente cuando un servicio de ARCA deja de responder con "
+"normalidad y se cierra cuando se recupera."
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__app_server
+msgid "App server"
+msgstr "Servidor de aplicación"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__auth_server
+msgid "Auth server"
+msgstr "Servidor de autenticación"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_status__service__wsaa
+msgid "Authentication (WSAA)"
+msgstr "Autenticación (WSAA)"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_res_config_settings__l10n_ar_arca_status_outage_behavior
+msgid "Behavior when ARCA is not responding"
+msgstr "Comportamiento cuando ARCA no responde"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_res_config_settings__l10n_ar_arca_status_interval
+msgid "Check interval (min)"
+msgstr "Intervalo de chequeo (min)"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_res_config_settings__l10n_ar_arca_status_recovery_interval
+msgid "Check interval while ARCA has problems (min)"
+msgstr "Intervalo de chequeo mientras ARCA tiene problemas (min)"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-javascript
+#: code:addons/l10n_ar_arca_status_monitor/static/src/components/arca_status_panel/arca_status_panel.xml:0
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_status_view_form
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_status_view_list
+msgid "Check now"
+msgstr "Verificar ahora"
+
+#. module: l10n_ar_arca_status_monitor
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.res_config_settings_view_form
+msgid ""
+"Check the ARCA web services in use and warn users when ARCA is not "
+"responding"
+msgstr ""
+"Verifica los web services de ARCA en uso y avisa a los usuarios cuando ARCA "
+"no responde"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-javascript
+#: code:addons/l10n_ar_arca_status_monitor/static/src/components/arca_status_panel/arca_status_panel.xml:0
+msgid "Checking…"
+msgstr "Verificando…"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_status__state_reason__components
+msgid "Component with errors"
+msgstr "Componente con errores"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model,name:l10n_ar_arca_status_monitor.model_res_config_settings
+msgid "Config Settings"
+msgstr "Ajustes de configuración"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__consecutive_failures
+msgid "Consecutive failures"
+msgstr "Fallos consecutivos"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_incident__create_uid
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__create_uid
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_incident__create_date
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__create_date
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__db_server
+msgid "DB server"
+msgstr "Servidor de base de datos"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__account_move__l10n_ar_arca_status_alert__danger
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__sale_advance_payment_inv__l10n_ar_arca_status_alert__danger
+msgid "Danger"
+msgstr "Peligro"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_incident__origin
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_incident_view_search
+msgid "Detected by"
+msgstr "Detectado por"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_account_move__display_name
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_incident__display_name
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__display_name
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_l10n_ar_afipws_connection__display_name
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_sale_advance_payment_inv__display_name
+msgid "Display Name"
+msgstr "Nombre en pantalla"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_incident__duration
+msgid "Duration (hours)"
+msgstr "Duración (horas)"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_status__service__wsfe
+msgid "Electronic invoice (WSFE)"
+msgstr "Factura electrónica (WSFE)"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_incident__date_end
+msgid "End"
+msgstr "Fin"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_incident__environment
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__environment
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_incident_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_status_view_search
+msgid "Environment"
+msgstr "Ambiente"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "Environment: %(environment)s · Only services in use"
+msgstr "Ambiente: %(environment)s · Solo servicios en uso"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_status__service__wsfex
+msgid "Export invoice (WSFEX)"
+msgstr "Factura de exportación (WSFEX)"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_status__state_reason__request
+msgid "Failed real request"
+msgstr "Pedido real fallido"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_status__service__wsbfe
+msgid "Fiscal bond (WSBFE)"
+msgstr "Bono fiscal (WSBFE)"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_account_move__id
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_incident__id
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__id
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_l10n_ar_afipws_connection__id
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_res_config_settings__id
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_sale_advance_payment_inv__id
+msgid "ID"
+msgstr "ID"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__in_use
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_status_view_search
+msgid "In use"
+msgstr "En uso"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__incident_ids
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_status_view_form
+msgid "Incidents"
+msgstr "Incidentes"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_status__service__wscdc
+msgid "Invoice verification (WSCDC)"
+msgstr "Constatación de comprobantes (WSCDC)"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_status__service__wsmtxca
+msgid "Invoice with item detail (WSMTXCA)"
+msgstr "Factura con detalle de ítems (WSMTXCA)"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model,name:l10n_ar_arca_status_monitor.model_account_move
+msgid "Journal Entry"
+msgstr "Asiento contable"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__last_ok
+msgid "Last OK check"
+msgstr "Último chequeo correcto"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_incident__write_uid
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__write_uid
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_incident__write_date
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__write_date
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__last_check
+msgid "Last check"
+msgstr "Último chequeo"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "Last check %(time)s"
+msgstr "Último chequeo %(time)s"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__last_error
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_status_view_form
+msgid "Last error"
+msgstr "Último error"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__passive_failure_date
+msgid "Last failed real request"
+msgstr "Último pedido real fallido"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,help:l10n_ar_arca_status_monitor.field_arca_service_status__passive_failure_date
+msgid ""
+"Last time a real request to ARCA (for example asking for an invoice CAE) "
+"failed because of a connection problem."
+msgstr ""
+"Última vez que un pedido real a ARCA (por ejemplo, pedir el CAE de una "
+"factura) falló por un problema de conexión."
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__last_origin
+msgid "Last update by"
+msgstr "Última actualización por"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_incident__origin__manual
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_status__last_origin__manual
+msgid "Manual check"
+msgstr "Chequeo manual"
+
+#. module: l10n_ar_arca_status_monitor
+#: model_terms:ir.actions.act_window,help:l10n_ar_arca_status_monitor.action_arca_service_incident
+msgid "No ARCA incident recorded"
+msgstr "No hay incidentes de ARCA registrados"
+
+#. module: l10n_ar_arca_status_monitor
+#: model_terms:ir.actions.act_window,help:l10n_ar_arca_status_monitor.action_arca_service_status
+msgid "No ARCA server has been checked yet"
+msgstr "Todavía no se verificó ningún servidor de ARCA"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "No ARCA web service is in use in this environment."
+msgstr "No hay ningún web service de ARCA en uso en este ambiente."
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_status__state__unknown
+msgid "No data"
+msgstr "Sin datos"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_status__state_reason__no_response
+msgid "No response"
+msgstr "Sin respuesta"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "No response in %(count)s consecutive checks"
+msgstr "Sin respuesta en %(count)s chequeos seguidos"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "No response in the last check"
+msgstr "Sin respuesta en el último chequeo"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "Not checked yet"
+msgstr "Todavía no se verificó"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_incident__state_reached__down
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_status__state__down
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_incident_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_status_view_search
+msgid "Not responding"
+msgstr "No responde"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__down_since
+msgid "Not responding since"
+msgstr "No responde desde"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_incident__is_open
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_incident_view_search
+msgid "Ongoing"
+msgstr "En curso"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "Only accounting administrators can check the ARCA servers on demand."
+msgstr ""
+"Solo los administradores de contabilidad pueden verificar los servidores de "
+"ARCA a pedido."
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_status__state__ok
+msgid "Operational"
+msgstr "Operativo"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,help:l10n_ar_arca_status_monitor.field_res_config_settings__l10n_ar_arca_status_enabled
+msgid ""
+"Periodically check the ARCA web services in use and show their status in the"
+" top bar, on draft customer invoices and in the point of sale."
+msgstr ""
+"Verifica periódicamente los web services de ARCA en uso y muestra su estado "
+"en la barra superior, en las facturas de cliente en borrador y en el punto "
+"de venta."
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_status__environment__production
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_incident_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_status_view_search
+msgid "Production"
+msgstr "Producción"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_incident__origin__request
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_status__last_origin__request
+msgid "Real request"
+msgstr "Pedido real"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__state_reason
+msgid "Reason"
+msgstr "Motivo"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_status__state_reason__ok
+msgid "Responding normally"
+msgstr "Responde con normalidad"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "Response in %(seconds)s s"
+msgstr "Respuesta en %(seconds)s s"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "Response in %(seconds)s s (threshold %(threshold)s s)"
+msgstr "Respuesta en %(seconds)s s (umbral %(threshold)s s)"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__response_time
+msgid "Response time (s)"
+msgstr "Tiempo de respuesta (s)"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model,name:l10n_ar_arca_status_monitor.model_sale_advance_payment_inv
+msgid "Sales Advance Payment Invoice"
+msgstr "Factura de anticipo de ventas"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_incident__origin__cron
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_status__last_origin__cron
+msgid "Scheduled check"
+msgstr "Chequeo programado"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__sequence
+msgid "Sequence"
+msgstr "Secuencia"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.ui.menu,name:l10n_ar_arca_status_monitor.menu_arca_service_incident
+msgid "Server incidents"
+msgstr "Incidentes de servidores"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.ui.menu,name:l10n_ar_arca_status_monitor.menu_arca_service_status
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.res_config_settings_view_form
+msgid "Server status"
+msgstr "Estado de servidores"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_incident__service
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__service
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_incident_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_status_view_search
+msgid "Service"
+msgstr "Servicio"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_incident__status_id
+msgid "Service status"
+msgstr "Estado del servicio"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_incident__state_reached__degraded
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_status__state__degraded
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_incident_view_search
+msgid "Slow"
+msgstr "Con demoras"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_status__state_reason__slow
+msgid "Slow response"
+msgstr "Respuesta lenta"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_res_config_settings__l10n_ar_arca_status_slow_threshold
+msgid "Slow response threshold (s)"
+msgstr "Umbral de lentitud (s)"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_incident__date_start
+msgid "Start"
+msgstr "Inicio"
+
+#. module: l10n_ar_arca_status_monitor
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_incident_view_search
+msgid "Start date"
+msgstr "Fecha de inicio"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_status__state
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_status_view_search
+msgid "Status"
+msgstr "Estado"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_status__service__ws_sr_constancia_inscripcion
+msgid "Taxpayer registry (CUIT lookup)"
+msgstr "Padrón (consulta de CUIT)"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__arca_service_status__environment__testing
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_incident_view_search
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_status_view_search
+msgid "Testing"
+msgstr "Homologación"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "The ARCA servers have not been checked yet."
+msgstr "Todavía no se verificaron los servidores de ARCA."
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/res_config_settings.py:0
+msgid ""
+"The ARCA status monitor intervals, timeout and threshold must be at least 1."
+msgstr ""
+"Los intervalos, el timeout y el umbral del monitor de ARCA tienen que ser al"
+" menos 1."
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "The ARCA status monitor is disabled."
+msgstr "El monitor de estado de ARCA está desactivado."
+
+#. module: l10n_ar_arca_status_monitor
+#: model_terms:ir.actions.act_window,help:l10n_ar_arca_status_monitor.action_arca_service_status
+msgid ""
+"The ARCA web services used by your companies are checked automatically every"
+" few minutes."
+msgstr ""
+"Los web services de ARCA que usan tus compañías se verifican automáticamente"
+" cada pocos minutos."
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid ""
+"The invoice can be confirmed, but ARCA's response may take longer or fail. "
+"If it fails, try again in a few minutes."
+msgstr ""
+"La factura se puede confirmar, pero la respuesta de ARCA puede tardar o "
+"fallar. Si falla, probá de nuevo en unos minutos."
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.constraint,message:l10n_ar_arca_status_monitor.constraint_arca_service_status_service_environment_unique
+msgid "There can only be one status per ARCA service and environment."
+msgstr "Solo puede haber un estado por servicio y ambiente de ARCA."
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,help:l10n_ar_arca_status_monitor.field_arca_service_status__in_use
+msgid ""
+"This service is used by at least one company in this environment, so it is "
+"checked periodically."
+msgstr ""
+"Al menos una compañía usa este servicio en este ambiente, por eso se "
+"verifica periódicamente."
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_res_config_settings__l10n_ar_arca_status_timeout
+msgid "Timeout per check (s)"
+msgstr "Timeout por chequeo (s)"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,help:l10n_ar_arca_status_monitor.field_arca_service_incident__duration
+msgid "Up to now when the incident is still open."
+msgstr "Hasta ahora si el incidente sigue abierto."
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-javascript
+#: code:addons/l10n_ar_arca_status_monitor/static/src/components/arca_status_panel/arca_status_panel.xml:0
+msgid "View history"
+msgstr "Ver historial"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__res_config_settings__l10n_ar_arca_status_outage_behavior__warn
+msgid "Warn only"
+msgstr "Solo avisar"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__account_move__l10n_ar_arca_status_alert__warning
+#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__sale_advance_payment_inv__l10n_ar_arca_status_alert__warning
+msgid "Warning"
+msgstr "Advertencia"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid ""
+"When confirming the invoice, ARCA's response may take longer or fail. If it "
+"fails, try again in a few minutes."
+msgstr ""
+"Al confirmar la factura, la respuesta de ARCA puede tardar o fallar. Si "
+"falla, reintentá en unos minutos."
+
+#. module: l10n_ar_arca_status_monitor
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_status_view_search
+msgid "With problems"
+msgstr "Con problemas"
+
+#. module: l10n_ar_arca_status_monitor
+#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_arca_service_incident__state_reached
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.arca_service_incident_view_search
+msgid "Worst state"
+msgstr "Peor estado"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid ""
+"You can create the invoice in draft, but it cannot be confirmed until ARCA "
+"is back to normal. This is not an Odoo problem."
+msgstr ""
+"Podés crear la factura en borrador, pero no se va a poder confirmar hasta "
+"que ARCA se normalice. No es un problema de Odoo."
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "next %(time)s"
+msgstr "próximo %(time)s"
+
+#. module: l10n_ar_arca_status_monitor
+#. odoo-python
+#: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
+msgid "next %(time)s (every %(minutes)s min)"
+msgstr "próximo %(time)s (cada %(minutes)s min)"

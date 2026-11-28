@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Estado servidores ARCA - Zinapsia</title>
+</head>
+<body>
+    <section class="oe_container">
+        <div class="oe_row oe_spaced">
+            <div class="oe_span12">
+                <h2 class="oe_slogan" style="color: #714B67; font-weight: bold;">Estado servidores ARCA</h2>
+                <h3 class="oe_slogan">Know at a glance when invoicing fails because of ARCA, not Odoo</h3>
+            </div>
+        </div>
+    </section>
+
+    <section class="oe_container">
+        <div class="oe_row oe_spaced">
+            <div class="oe_span12">
+                <p class="oe_mt32" style="font-size: 1.2em; text-align: justify;">
+                    ARCA has one or two outages a month. When it happens,
+                    users cannot confirm electronic invoices and think Odoo
+                    is broken. This module checks the ARCA web services your
+                    companies use and shows their status in the top bar,
+                    on draft customer invoices and in the "Create invoices"
+                    wizard of sale orders, so everybody knows the problem is
+                    on ARCA's side.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="oe_container oe_dark">
+        <div class="oe_row oe_spaced">
+            <div class="oe_span12">
+                <h3 class="oe_mt32" style="color: #714B67;">Key Features</h3>
+                <ul style="list-style-type: square; line-height: 2;">
+                    <li><strong>Every service in use:</strong> WSFE, WSFEX, WSBFE, WSMTXCA, padron, WSCDC and WSAA, checked once per environment.</li>
+                    <li><strong>Light checks:</strong> ARCA's own health-check operations, with a short timeout; WSAA is never logged in to.</li>
+                    <li><strong>Passive detection:</strong> a CAE request that fails because ARCA does not answer updates the status at once, without hiding the original error.</li>
+                    <li><strong>Real time:</strong> the indicator is updated through the bus, with the time of the last and next check.</li>
+                    <li><strong>Incident history:</strong> when each service was slow or not responding, and for how long.</li>
+                    <li><strong>Only informs:</strong> nothing is blocked and no email or notification is sent.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="oe_container">
+        <div class="oe_row oe_spaced">
+            <div class="oe_span12">
+                <p class="text-center" style="margin-top: 50px; font-style: italic;">
+                    Developed by <strong>Zinapsia</strong> for Odoo 19.
+                </p>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

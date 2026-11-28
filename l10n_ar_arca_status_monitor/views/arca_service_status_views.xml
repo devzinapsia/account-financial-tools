@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="arca_service_status_view_list" model="ir.ui.view">
+        <field name="name">arca.service.status.list</field>
+        <field name="model">arca.service.status</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" edit="0"
+                decoration-muted="state == 'unknown'"
+                decoration-danger="state == 'down'">
+                <header>
+                    <button name="action_check_now" type="object" string="Check now"
+                        display="always" groups="account.group_account_manager"/>
+                </header>
+                <field name="service"/>
+                <field name="environment"/>
+                <field name="state" widget="badge"
+                    decoration-success="state == 'ok'"
+                    decoration-warning="state == 'degraded'"
+                    decoration-danger="state == 'down'"
+                    decoration-muted="state == 'unknown'"/>
+                <field name="last_check"/>
+                <field name="last_ok" optional="show"/>
+                <field name="down_since" optional="show"/>
+                <field name="response_time" optional="show"/>
+                <field name="consecutive_failures" optional="hide"/>
+                <field name="passive_failure_date" optional="hide"/>
+                <field name="last_origin" optional="hide"/>
+                <field name="in_use" optional="hide"/>
+                <field name="last_error" optional="hide" groups="account.group_account_manager"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="arca_service_status_view_form" model="ir.ui.view">
+        <field name="name">arca.service.status.form</field>
+        <field name="model">arca.service.status</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0" edit="0">
+                <header>
+                    <button name="action_check_now" type="object" string="Check now"
+                        class="btn-primary" groups="account.group_account_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="service"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="environment"/>
+                            <field name="in_use"/>
+                            <field name="state_reason"/>
+                            <field name="last_origin"/>
+                            <field name="last_check"/>
+                            <field name="last_ok"/>
+                            <field name="down_since"/>
+                        </group>
+                        <group>
+                            <field name="response_time"/>
+                            <field name="consecutive_failures"/>
+                            <field name="app_server"/>
+                            <field name="db_server"/>
+                            <field name="auth_server"/>
+                            <field name="passive_failure_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Incidents" name="incidents">
+                            <field name="incident_ids">
+                                <list>
+                                    <field name="state_reached" widget="badge"
+                                        decoration-warning="state_reached == 'degraded'"
+                                        decoration-danger="state_reached == 'down'"/>
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                    <field name="duration" widget="float_time"/>
+                                    <field name="origin"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Last error" name="last_error" groups="account.group_account_manager">
+                            <field name="last_error"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="arca_service_status_view_search" model="ir.ui.view">
+        <field name="name">arca.service.status.search</field>
+        <field name="model">arca.service.status</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="service"/>
+                <field name="environment"/>
+                <field name="state"/>
+                <filter name="in_use" string="In use" domain="[('in_use', '=', True)]"/>
+                <separator/>
+                <filter name="state_problem" string="With problems" domain="[('state', 'in', ('degraded', 'down'))]"/>
+                <filter name="state_down" string="Not responding" domain="[('state', '=', 'down')]"/>
+                <separator/>
+                <filter name="production" string="Production" domain="[('environment', '=', 'production')]"/>
+                <filter name="testing" string="Testing" domain="[('environment', '=', 'testing')]"/>
+                <group>
+                    <filter name="group_service" string="Service" context="{'group_by': 'service'}"/>
+                    <filter name="group_environment" string="Environment" context="{'group_by': 'environment'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_arca_service_status" model="ir.actions.act_window">
+        <field name="name">ARCA server status</field>
+        <field name="res_model">arca.service.status</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="arca_service_status_view_search"/>
+        <field name="context">{'search_default_in_use': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No ARCA server has been checked yet</p>
+            <p>The ARCA web services used by your companies are checked automatically every few minutes.</p>
+        </field>
+    </record>
+</odoo>

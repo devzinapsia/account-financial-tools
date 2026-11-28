@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="l10n_ar_arca_status_monitor.ArcaStatusPanel">
+        <div class="o_arca_status_panel">
+            <div class="px-3 py-2 border-bottom">
+                <div t-if="props.showHeader" class="fw-bold" t-esc="props.status.title"/>
+                <div class="text-muted small" t-esc="props.status.subtitle"/>
+            </div>
+            <div class="alert rounded-0 mb-0 small" t-att-class="messageClass" role="status" t-esc="props.status.message"/>
+            <div t-foreach="props.status.services" t-as="service" t-key="service.id"
+                class="d-flex align-items-center gap-2 px-3 py-2 border-top">
+                <span t-attf-class="o_arca_status_dot o_arca_status_{{ service.state }} flex-shrink-0"/>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="fw-medium" t-esc="service.name"/>
+                    <div class="text-muted small" t-esc="service.detail"/>
+                </div>
+                <span class="small fw-bold text-nowrap" t-att-class="stateTextClass(service.state)" t-esc="service.state_label"/>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2 px-3 py-2 border-top bg-light">
+                <div class="flex-grow-1 text-muted small" t-esc="props.status.footer"/>
+                <a t-if="props.onOpenHistory" href="#" class="small" t-on-click.prevent="() => props.onOpenHistory()">View history</a>
+                <button t-if="props.status.can_check and props.onCheckNow" type="button"
+                    class="btn btn-sm btn-secondary" t-att-disabled="props.checking"
+                    t-on-click="() => props.onCheckNow()">
+                    <t t-if="props.checking">Checking…</t>
+                    <t t-else="">Check now</t>
+                </button>
+            </div>
+        </div>
+    </t>
+</templates>

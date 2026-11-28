@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="ir_cron_arca_status_check" model="ir.cron">
+        <field name="name">ARCA: check server status</field>
+        <field name="model_id" ref="model_arca_service_status"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_check()</field>
+        <field name="interval_number">10</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+    <record id="ir_cron_arca_status_cleanup" model="ir.cron">
+        <field name="name">ARCA: delete old server incidents</field>
+        <field name="model_id" ref="model_arca_service_status"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_cleanup_incidents()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

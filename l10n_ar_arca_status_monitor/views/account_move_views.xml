@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_move_form" model="ir.ui.view">
+        <field name="name">account.move.form.l10n_ar_arca_status_monitor</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='alerts']" position="after">
+                <field name="l10n_ar_arca_status_alert" invisible="1"/>
+                <div class="alert alert-danger d-flex gap-2 align-items-start mb-0" role="alert"
+                    invisible="l10n_ar_arca_status_alert != 'danger'">
+                    <i class="fa fa-exclamation-triangle mt-1" title="ARCA"/>
+                    <div>
+                        <strong><field name="l10n_ar_arca_status_title" readonly="1"/></strong>
+                        <div><field name="l10n_ar_arca_status_message" readonly="1"/></div>
+                    </div>
+                </div>
+                <div class="alert alert-warning d-flex gap-2 align-items-start mb-0" role="alert"
+                    invisible="l10n_ar_arca_status_alert != 'warning'">
+                    <i class="fa fa-exclamation-triangle mt-1" title="ARCA"/>
+                    <div>
+                        <strong><field name="l10n_ar_arca_status_title" readonly="1"/></strong>
+                        <div><field name="l10n_ar_arca_status_message" readonly="1"/></div>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

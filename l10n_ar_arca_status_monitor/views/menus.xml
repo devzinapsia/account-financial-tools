@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_arca_service_status"
+        name="Server status"
+        parent="l10n_ar.menu_afip_config"
+        action="action_arca_service_status"
+        sequence="50"/>
+    <menuitem id="menu_arca_service_incident"
+        name="Server incidents"
+        parent="l10n_ar.menu_afip_config"
+        action="action_arca_service_incident"
+        sequence="51"/>
+</odoo>

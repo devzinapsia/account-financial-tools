@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="arca_service_incident_view_list" model="ir.ui.view">
+        <field name="name">arca.service.incident.list</field>
+        <field name="model">arca.service.incident</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="service"/>
+                <field name="environment"/>
+                <field name="state_reached" widget="badge"
+                    decoration-warning="state_reached == 'degraded'"
+                    decoration-danger="state_reached == 'down'"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="duration" widget="float_time"/>
+                <field name="origin" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="arca_service_incident_view_search" model="ir.ui.view">
+        <field name="name">arca.service.incident.search</field>
+        <field name="model">arca.service.incident</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="service"/>
+                <field name="environment"/>
+                <field name="state_reached"/>
+                <filter name="ongoing" string="Ongoing" domain="[('is_open', '=', True)]"/>
+                <separator/>
+                <filter name="reached_down" string="Not responding" domain="[('state_reached', '=', 'down')]"/>
+                <filter name="reached_degraded" string="Slow" domain="[('state_reached', '=', 'degraded')]"/>
+                <separator/>
+                <filter name="production" string="Production" domain="[('environment', '=', 'production')]"/>
+                <filter name="testing" string="Testing" domain="[('environment', '=', 'testing')]"/>
+                <separator/>
+                <filter name="date_start" string="Start date" date="date_start"/>
+                <group>
+                    <filter name="group_service" string="Service" context="{'group_by': 'service'}"/>
+                    <filter name="group_environment" string="Environment" context="{'group_by': 'environment'}"/>
+                    <filter name="group_state_reached" string="Worst state" context="{'group_by': 'state_reached'}"/>
+                    <filter name="group_origin" string="Detected by" context="{'group_by': 'origin'}"/>
+                    <filter name="group_date_start" string="Start date" context="{'group_by': 'date_start:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_arca_service_incident" model="ir.actions.act_window">
+        <field name="name">ARCA server incidents</field>
+        <field name="res_model">arca.service.incident</field>
+        <field name="view_mode">list</field>
+        <field name="search_view_id" ref="arca_service_incident_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No ARCA incident recorded</p>
+            <p>An incident is opened when an ARCA service stops responding normally and closed when it recovers.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_arca_service_status_invoice,arca.service.status invoice,model_arca_service_status,account.group_account_invoice,1,0,0,0
+access_arca_service_status_salesman,arca.service.status salesman,model_arca_service_status,sales_team.group_sale_salesman,1,0,0,0
+access_arca_service_status_manager,arca.service.status manager,model_arca_service_status,account.group_account_manager,1,1,1,1
+access_arca_service_incident_invoice,arca.service.incident invoice,model_arca_service_incident,account.group_account_invoice,1,0,0,0
+access_arca_service_incident_salesman,arca.service.incident salesman,model_arca_service_incident,sales_team.group_sale_salesman,1,0,0,0
+access_arca_service_incident_manager,arca.service.incident manager,model_arca_service_incident,account.group_account_manager,1,1,1,1

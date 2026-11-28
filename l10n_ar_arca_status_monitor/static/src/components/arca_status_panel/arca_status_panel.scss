@@ -1,0 +1,44 @@
+// SCSS variables (not --bs-* custom properties): Odoo compiles them again
+// for the dark theme bundle, so both themes get matching colors.
+$o-arca-status-colors: (
+    "ok": $success,
+    "degraded": $warning,
+    "down": $danger,
+    "unknown": $gray-500,
+);
+
+.o_arca_status_panel {
+    width: 380px;
+    max-width: calc(100vw - 32px);
+}
+
+.o_arca_status_dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: $gray-500;
+}
+
+.o_arca_status_pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 999px;
+    border: 1px solid rgba($gray-500, 0.45);
+    padding: 2px 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: inherit;
+    background-color: rgba($gray-500, 0.15);
+}
+
+@each $state, $color in $o-arca-status-colors {
+    .o_arca_status_dot.o_arca_status_#{$state} {
+        background-color: $color;
+    }
+    .o_arca_status_pill.o_arca_status_pill_#{$state} {
+        background-color: rgba($color, 0.15);
+        border-color: rgba($color, 0.45);
+    }
+}
