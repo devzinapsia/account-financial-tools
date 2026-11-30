@@ -33,14 +33,6 @@ class ResConfigSettings(models.TransientModel):
         config_parameter=PARAM_PREFIX + "slow_threshold",
         default=5,
     )
-    # Only "warn" exists today. Kept as a selection so "ask for
-    # confirmation" and "block" can be added later without a data change.
-    l10n_ar_arca_status_outage_behavior = fields.Selection(
-        selection=[("warn", "Warn only")],
-        string="Behavior when ARCA is not responding",
-        config_parameter=PARAM_PREFIX + "outage_behavior",
-        default="warn",
-    )
 
     def set_values(self):
         for settings in self:

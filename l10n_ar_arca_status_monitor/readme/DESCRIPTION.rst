@@ -46,4 +46,5 @@ What it does:
 
 Nothing is blocked and no email, activity or notification is sent: the
 module only informs. The point of sale indicator and warning are in the
-separate module ``l10n_ar_arca_status_monitor_pos``.
+separate module ``l10n_ar_arca_status_monitor_pos``, in the
+`pos <https://github.com/devzinapsia/pos>`_ repository.

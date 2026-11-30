@@ -14,9 +14,6 @@ under **ARCA server status**:
   ARCA server never blocks the scheduled action. Default: 10.
 * **Slow response threshold (s)**: an answer slower than this marks the
   service as slow. Default: 5.
-* **Behavior when ARCA is not responding**: today only **Warn only**. The
-  setting is there so "ask for confirmation" and "block" can be added
-  later.
 
 Two more values can be changed as system parameters (**Settings ‣
 Technical ‣ System Parameters**, developer mode):

@@ -228,11 +228,6 @@ msgid "Authentication (WSAA)"
 msgstr "Autenticación (WSAA)"
 
 #. module: l10n_ar_arca_status_monitor
-#: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_res_config_settings__l10n_ar_arca_status_outage_behavior
-msgid "Behavior when ARCA is not responding"
-msgstr "Comportamiento cuando ARCA no responde"
-
-#. module: l10n_ar_arca_status_monitor
 #: model:ir.model.fields,field_description:l10n_ar_arca_status_monitor.field_res_config_settings__l10n_ar_arca_status_interval
 msgid "Check interval (min)"
 msgstr "Intervalo de chequeo (min)"
@@ -739,11 +734,6 @@ msgstr "Hasta ahora si el incidente sigue abierto."
 #: code:addons/l10n_ar_arca_status_monitor/static/src/components/arca_status_panel/arca_status_panel.xml:0
 msgid "View history"
 msgstr "Ver historial"
-
-#. module: l10n_ar_arca_status_monitor
-#: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__res_config_settings__l10n_ar_arca_status_outage_behavior__warn
-msgid "Warn only"
-msgstr "Solo avisar"
 
 #. module: l10n_ar_arca_status_monitor
 #: model:ir.model.fields.selection,name:l10n_ar_arca_status_monitor.selection__account_move__l10n_ar_arca_status_alert__warning

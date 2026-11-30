@@ -50,7 +50,8 @@ What it does:
 
 Nothing is blocked and no email, activity or notification is sent: the
 module only informs. The point of sale indicator and warning are in the
-separate module ``l10n_ar_arca_status_monitor_pos``.
+separate module ``l10n_ar_arca_status_monitor_pos``, in the
+`pos <https://github.com/devzinapsia/pos>`_ repository.
 
 **Table of contents**
 
@@ -76,9 +77,6 @@ under **ARCA server status**:
   ARCA server never blocks the scheduled action. Default: 10.
 * **Slow response threshold (s)**: an answer slower than this marks the
   service as slow. Default: 5.
-* **Behavior when ARCA is not responding**: today only **Warn only**. The
-  setting is there so "ask for confirmation" and "block" can be added
-  later.
 
 Two more values can be changed as system parameters (**Settings ‣
 Technical ‣ System Parameters**, developer mode):
@@ -116,7 +114,13 @@ the time of the last and next check -- an "operational" status checked
 40 minutes ago does not mean the same as one checked a minute ago. The
 indicator is updated in real time when a check ends; the browser never
 polls the server. **View history** opens the incident list; accounting
-administrators also get **Check now**, which runs a check right away.
+administrators also get **Check now**, which asks for a check right away.
+The check does not run inside the click: it is queued for the scheduled
+action, so the answer can take up to about a minute on odoo.sh (the time
+the cron worker takes to pick it up; ARCA itself usually answers in a
+second or two). Meanwhile the panel shows "Checking…" and nobody is
+blocked. Right after installing, the indicator shows "No data" until the
+first check runs.
 
 **Draft customer invoice.** When the ARCA service of the invoice's journal
 (or WSAA) is slow or not responding, a yellow or red message is shown at
@@ -132,6 +136,36 @@ confirmed, not when the draft is created.
 the current status of every service, and **Server incidents** the
 incident history, with filters by service, environment, worst state and
 start date.
+
+Scheduled actions and stored data
+---------------------------------
+
+The module adds two scheduled actions (**Settings ‣ Technical ‣
+Scheduled Actions**, developer mode):
+
+* **ARCA: check server status** (Spanish: "ARCA: verificar estado de
+  servidores"): runs the checks every 10 minutes, or the interval set in
+  the settings. While a service is slow or not responding, extra runs are
+  scheduled every 2 minutes on top of it. Turning the monitor off in the
+  settings also deactivates this action.
+* **ARCA: delete old server incidents** (Spanish: "ARCA: borrar
+  incidentes viejos de servidores"): runs once a day and deletes the
+  incidents closed more than ``incident_retention_months`` ago (12 by
+  default, see the configuration section).
+
+The stored data is very small:
+
+* **Server status**: one row per service and ARCA environment (about
+  seven). Every check overwrites it, so this table never grows. No row
+  is kept per check.
+* **Server incidents**: a row is created only when a service becomes slow
+  or stops responding, and the same row is closed when it is back. A
+  three-hour outage is a single row, not one per check. With ARCA's usual
+  outages that is a few rows a month, and rows older than the retention
+  period are deleted.
+
+The log of each scheduled action run and the real-time messages sent to
+the browsers are standard Odoo data, kept and cleaned up by Odoo itself.
 
 Known limitations
 -----------------

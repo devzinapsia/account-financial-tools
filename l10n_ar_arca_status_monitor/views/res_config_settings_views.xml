@@ -26,10 +26,6 @@
                             <label for="l10n_ar_arca_status_slow_threshold" class="col-lg-6 o_light_label"/>
                             <field name="l10n_ar_arca_status_slow_threshold"/>
                         </div>
-                        <div class="row mt8">
-                            <label for="l10n_ar_arca_status_outage_behavior" class="col-lg-6 o_light_label"/>
-                            <field name="l10n_ar_arca_status_outage_behavior"/>
-                        </div>
                         <div class="mt8">
                             <button name="%(action_arca_service_status)d" type="action"
                                 string="Server status" icon="oi-arrow-right" class="btn-link"/>
