@@ -217,3 +217,8 @@ EOF
 .antigrabity/
 .antigravitycli/
 account_financial_test/
+
+# account_vendor_bill_ai_import: real vendor invoices and AI provider outputs
+# (sample files, expected values, reports, raw JSON) must never be committed.
+docs/samples/
+tools/output/

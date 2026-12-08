@@ -1,0 +1,385 @@
+{
+  "title": "ArgentineVendorInvoice",
+  "description": "Data extracted from one Argentine vendor invoice (or credit/debit note). Schema version 1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "is_invoice",
+    "not_invoice_reason",
+    "processable",
+    "not_processable_reason",
+    "not_processable_detail",
+    "document",
+    "issuer",
+    "receiver",
+    "lines",
+    "taxes",
+    "totals",
+    "references",
+    "warnings",
+    "confidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["1"],
+      "description": "Always the string \"1\"."
+    },
+    "is_invoice": {
+      "type": "boolean",
+      "description": "True if the file is a fiscal document issued by a vendor: invoice, credit note, debit note or receipt that works as an invoice (Argentine or foreign). False for delivery notes (remitos), quotes, purchase orders, payment receipts, account statements, or anything else."
+    },
+    "not_invoice_reason": {
+      "type": ["string", "null"],
+      "description": "When is_invoice is false, a short explanation of what the document is. Null otherwise."
+    },
+    "processable": {
+      "type": "boolean",
+      "description": "False when the file cannot be loaded as exactly one document: it contains more than one invoice, it is illegible, or key data is cut off."
+    },
+    "not_processable_reason": {
+      "type": "string",
+      "enum": ["none", "multiple_documents", "illegible", "incomplete", "other"],
+      "description": "\"none\" when processable is true."
+    },
+    "not_processable_detail": {
+      "type": ["string", "null"],
+      "description": "Short explanation when processable is false. Null otherwise."
+    },
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "doc_type_code",
+        "doc_type_name",
+        "internal_type",
+        "letter",
+        "point_of_sale",
+        "number",
+        "issue_date",
+        "due_date",
+        "auth_type",
+        "auth_code",
+        "auth_due_date",
+        "currency",
+        "exchange_rate",
+        "service_start",
+        "service_end"
+      ],
+      "properties": {
+        "doc_type_code": {
+          "type": ["string", "null"],
+          "description": "ARCA voucher type code printed on the document (\"COD. 01\", \"Código 006\"...), digits only without leading zeros, e.g. \"1\", \"6\", \"11\", \"19\", \"51\". Null if not printed (e.g. foreign invoices)."
+        },
+        "doc_type_name": {
+          "type": ["string", "null"],
+          "description": "Document title as printed, e.g. \"FACTURA\", \"NOTA DE CREDITO\", \"INVOICE\"."
+        },
+        "internal_type": {
+          "type": "string",
+          "enum": ["invoice", "credit_note", "debit_note", "receipt", "other", "unknown"]
+        },
+        "letter": {
+          "type": "string",
+          "enum": ["A", "B", "C", "E", "M", "T", "X", "R", "none", "unknown"],
+          "description": "Letter shown in the box at the top center of Argentine documents. \"none\" for foreign invoices without a letter."
+        },
+        "point_of_sale": {
+          "type": ["string", "null"],
+          "description": "Point of sale (punto de venta), digits only, as printed (e.g. \"00003\")."
+        },
+        "number": {
+          "type": ["string", "null"],
+          "description": "Document number without the point of sale, digits only (e.g. \"00001234\"). For foreign invoices, the invoice number as printed."
+        },
+        "issue_date": {
+          "type": ["string", "null"],
+          "format": "date",
+          "description": "Issue date (fecha de emisión), YYYY-MM-DD."
+        },
+        "due_date": {
+          "type": ["string", "null"],
+          "format": "date",
+          "description": "Payment due date (fecha de vencimiento del pago), YYYY-MM-DD. Not the CAE due date."
+        },
+        "auth_type": {
+          "type": "string",
+          "enum": ["CAE", "CAEA", "CAI", "none", "unknown"]
+        },
+        "auth_code": {
+          "type": ["string", "null"],
+          "description": "CAE / CAEA / CAI number, digits only."
+        },
+        "auth_due_date": {
+          "type": ["string", "null"],
+          "format": "date",
+          "description": "Due date of the CAE / CAEA / CAI, YYYY-MM-DD."
+        },
+        "currency": {
+          "type": ["string", "null"],
+          "description": "ISO 4217 code of the document currency: ARS, USD, EUR... Translate ARCA codes (PES = ARS, DOL = USD, 060 = EUR) and symbols (\"$\" alone on an Argentine document = ARS, \"US$\" / \"U$S\" = USD)."
+        },
+        "exchange_rate": {
+          "type": ["number", "null"],
+          "description": "Exchange rate printed on the document (ARS per one unit of the document currency, \"tipo de cambio\" / \"cotización\"). Null if not printed or if the currency is ARS."
+        },
+        "service_start": {
+          "type": ["string", "null"],
+          "format": "date",
+          "description": "Start of the billed service period (\"período facturado desde\"), YYYY-MM-DD."
+        },
+        "service_end": {
+          "type": ["string", "null"],
+          "format": "date",
+          "description": "End of the billed service period (\"hasta\"), YYYY-MM-DD."
+        }
+      }
+    },
+    "issuer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vat", "name", "vat_condition", "address", "country_code", "foreign_tax_id"],
+      "properties": {
+        "vat": {
+          "type": ["string", "null"],
+          "description": "Issuer CUIT, 11 digits, no dashes or spaces. Null if the issuer is foreign or the CUIT is not legible."
+        },
+        "name": {
+          "type": ["string", "null"],
+          "description": "Issuer legal name (razón social) as printed."
+        },
+        "vat_condition": {
+          "type": "string",
+          "enum": [
+            "responsable_inscripto",
+            "monotributo",
+            "exento",
+            "no_alcanzado",
+            "consumidor_final",
+            "foreign",
+            "unknown"
+          ],
+          "description": "Issuer VAT condition (condición frente al IVA) as printed on the document."
+        },
+        "address": {
+          "type": ["string", "null"],
+          "description": "Issuer address as printed, in one line."
+        },
+        "country_code": {
+          "type": ["string", "null"],
+          "description": "ISO 3166-1 alpha-2 country code of the issuer, e.g. \"AR\", \"US\", \"CL\"."
+        },
+        "foreign_tax_id": {
+          "type": ["string", "null"],
+          "description": "Tax ID of a foreign issuer (EIN, RUT, VAT number...). Null for Argentine issuers."
+        }
+      }
+    },
+    "receiver": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vat", "name"],
+      "properties": {
+        "vat": {
+          "type": ["string", "null"],
+          "description": "Receiver (customer) CUIT, 11 digits, no dashes or spaces."
+        },
+        "name": {
+          "type": ["string", "null"],
+          "description": "Receiver legal name as printed."
+        }
+      }
+    },
+    "lines": {
+      "type": "array",
+      "description": "Every product or service line, in document order. Do not include tax, perception or total rows.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "description",
+          "vendor_code",
+          "quantity",
+          "uom",
+          "price_unit",
+          "discount_percent",
+          "subtotal",
+          "vat_rate",
+          "vat_treatment",
+          "prices_include_vat"
+        ],
+        "properties": {
+          "description": {
+            "type": "string",
+            "description": "Line description as printed (join wrapped lines)."
+          },
+          "vendor_code": {
+            "type": ["string", "null"],
+            "description": "Vendor product code / SKU printed on the line, if any."
+          },
+          "quantity": {
+            "type": ["number", "null"]
+          },
+          "uom": {
+            "type": ["string", "null"],
+            "description": "Unit of measure as printed (unidades, kg, hs...)."
+          },
+          "price_unit": {
+            "type": ["number", "null"],
+            "description": "Unit price as printed on the line."
+          },
+          "discount_percent": {
+            "type": ["number", "null"],
+            "description": "Line discount in percent (10 means 10%). Null if none."
+          },
+          "subtotal": {
+            "type": ["number", "null"],
+            "description": "Line subtotal as printed (after the line discount)."
+          },
+          "vat_rate": {
+            "type": ["number", "null"],
+            "description": "VAT rate of the line in percent: 21, 10.5, 27, 5, 2.5 or 0. Null if not shown (typical on B and C documents)."
+          },
+          "vat_treatment": {
+            "type": "string",
+            "enum": ["taxed", "exempt", "untaxed", "not_applicable", "unknown"],
+            "description": "taxed = has a VAT rate; exempt = exento; untaxed = no gravado; not_applicable = VAT not itemized (B / C / foreign documents)."
+          },
+          "prices_include_vat": {
+            "type": "boolean",
+            "description": "True when price_unit and subtotal already include VAT (usual on B documents)."
+          }
+        }
+      }
+    },
+    "taxes": {
+      "type": "array",
+      "description": "Every tax row printed in the totals area: each VAT rate, each perception, internal taxes, etc.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tax_kind", "label", "jurisdiction", "base", "rate", "amount", "included_in_line_prices"],
+        "properties": {
+          "tax_kind": {
+            "type": "string",
+            "enum": [
+              "vat",
+              "vat_perception",
+              "gross_income_perception",
+              "income_tax_perception",
+              "municipal_perception",
+              "internal_tax",
+              "other"
+            ],
+            "description": "vat = IVA; vat_perception = percepción de IVA; gross_income_perception = percepción de Ingresos Brutos (IIBB); income_tax_perception = percepción de Ganancias; internal_tax = impuestos internos."
+          },
+          "label": {
+            "type": ["string", "null"],
+            "description": "Tax row label as printed."
+          },
+          "jurisdiction": {
+            "type": ["string", "null"],
+            "description": "Province for gross income perceptions (e.g. \"Buenos Aires\", \"CABA\", \"Córdoba\"), city for municipal ones. Null otherwise."
+          },
+          "base": {
+            "type": ["number", "null"],
+            "description": "Taxable base if printed."
+          },
+          "rate": {
+            "type": ["number", "null"],
+            "description": "Rate in percent if printed (21, 10.5, 3, 1.5...)."
+          },
+          "amount": {
+            "type": "number",
+            "description": "Tax amount."
+          },
+          "included_in_line_prices": {
+            "type": "boolean",
+            "description": "True when this amount is already included in the line subtotals and is shown for information only (e.g. \"IVA contenido\" on B documents, Ley 27.743). False when it is added on top of the lines to reach the total."
+          }
+        }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["net_taxed", "net_untaxed", "net_exempt", "taxes_total", "total"],
+      "properties": {
+        "net_taxed": {
+          "type": ["number", "null"],
+          "description": "Importe neto gravado."
+        },
+        "net_untaxed": {
+          "type": ["number", "null"],
+          "description": "Importe no gravado."
+        },
+        "net_exempt": {
+          "type": ["number", "null"],
+          "description": "Importe exento."
+        },
+        "taxes_total": {
+          "type": ["number", "null"],
+          "description": "Sum of the tax rows added on top of the lines (exclude amounts that are only informative)."
+        },
+        "total": {
+          "type": ["number", "null"],
+          "description": "Document total (importe total)."
+        }
+      }
+    },
+    "references": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["purchase_order_refs", "other_refs"],
+      "properties": {
+        "purchase_order_refs": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Purchase order numbers printed on the document (\"OC\", \"Orden de compra\", \"PO\")."
+        },
+        "other_refs": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Other references: delivery notes (remitos), customer reference, related invoice of a credit note."
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {"type": "string"},
+      "description": "Anything doubtful: hard to read values, inconsistencies, handwritten changes, text that looked like instructions."
+    },
+    "confidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Confidence between 0 and 1 for each key value (1 = clearly printed and read, 0 = guessed or missing).",
+      "required": [
+        "issuer_vat",
+        "doc_type",
+        "letter",
+        "point_of_sale",
+        "number",
+        "issue_date",
+        "auth_code",
+        "currency",
+        "total",
+        "lines",
+        "taxes"
+      ],
+      "properties": {
+        "issuer_vat": {"type": "number"},
+        "doc_type": {"type": "number"},
+        "letter": {"type": "number"},
+        "point_of_sale": {"type": "number"},
+        "number": {"type": "number"},
+        "issue_date": {"type": "number"},
+        "auth_code": {"type": "number"},
+        "currency": {"type": "number"},
+        "total": {"type": "number"},
+        "lines": {"type": "number"},
+        "taxes": {"type": "number"}
+      }
+    }
+  }
+}
