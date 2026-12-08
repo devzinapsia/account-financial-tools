@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 23:37+0000\n"
-"PO-Revision-Date: 2026-12-08 23:37+0000\n"
+"POT-Creation-Date: 2026-12-08 23:50+0000\n"
+"PO-Revision-Date: 2026-12-08 23:50+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -393,6 +393,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_wizard_line__create_date
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_batch_list
 msgid "Created on"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+msgid ""
+"Credit note: it is not linked to the original invoice; link it by hand if "
+"needed (references on the document: %s)."
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
@@ -995,6 +1003,12 @@ msgid "Original file"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+msgid "Other references on the document: %s."
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_file__output_tokens
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_log__output_tokens
 msgid "Output tokens"
@@ -1083,6 +1097,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_batch__journal_id
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_wizard__journal_id
 msgid "Purchase journal"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+msgid ""
+"Purchase order on the document: %s. The bill is not linked to it; check it "
+"by hand."
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
@@ -1588,6 +1610,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
 msgid "in the tax summary at the bottom of the bill"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+msgid "none"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import

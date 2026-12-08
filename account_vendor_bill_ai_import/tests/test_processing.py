@@ -68,6 +68,27 @@ class TestAiImportProcessing(AiImportCommon):
         )
         self.assertEqual(move.message_main_attachment_id.checksum, file.attachment_id.checksum)
 
+    def test_references_are_listed_for_review(self):
+        invoice = self.invoice_data(number="00000077")
+        invoice["references"] = {"purchase_order_refs": ["OC-0042", "OC-0042", " "], "other_refs": ["Remito 0001-00000099"]}
+        refund = self.invoice_data(doc_type_code="3", internal_type="credit_note", number="00000078")
+        refund["references"] = {"purchase_order_refs": [], "other_refs": ["FA-A 00003-00001234", "<b>x</b>" + "9" * 80]}
+        self.answers.update(inv=invoice, nc=refund)
+        batch = self.make_batch([("inv.pdf", pdf_bytes("inv")), ("nc.pdf", pdf_bytes("nc"))])
+        self.run_cron()
+        invoice_file, refund_file = batch.file_ids.sorted("id")
+
+        self.assertIn("Purchase order on the document: OC-0042.", invoice_file.warning_message)
+        self.assertEqual(invoice_file.warning_message.count("OC-0042"), 1)
+        self.assertIn("Other references on the document: Remito 0001-00000099.", invoice_file.warning_message)
+
+        self.assertEqual(refund_file.move_id.move_type, "in_refund")
+        self.assertIn("Credit note: it is not linked to the original invoice", refund_file.warning_message)
+        self.assertIn("FA-A 00003-00001234", refund_file.warning_message)
+        self.assertNotIn("9" * 61, refund_file.warning_message, "references are cut to a short length")
+        review = next(str(m.body) for m in refund_file.move_id.message_ids if "Check before confirming" in str(m.body))
+        self.assertNotIn("<b>x</b>", review, "references are escaped in the chatter")
+
     def test_not_invoice_and_not_processable(self):
         not_invoice = self.invoice_data()
         not_invoice.update(is_invoice=False, not_invoice_reason="It is a delivery note.")

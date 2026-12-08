@@ -30,6 +30,8 @@ RETRY_MAX_DELAY = 60  # longest wait between two attempts of one call
 MIN_REQUEST_TIMEOUT = 30
 RETRY_BASE_WAIT = 30  # seconds before retrying a file in a later run, times the attempts so far
 LOW_CONFIDENCE = 0.7
+MAX_REFERENCES = 10
+MAX_REFERENCE_LENGTH = 60
 TOTAL_TOLERANCE = 1.0
 MAX_ERROR_LENGTH = 300
 PAUSE_ERROR_KINDS = (providers.QUOTA, providers.AUTH)
@@ -746,6 +748,42 @@ class AccountAiImportFile(models.Model):
             )
         for note in data.get("warnings") or []:
             warnings.append(self.env._("Note from the AI: %s", note))
+        warnings += self._reference_warnings(data, move)
+        return warnings
+
+    @api.model
+    def _clean_references(self, values):
+        """Printed references as short unique strings (they come from the document: untrusted)."""
+        cleaned = []
+        for value in values or []:
+            text = " ".join(str(value or "").split())[:MAX_REFERENCE_LENGTH]
+            if text and text not in cleaned:
+                cleaned.append(text)
+        return cleaned[:MAX_REFERENCES]
+
+    def _reference_warnings(self, data, move):
+        """References the document makes to other documents. They are not linked to anything yet."""
+        references = data.get("references") or {}
+        orders = self._clean_references(references.get("purchase_order_refs"))
+        others = self._clean_references(references.get("other_refs"))
+        warnings = []
+        if move.move_type == "in_refund":
+            warnings.append(
+                self.env._(
+                    "Credit note: it is not linked to the original invoice; link it by hand if needed "
+                    "(references on the document: %s).",
+                    ", ".join(others) or self.env._("none"),
+                )
+            )
+        elif others:
+            warnings.append(self.env._("Other references on the document: %s.", ", ".join(others)))
+        if orders:
+            warnings.append(
+                self.env._(
+                    "Purchase order on the document: %s. The bill is not linked to it; check it by hand.",
+                    ", ".join(orders),
+                )
+            )
         return warnings
 
     def _post_move_messages(self, move, warnings):
