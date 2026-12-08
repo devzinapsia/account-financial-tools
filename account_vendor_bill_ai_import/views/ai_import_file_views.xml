@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ai_import_file_list" model="ir.ui.view">
+        <field name="name">account.ai.import.file.list</field>
+        <field name="model">account.ai.import.file</field>
+        <field name="arch" type="xml">
+            <list create="false" decoration-danger="state == 'error'" decoration-warning="state in ('warning', 'not_processable')"
+                decoration-muted="state in ('duplicate', 'not_invoice')">
+                <field name="batch_id"/>
+                <field name="name"/>
+                <field name="page_count" optional="show"/>
+                <field name="provider" optional="hide"/>
+                <field name="model" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"
+                    decoration-warning="state in ('warning', 'not_processable')" decoration-danger="state == 'error'"/>
+                <field name="move_id"/>
+                <field name="reason" optional="show"/>
+                <field name="error_message" optional="show"/>
+                <field name="cost" optional="hide" sum="Total"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ai_import_file_form" model="ir.ui.view">
+        <field name="name">account.ai.import.file.form</field>
+        <field name="model">account.ai.import.file</field>
+        <field name="arch" type="xml">
+            <form create="false" edit="false">
+                <header>
+                    <button name="action_reprocess_saved_answer" type="object" string="Reprocess saved answer"
+                        invisible="state != 'error' or not raw_json or move_id"
+                        help="Create the vendor bill again from the stored AI answer, without a new AI call."/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,processing,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_move" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                            string="Vendor bill" invisible="not move_id"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="batch_id"/>
+                            <field name="move_id"/>
+                            <field name="attachment_id"/>
+                            <field name="mime_type"/>
+                            <field name="page_count"/>
+                            <field name="file_size"/>
+                            <field name="sha256"/>
+                        </group>
+                        <group>
+                            <field name="provider"/>
+                            <field name="model"/>
+                            <field name="input_tokens"/>
+                            <field name="output_tokens"/>
+                            <field name="cost"/>
+                            <field name="duration"/>
+                            <field name="attempts"/>
+                            <field name="retry_at" invisible="not retry_at"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="reason" invisible="not reason"/>
+                        <field name="error_message" invisible="not error_message"/>
+                        <field name="warning_message" invisible="not warning_message"/>
+                    </group>
+                    <notebook>
+                        <page string="AI answer" name="raw_json" invisible="not raw_json">
+                            <field name="raw_json" widget="code" options="{'mode': 'json'}" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ai_import_file_search" model="ir.ui.view">
+        <field name="name">account.ai.import.file.search</field>
+        <field name="model">account.ai.import.file</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="batch_id"/>
+                <field name="move_id"/>
+                <filter name="state_pending" string="Pending" domain="[('state', 'in', ('pending', 'processing'))]"/>
+                <filter name="state_done" string="Done" domain="[('state', '=', 'done')]"/>
+                <filter name="state_warning" string="Done with warnings" domain="[('state', '=', 'warning')]"/>
+                <filter name="state_error" string="Error" domain="[('state', '=', 'error')]"/>
+                <filter name="state_not_invoice" string="Not an invoice" domain="[('state', 'in', ('not_invoice', 'not_processable'))]"/>
+                <filter name="state_duplicate" string="Duplicate" domain="[('state', '=', 'duplicate')]"/>
+                <separator/>
+                <filter name="provider_anthropic" string="Anthropic (Claude)" domain="[('provider', '=', 'anthropic')]"/>
+                <filter name="provider_openai" string="OpenAI" domain="[('provider', '=', 'openai')]"/>
+                <filter name="provider_gemini" string="Google Gemini" domain="[('provider', '=', 'gemini')]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_batch" string="Batch" context="{'group_by': 'batch_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ai_import_file" model="ir.actions.act_window">
+        <field name="name">AI import files</field>
+        <field name="res_model">account.ai.import.file</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_ai_import_file_search"/>
+    </record>
+</odoo>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ai_import_wizard_form" model="ir.ui.view">
+        <field name="name">account.ai.import.wizard.form</field>
+        <field name="model">account.ai.import.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="state" invisible="1"/>
+                <field name="company_id" invisible="1"/>
+                <div class="alert alert-info" role="alert">
+                    The files are sent to <field name="provider_name" class="fw-bold" readonly="1"/> to be read.
+                    The vendor bills are created as drafts in the background; you will get a notification when the batch ends.
+                </div>
+                <group invisible="state != 'upload'">
+                    <field name="journal_id"/>
+                    <field name="attachment_ids" widget="many2many_binary" string="Files"/>
+                </group>
+                <div invisible="state != 'review'">
+                    <div class="alert alert-warning" role="alert" invisible="not over_limit">
+                        There are more files than the maximum per batch. They will be split into
+                        <field name="batch_count" class="fw-bold" readonly="1"/> batches.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="journal_id" readonly="1"/>
+                            <field name="file_count"/>
+                            <field name="page_count"/>
+                            <field name="duplicate_count"/>
+                            <field name="skipped_count"/>
+                        </group>
+                        <group>
+                            <field name="estimated_cost"/>
+                            <field name="estimated_minutes"/>
+                            <field name="cost_confirmation_required" invisible="1"/>
+                            <field name="confirm_cost" invisible="not cost_confirmation_required"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="1">
+                        <list decoration-muted="status != 'ok'">
+                            <field name="name"/>
+                            <field name="status" widget="badge" decoration-success="status == 'ok'"
+                                decoration-warning="status == 'skipped'"/>
+                            <field name="page_count"/>
+                            <field name="file_size" optional="hide"/>
+                            <field name="move_id"/>
+                            <field name="reason"/>
+                        </list>
+                    </field>
+                </div>
+                <footer>
+                    <button name="action_review" type="object" string="Next" class="btn-primary" invisible="state != 'upload'"/>
+                    <button name="action_confirm" type="object" string="Start import" class="btn-primary" invisible="state != 'review'"/>
+                    <button name="action_back" type="object" string="Back" invisible="state != 'review'"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_ai_import_wizard" model="ir.actions.act_window">
+        <field name="name">Import vendor bills with AI</field>
+        <field name="res_model">account.ai.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

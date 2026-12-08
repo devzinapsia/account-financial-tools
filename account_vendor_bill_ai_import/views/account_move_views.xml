@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_invoice_filter_ai_import" model="ir.ui.view">
+        <field name="name">account.move.search.ai.import</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_invoice_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="ai_imported" string="Imported with AI" domain="[('ai_import_file_id', '!=', False)]"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

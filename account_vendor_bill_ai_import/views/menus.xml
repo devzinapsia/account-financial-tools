@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_ai_import_wizard" name="Import with AI" parent="account.menu_finance_payables"
+        action="action_ai_import_wizard" sequence="2" groups="group_ai_import_user"/>
+    <menuitem id="menu_ai_import_batch" name="AI import batches" parent="account.menu_finance_payables"
+        action="action_ai_import_batch" sequence="3" groups="group_ai_import_user"/>
+    <menuitem id="menu_ai_import_log" name="AI call log" parent="account.menu_finance_payables"
+        action="action_ai_import_log" sequence="4" groups="group_ai_import_manager"/>
+</odoo>

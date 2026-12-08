@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ai_import_batch_list" model="ir.ui.view">
+        <field name="name">account.ai.import.batch.list</field>
+        <field name="model">account.ai.import.batch</field>
+        <field name="arch" type="xml">
+            <list create="false" decoration-muted="state == 'cancelled'" decoration-info="state in ('queued', 'processing')"
+                decoration-warning="state == 'paused'">
+                <field name="name"/>
+                <field name="create_date" string="Created on"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="journal_id"/>
+                <field name="provider"/>
+                <field name="file_count" string="Files"/>
+                <field name="progress" widget="progressbar"/>
+                <field name="error_count"/>
+                <field name="cost" sum="Total"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"
+                    decoration-info="state in ('queued', 'processing')" decoration-warning="state == 'paused'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_ai_import_batch_form" model="ir.ui.view">
+        <field name="name">account.ai.import.batch.form</field>
+        <field name="model">account.ai.import.batch</field>
+        <field name="arch" type="xml">
+            <form create="false">
+                <header>
+                    <button name="action_pause" type="object" string="Pause" invisible="state not in ('queued', 'processing')"/>
+                    <button name="action_resume" type="object" string="Resume" class="btn-primary" invisible="state != 'paused'"/>
+                    <button name="action_retry_failed" type="object" string="Retry failed files"
+                        invisible="error_count == 0 or state == 'cancelled'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state in ('done', 'cancelled')"
+                        confirm="Pending files will not be processed. Cancel the batch?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="queued,processing,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_moves" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                            invisible="move_count == 0">
+                            <field name="move_count" widget="statinfo" string="Vendor bills"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="journal_id"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="provider"/>
+                            <field name="model"/>
+                        </group>
+                        <group>
+                            <field name="progress" widget="progressbar"/>
+                            <field name="file_count" string="Files"/>
+                            <field name="pending_count"/>
+                            <field name="finished_count"/>
+                            <field name="error_count"/>
+                            <field name="estimated_cost"/>
+                            <field name="cost"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Files" name="files">
+                            <field name="file_ids">
+                                <list decoration-danger="state == 'error'" decoration-warning="state in ('warning', 'not_processable')"
+                                    decoration-muted="state in ('duplicate', 'not_invoice')">
+                                    <field name="name"/>
+                                    <field name="page_count" optional="show"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'done'"
+                                        decoration-warning="state in ('warning', 'not_processable')" decoration-danger="state == 'error'"/>
+                                    <field name="move_id"/>
+                                    <field name="reason" optional="show"/>
+                                    <field name="error_message" optional="show"/>
+                                    <field name="cost" optional="hide" sum="Total"/>
+                                    <field name="duration" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Ignored files" name="skipped" invisible="not skipped_files">
+                            <field name="skipped_files" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_ai_import_batch_search" model="ir.ui.view">
+        <field name="name">account.ai.import.batch.search</field>
+        <field name="model">account.ai.import.batch</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="journal_id"/>
+                <filter name="my_batches" string="My batches" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="state_active" string="In progress" domain="[('state', 'in', ('queued', 'processing'))]"/>
+                <filter name="state_paused" string="Paused" domain="[('state', '=', 'paused')]"/>
+                <filter name="state_done" string="Done" domain="[('state', '=', 'done')]"/>
+                <filter name="state_cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <filter name="provider_anthropic" string="Anthropic (Claude)" domain="[('provider', '=', 'anthropic')]"/>
+                <filter name="provider_openai" string="OpenAI" domain="[('provider', '=', 'openai')]"/>
+                <filter name="provider_gemini" string="Google Gemini" domain="[('provider', '=', 'gemini')]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_ai_import_batch" model="ir.actions.act_window">
+        <field name="name">AI import batches</field>
+        <field name="res_model">account.ai.import.batch</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_ai_import_batch_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No AI import batches yet</p>
+            <p>Use "Import with AI" to read vendor invoices from PDF or image files.</p>
+        </field>
+    </record>
+</odoo>

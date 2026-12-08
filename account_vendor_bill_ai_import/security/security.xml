@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_groups_privilege_ai_import" model="res.groups.privilege">
+        <field name="name">AI vendor bill import</field>
+        <field name="category_id" ref="base.module_category_accounting"/>
+        <field name="sequence">50</field>
+    </record>
+
+    <record id="group_ai_import_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="res_groups_privilege_ai_import"/>
+        <field name="comment">Can import vendor bills with AI (also needs permission to create vendor bills) and see their own import batches.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_ai_import_manager" model="res.groups">
+        <field name="name">Administrator</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="res_groups_privilege_ai_import"/>
+        <field name="comment">Sees every import batch of the company, the AI call log and the AI import settings.</field>
+        <field name="implied_ids" eval="[(4, ref('group_ai_import_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+
+    <data noupdate="1">
+        <record id="rule_ai_import_batch_company" model="ir.rule">
+            <field name="name">AI import batch: multi-company</field>
+            <field name="model_id" ref="model_account_ai_import_batch"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_ai_import_batch_own" model="ir.rule">
+            <field name="name">AI import batch: own batches</field>
+            <field name="model_id" ref="model_account_ai_import_batch"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_import_user'))]"/>
+        </record>
+        <record id="rule_ai_import_batch_all" model="ir.rule">
+            <field name="name">AI import batch: all batches</field>
+            <field name="model_id" ref="model_account_ai_import_batch"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_import_manager'))]"/>
+        </record>
+
+        <record id="rule_ai_import_file_company" model="ir.rule">
+            <field name="name">AI import file: multi-company</field>
+            <field name="model_id" ref="model_account_ai_import_file"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+        <record id="rule_ai_import_file_own" model="ir.rule">
+            <field name="name">AI import file: own batches</field>
+            <field name="model_id" ref="model_account_ai_import_file"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_import_user'))]"/>
+        </record>
+        <record id="rule_ai_import_file_all" model="ir.rule">
+            <field name="name">AI import file: all batches</field>
+            <field name="model_id" ref="model_account_ai_import_file"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_ai_import_manager'))]"/>
+        </record>
+
+        <record id="rule_ai_import_log_company" model="ir.rule">
+            <field name="name">AI import call log: multi-company</field>
+            <field name="model_id" ref="model_account_ai_import_log"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
+    </data>
+</odoo>

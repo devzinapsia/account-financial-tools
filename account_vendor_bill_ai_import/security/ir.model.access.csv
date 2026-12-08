@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ai_import_batch_user,account.ai.import.batch user,model_account_ai_import_batch,group_ai_import_user,1,0,1,0
+access_ai_import_batch_manager,account.ai.import.batch manager,model_account_ai_import_batch,group_ai_import_manager,1,1,1,1
+access_ai_import_file_user,account.ai.import.file user,model_account_ai_import_file,group_ai_import_user,1,0,0,0
+access_ai_import_file_manager,account.ai.import.file manager,model_account_ai_import_file,group_ai_import_manager,1,1,1,1
+access_ai_import_log_manager,account.ai.import.log manager,model_account_ai_import_log,group_ai_import_manager,1,0,0,1
+access_ai_import_wizard_user,account.ai.import.wizard user,model_account_ai_import_wizard,group_ai_import_user,1,1,1,1
+access_ai_import_wizard_line_user,account.ai.import.wizard.line user,model_account_ai_import_wizard_line,group_ai_import_user,1,1,1,1

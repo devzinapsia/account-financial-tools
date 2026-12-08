@@ -8,11 +8,13 @@ Run with any Python 3.10+ that has ``requests``::
 """
 
 import copy
+import io
 import json
 import os
 import sys
 import tempfile
 import unittest
+import zipfile
 from unittest import mock
 
 import requests
@@ -22,7 +24,7 @@ sys.path.insert(0, os.path.join(ROOT, "account_vendor_bill_ai_import"))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import compare_providers  # noqa: E402
-from ai_import_core import checks, files, pricing, providers, schema  # noqa: E402
+from ai_import_core import archive, checks, estimate, files, pricing, providers, schema  # noqa: E402
 
 FAKE_KEYS = {
     "ANTHROPIC_API_KEY": "sk-ant-test-SECRET-111",
@@ -314,6 +316,92 @@ class TestPricing(unittest.TestCase):
     def test_free_tier_and_unknown(self):
         self.assertEqual(pricing.estimate_cost("gemini-3.5-flash-lite", 10_000, 2_000, free_tier=True), 0.0)
         self.assertIsNone(pricing.estimate_cost("unknown-model", 1, 1))
+
+
+def make_zip(entries, encrypt_flag_for=None):
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as zf:
+        for name, content in entries:
+            info = zipfile.ZipInfo(name)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            zf.writestr(info, content)
+    data = buffer.getvalue()
+    if encrypt_flag_for:
+        # Flip the "encrypted" bit of one entry in the central directory.
+        with zipfile.ZipFile(io.BytesIO(data)) as zf:
+            offset = zf.getinfo(encrypt_flag_for).header_offset
+        data = bytearray(data)
+        pos = 0
+        while True:
+            pos = data.find(b"PK\x01\x02", pos)
+            if pos < 0:
+                break
+            if int.from_bytes(data[pos + 42 : pos + 46], "little") == offset:
+                data[pos + 8] |= 0x1
+            pos += 4
+        data = bytes(data)
+    return data
+
+
+class TestArchive(unittest.TestCase):
+    def test_extract_keeps_supported_and_reports_the_rest(self):
+        data = make_zip(
+            [
+                ("dir/a.pdf", TINY_PDF),
+                ("b.png", TINY_PNG),
+                ("c.txt", b"text"),
+                ("../x.pdf", TINY_PDF),
+                ("/abs.pdf", TINY_PDF),
+                ("C:/win.pdf", TINY_PDF),
+                ("in.zip", make_zip([("z.pdf", TINY_PDF)])),
+                (".hidden.pdf", TINY_PDF),
+            ]
+        )
+        members, skipped = archive.extract_zip(data, max_entries=50, max_entry_size=10_000, max_total_size=100_000)
+        self.assertEqual([(m[0], m[2]) for m in members], [("a.pdf", files.MIME_PDF), ("b.png", files.MIME_PNG)])
+        self.assertEqual(
+            dict(skipped),
+            {
+                "c.txt": archive.SKIP_UNSUPPORTED,
+                "../x.pdf": archive.SKIP_UNSAFE_PATH,
+                "/abs.pdf": archive.SKIP_UNSAFE_PATH,
+                "C:/win.pdf": archive.SKIP_UNSAFE_PATH,
+                "in.zip": archive.SKIP_NESTED_ZIP,
+                ".hidden.pdf": archive.SKIP_HIDDEN,
+            },
+        )
+
+    def test_limits_on_real_bytes(self):
+        bomb = make_zip([("big.pdf", b"%PDF-" + b"0" * 200_000), ("ok.pdf", TINY_PDF)])
+        self.assertLess(len(bomb), 5_000)
+        members, skipped = archive.extract_zip(bomb, max_entries=10, max_entry_size=100_000, max_total_size=10**9)
+        self.assertEqual([m[0] for m in members], ["ok.pdf"])
+        self.assertEqual(skipped, [("big.pdf", archive.SKIP_TOO_LARGE)])
+        with self.assertRaises(archive.ArchiveError) as ctx:
+            archive.extract_zip(bomb, max_entries=10, max_entry_size=10**6, max_total_size=100_000)
+        self.assertEqual(ctx.exception.code, "total_too_large")
+        with self.assertRaises(archive.ArchiveError) as ctx:
+            archive.extract_zip(bomb, max_entries=1, max_entry_size=10**6, max_total_size=10**9)
+        self.assertEqual(ctx.exception.code, "too_many_entries")
+        with self.assertRaises(archive.ArchiveError):
+            archive.extract_zip(b"PK\x03\x04 broken", 10, 10, 10)
+
+    def test_encrypted_entry_skipped(self):
+        data = make_zip([("secret.pdf", TINY_PDF), ("open.pdf", TINY_PDF + b" ")], encrypt_flag_for="secret.pdf")
+        members, skipped = archive.extract_zip(data, max_entries=10, max_entry_size=10_000, max_total_size=100_000)
+        self.assertEqual([m[0] for m in members], ["open.pdf"])
+        self.assertEqual(skipped, [("secret.pdf", archive.SKIP_ENCRYPTED)])
+
+
+class TestEstimate(unittest.TestCase):
+    def test_estimates(self):
+        self.assertEqual(estimate.file_tokens("gemini", 2), (3500 + 2400, 3000))
+        cost = estimate.estimate_cost("anthropic", "claude-haiku-5-5", [1, 3])
+        self.assertAlmostEqual(cost, pricing.estimate_cost("claude-haiku-5-5", 7500 + 15500, 6000))
+        self.assertEqual(estimate.estimate_cost("gemini", "gemini-3.5-flash-lite", [1], free_tier=True), 0.0)
+        self.assertIsNone(estimate.estimate_cost("openai", "unknown", [1]))
+        self.assertEqual(estimate.estimate_seconds(9, 4), 60)
+        self.assertEqual(estimate.estimate_seconds(0, 4), 0)
 
 
 class ProviderTestMixin:

@@ -45,16 +45,12 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "account_vendor_bill_ai_import"))
 
-from ai_import_core import checks, files, pricing, providers, schema  # noqa: E402
+from ai_import_core import checks, estimate, files, pricing, providers, schema  # noqa: E402
 from ai_import_core.prompt import PROMPT_VERSION  # noqa: E402
 
 KEY_ENV = {"anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY", "gemini": "GEMINI_API_KEY"}
 DEFAULT_SAMPLES = os.path.join(ROOT, "docs", "samples")
 DEFAULT_OUTPUT = os.path.join(ROOT, "tools", "output")
-# Rough token estimate for --dry-run: prompt + schema, per page, and output.
-EST_PROMPT_TOKENS = 3500
-EST_TOKENS_PER_PAGE = {"anthropic": 4000, "openai": 4000, "gemini": 1200}
-EST_OUTPUT_TOKENS = 3000
 BATCH_SIZE_FOR_ESTIMATE = 800
 # Claude accepts images up to 10 MB once base64-encoded (about 7.5 MB raw);
 # Gemini and OpenAI accept 50 MB files. Bigger phone photos should be resized.
@@ -359,23 +355,18 @@ def build_report(samples, results, args, combos, dry_run_estimates=None):
 
 
 def dry_run(samples, combos, args):
+    """Token and cost estimate with the same estimator the Odoo wizard uses."""
     estimates = {}
+    pages = [sample["pages"] or 1 for sample in samples if sample["mime_type"]]
     for provider_name, model in combos:
-        tokens_in = tokens_out = 0
-        cost = 0.0
-        count = 0
-        for sample in samples:
-            if not sample["mime_type"]:
-                continue
-            pages = sample["pages"] or 1
-            sample_in = EST_PROMPT_TOKENS + pages * EST_TOKENS_PER_PAGE.get(provider_name, 4000)
-            tokens_in += sample_in
-            tokens_out += EST_OUTPUT_TOKENS
-            free_tier = provider_name == "gemini" and args.gemini_free_tier
-            sample_cost = pricing.estimate_cost(model, sample_in, EST_OUTPUT_TOKENS, free_tier=free_tier)
-            cost = None if sample_cost is None or cost is None else cost + sample_cost
-            count += 1
-        estimates[(provider_name, model)] = (tokens_in, tokens_out, cost, count)
+        tokens = [estimate.file_tokens(provider_name, count) for count in pages]
+        free_tier = provider_name == "gemini" and args.gemini_free_tier
+        estimates[(provider_name, model)] = (
+            sum(t[0] for t in tokens),
+            sum(t[1] for t in tokens),
+            estimate.estimate_cost(provider_name, model, pages, free_tier=free_tier),
+            len(pages),
+        )
     return estimates
 
 

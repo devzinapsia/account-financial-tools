@@ -1,0 +1,50 @@
+#. Give the users who import vendor bills the *AI vendor bill import / User*
+   access (they also need permission to create vendor bills). The
+   *Administrator* level sees every batch of the company, the AI call log
+   and the settings.
+#. Go to *Accounting ‣ Configuration ‣ Settings*, section
+   *AI vendor bill import* (visible to administrators of this module):
+
+   * **AI provider**: Anthropic (Claude), OpenAI or Google Gemini, and the
+     model to use. The invoice files are sent to this provider.
+   * **API key**: type it in the *New ... API key* field and save. The key is
+     never shown again; the settings only say that a key is saved, and
+     *Remove key* deletes it.
+   * **Gemini free tier**: shows costs as zero. Google uses the content sent
+     on the free tier to improve its products.
+   * **Batch limits**: maximum files per batch, maximum file size and pages,
+     files per scheduled run, parallel AI calls, and the cost above which a
+     batch asks for confirmation (in US dollars).
+
+API key encryption: the keys are stored encrypted in the database. The
+encryption secret is, in this order:
+
+* the ``ai_import_encryption_key`` option of the Odoo configuration file, or
+  the ``ODOO_AI_IMPORT_ENCRYPTION_KEY`` environment variable: recommended
+  where the server can be configured, because then a database backup alone
+  does not reveal the keys;
+* otherwise the database secret (``database.secret``), for example on
+  odoo.sh. The keys are then not readable from the column, exports or SQL
+  queries, but a full database backup contains what is needed to decrypt
+  them.
+
+If the secret changes (a copied database, a new server option), the saved
+keys can no longer be read and the import asks to type them again.
+
+When a database is neutralized (for example an odoo.sh staging build made
+from production), the API keys are deleted and the running batches are
+paused, so the copy never calls the AI with the production keys.
+
+Technical parameters (*Settings ‣ Technical ‣ System parameters*, all
+optional):
+
+* ``account_vendor_bill_ai_import.cron_time_budget``: seconds of work per
+  scheduled run before it yields and is rescheduled (default 300).
+* ``account_vendor_bill_ai_import.request_timeout``: seconds per AI call
+  (default 180).
+* ``account_vendor_bill_ai_import.max_attempts``: attempts per file on rate
+  limits and temporary errors (default 4).
+* ``account_vendor_bill_ai_import.stale_minutes``: minutes after which a file
+  left in process by an interrupted run is queued again (default 20).
+* ``account_vendor_bill_ai_import.zip_max_total_mb``: maximum uncompressed
+  size of a ZIP file (default 1024).
