@@ -1,0 +1,32 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* account_vendor_bill_ai_import_partner_defaults
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 12:24+0000\n"
+"PO-Revision-Date: 2026-12-09 12:24+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: account_vendor_bill_ai_import_partner_defaults
+#: model:ir.model,name:account_vendor_bill_ai_import_partner_defaults.model_account_ai_import_file
+msgid "AI vendor bill import file"
+msgstr "Archivo de importación de facturas de proveedor con IA"
+
+#. module: account_vendor_bill_ai_import_partner_defaults
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import_partner_defaults.field_account_ai_import_file__display_name
+msgid "Display Name"
+msgstr "Nombre para mostrar"
+
+#. module: account_vendor_bill_ai_import_partner_defaults
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import_partner_defaults.field_account_ai_import_file__id
+msgid "ID"
+msgstr "ID"
