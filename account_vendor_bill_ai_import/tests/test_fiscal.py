@@ -141,7 +141,9 @@ class TestAiImportFiscal(AiImportCommon):
         self.assertEqual(move.l10n_latam_document_type_id.code, "11")
         self.assertEqual(move.invoice_line_ids.tax_ids.tax_group_id.l10n_ar_vat_afip_code, "0")
         self.assertAlmostEqual(move.amount_total, 1000.0)
-        self.assertEqual(file.state, "done", file.warning_message)
+        review = self.review_items(file)
+        self.assertEqual(len(review), 1, file.warning_message)
+        self.assertIn("No account could be learned", review[0], "a vendor without history: only its account")
 
     def test_foreign_currency_uses_the_invoice_rate(self):
         usd = self.env.ref("base.USD")
@@ -202,7 +204,9 @@ class TestAiImportFiscal(AiImportCommon):
         data["issuer"].update(vat=valid_cuit("3070000002"), name="Registrado SA")
         file = self._run("registry", data)
         self.assertIn("completed with the ARCA tax registry", file.warning_message)
-        self.assertEqual(file.state, "done", file.warning_message)
+        review = self.review_items(file)
+        self.assertEqual(len(review), 1, file.warning_message)
+        self.assertIn("No account could be learned", review[0], "the vendor itself is information only")
 
     def test_vendor_with_another_cuit_is_not_taken_by_name(self):
         self._allow_contact_creation()

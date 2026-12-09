@@ -46,7 +46,8 @@ class TestAiImportProcessing(AiImportCommon):
         origin = next(body for body in bodies if "Created by the AI vendor bill import" in body)
         self.assertIn(batch.name, origin)
         self.assertIn("claude-haiku-5-5", origin)
-        self.assertFalse([body for body in bodies if "Check before confirming" in body])
+        self.assertFalse([body for body in bodies if "Requires review" in body])
+        self.assertIn("Account Maintenance expenses", file.warning_message, "learned from the vendor's bills")
 
         # Usage stored and logged.
         self.assertEqual((file.input_tokens, file.output_tokens), (5000, 1500))
@@ -78,8 +79,10 @@ class TestAiImportProcessing(AiImportCommon):
         self.run_cron()
         invoice_file, refund_file = batch.file_ids.sorted("id")
 
-        self.assertIn("Purchase order on the document: OC-0042.", invoice_file.warning_message)
+        self.assertEqual(invoice_file.state, "warning", "a printed purchase order always requires review")
         self.assertEqual(invoice_file.warning_message.count("OC-0042"), 1)
+        if "ai_import_po_tolerance" not in self.env["res.company"]._fields:  # purchase bridge absent
+            self.assertIn("Purchase order on the document: OC-0042.", invoice_file.warning_message)
         self.assertIn("Other references on the document: Remito 0001-00000099.", invoice_file.warning_message)
 
         self.assertEqual(refund_file.move_id.move_type, "in_refund")

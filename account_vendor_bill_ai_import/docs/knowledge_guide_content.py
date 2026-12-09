@@ -32,8 +32,10 @@ antes de confirmarlas.</p>
 <li>Por defecto <strong>no confirma facturas</strong>: quedan en borrador hasta que una persona las revisa. Se puede configurar para que
 confirme solas las que no tienen nada que requiera revisión.</li>
 <li>Carga IVA, percepciones y otros tributos; da de alta los proveedores nuevos (con el padrón de ARCA si está el módulo de ADHOC).</li>
-<li>Todavía <strong>no identifica productos ni aprende cuentas</strong> de las facturas anteriores, y <strong>no vincula</strong> notas de
-crédito con su factura original ni facturas con órdenes de compra: informa las referencias leídas para hacerlo a mano.</li>
+<li><strong>Aprende de las facturas anteriores del proveedor</strong>: producto, cuenta, término de pago, posición fiscal y analítica
+(esta última siempre como sugerencia a revisar). Nunca da de alta productos.</li>
+<li>Con el módulo de Compras, <strong>vincula la factura con la orden de compra</strong> que coincide en artículos y cantidades.
+No vincula notas de crédito con su factura original.</li>
 </ul>
 <h2>Contenido de este instructivo</h2>
 <ul>
@@ -148,6 +150,12 @@ reintentos para no superarlo.</p>
 <strong>Importación de facturas de proveedor con IA - padrón de ARCA</strong>: los proveedores nuevos se completan con el padrón
 (razón social, domicilio, condición frente al IVA). Necesita un certificado de ARCA válido en la empresa. Si la consulta falla,
 el proveedor queda con los datos del comprobante y la factura lo avisa.</p>
+
+<h2>Órdenes de compra</h2>
+<p>Si la base tiene el módulo Compras, se instala solo el puente <strong>Importación de facturas de proveedor con IA - órdenes de
+compra</strong>, que agrega en estos ajustes la <strong>tolerancia de cantidades con la orden de compra</strong> (5 % por defecto):
+cuánto puede superar la cantidad facturada a la pendiente de facturar de una línea de la orden.</p>
+<p>Para identificar mejor los productos, cargar en cada producto el <strong>código del proveedor</strong> (pestaña Compra).</p>
 """,
 )
 
@@ -323,8 +331,20 @@ Solo se da de alta con un CUIT válido, o si es un proveedor del exterior con no
         ("CAE / CAEA / CAI", "Modo, código y vencimiento de la autorización."),
         ("Moneda y cotización", "La moneda del comprobante, si está activa. La cotización impresa en el comprobante; si no tiene, "
          "la de Odoo a la fecha, con aviso."),
-        ("Líneas", "Descripción, cantidad, precio unitario y descuento de cada renglón, sin producto (todavía no se identifican productos). "
+        ("Líneas", "Descripción, cantidad, precio unitario y descuento de cada renglón. "
          "Si no se pueden leer renglones, se agrega una línea con el total."),
+        ("Producto", "Por el <strong>código de producto del proveedor</strong> (pestaña Compra del producto, proveedores) o por una línea "
+         "<strong>idéntica</strong> de una factura anterior del proveedor. Si no se identifica, la línea queda solo con la descripción: "
+         "<strong>nunca se crean productos</strong>."),
+        ("Cuenta contable", "Si la línea no tiene producto, en este orden: la predicción de Odoo (con la app Contabilidad), la cuenta de una "
+         "línea similar de facturas anteriores del proveedor, la única cuenta que usó el proveedor y, si no hay nada, la cuenta por defecto "
+         "del diario (<strong>requiere revisión</strong>). Para un proveedor sin facturas anteriores, la predicción de Odoo solo compara con "
+         "los nombres de las cuentas y también <strong>requiere revisión</strong>."),
+        ("Término de pago y posición fiscal", "Si el comprobante no trae vencimiento y el proveedor no tiene término de pago propio, el de su "
+         "última factura. Si no le corresponde una posición fiscal propia, la de su última factura."),
+        ("Analítica, vehículo y proyecto", "Si esos campos existen en la base: los de una línea anterior con el mismo producto, descripción "
+         "o cuenta, como <strong>sugerencia que requiere revisión</strong>. Nunca se copian cuentas analíticas ni vehículos archivados."),
+        ("Orden de compra", "Con el módulo puente de Compras: ver «Duplicados y referencias a otros comprobantes»."),
         ("IVA", "Uno por línea, según su alícuota (21, 10,5, 27…) o tratamiento (exento, no gravado). En facturas B y C, "
          "<em>IVA no corresponde</em> en todas las líneas, como exige la localización. Si el IVA calculado difiere del impreso "
          "dentro de la tolerancia, se ajusta al impreso."),
@@ -394,9 +414,19 @@ no se crea otra: el archivo queda <em>Duplicado</em> con el motivo
 <li><strong>Nota de crédito</strong>: siempre se avisa <em>Nota de crédito: no está vinculada a la factura original; vincúlela a mano
 si hace falta (referencias en el comprobante: …).</em> (Para su información.) El usuario busca la factura original y la vincula o
 concilia a mano.</li>
-<li><strong>Orden de compra</strong>: <em>Orden de compra en el comprobante: … La factura no está vinculada a ella; contrólela a mano.</em>
-<strong>Requiere revisión</strong>: una factura con orden de compra no se confirma sola. La vinculación automática con órdenes de compra
-está prevista en una versión posterior.</li>
+<li><strong>Orden de compra</strong>: sin el módulo de Compras, <em>Orden de compra en el comprobante: … La factura no está vinculada a
+ella; contrólela a mano.</em> (Requiere revisión.) Con Compras se instala solo el puente
+<strong>Importación de facturas de proveedor con IA - órdenes de compra</strong>, que busca entre las órdenes confirmadas del
+proveedor con cantidades pendientes de facturar (si el número de orden figura en el comprobante, primero entre esas):
+<ul>
+<li>una orden coincide si <strong>cada línea</strong> de la factura encuentra su línea en la orden, por producto, código de producto del
+proveedor o descripción, con una cantidad que no supere la pendiente más la <strong>tolerancia</strong> (ajuste, 5 % por defecto);</li>
+<li><strong>exactamente una</strong> orden: la factura se vincula (origen y líneas) y la orden cuenta esas cantidades como facturadas.
+Para su información si todo coincidió por producto o código; requiere revisión si alguna línea coincidió solo por descripción
+o si la orden vinculada no es la impresa en el comprobante;</li>
+<li><strong>ninguna o varias</strong>: no se vincula y requiere revisión, con las órdenes revisadas y el motivo;</li>
+<li>si el proveedor no tiene órdenes pendientes y el comprobante no muestra ninguna, no se avisa nada.</li>
+</ul></li>
 <li><strong>Remitos y otras referencias</strong>: <em>Otras referencias en el comprobante: …</em> (Para su información).</li>
 </ul>
 <p>Como cualquier dato leído por la IA, la referencia puede tener errores de lectura: controlarla contra el archivo adjunto.</p>
@@ -451,9 +481,25 @@ archivo queda <em>Terminado con advertencias</em>.</li>
         ("<em>No se pudo confirmar: …</em>", "La confirmación automática falló (por ejemplo, período bloqueado): corregir y confirmar a mano."),
         header=("Aviso", "Qué hacer"),
     ) + """
+<h2>Requiere revisión: historial y órdenes de compra</h2>
+""" + rows(
+        ("<em>No se pudo aprender la cuenta de: …. Se usó la cuenta por defecto del diario…</em>", "Elegir la cuenta (o el producto) de esas líneas."),
+        ("<em>Cuenta … sugerida por Odoo a partir de los nombres de las cuentas, porque el proveedor no tiene facturas anteriores…</em>", "Confirmar la cuenta: solo se comparó la descripción con los nombres de las cuentas."),
+        ("<em>… Se usó el IVA de una línea similar de una factura anterior…</em>", "Verificar la alícuota contra el comprobante."),
+        ("<em>Sugerido a partir de las facturas anteriores del proveedor para la línea …: analítica …</em>", "Confirmar o cambiar la analítica, vehículo o proyecto."),
+        ("<em>Ninguna orden de compra del proveedor coincide…</em> / <em>Varias órdenes de compra del proveedor coinciden…</em>", "Vincular a mano desde el campo de orden de compra de la factura, si corresponde."),
+        ("<em>Vinculada a la orden de compra …, pero algunas líneas coincidieron solo por su descripción…</em>", "Controlar las líneas contra la orden."),
+        ("<em>Vinculada a la orden de compra …, que no es la orden de compra impresa en el comprobante…</em>", "Verificar cuál es la orden correcta."),
+        ("<em>… no tiene permiso para ver órdenes de compra…</em>", "Pedir el permiso o que otra persona la vincule."),
+        header=("Aviso", "Qué hacer"),
+    ) + """
 <h2>Para su información</h2>
 """ + rows(
         ("<em>Proveedor nuevo … creado y completado con el padrón de ARCA.</em>", "Nada; conviene darle un vistazo al contacto nuevo."),
+        ("<em>Producto … identificado por …</em>", "Nada."),
+        ("<em>Cuenta … para la línea …: predicha por Odoo / tomada de una línea similar / la única cuenta usada…</em>", "Nada; corregir si no corresponde."),
+        ("<em>Término de pago … / Posición fiscal … tomado de la última factura del proveedor.</em>", "Nada."),
+        ("<em>Vinculada a la orden de compra … (n líneas).</em>", "Nada."),
         ("<em>Cotización tomada del comprobante: …</em>", "Nada."),
         ("<em>… está incluido en los precios de las líneas y no se discriminó.</em> (facturas B y C)", "Nada: el IVA de una factura B o C no se discrimina."),
         ("<em>Nota de la IA: …</em>", "Leerla: observaciones de la IA sobre el comprobante."),
@@ -464,7 +510,7 @@ archivo queda <em>Terminado con advertencias</em>.</li>
 <h2>Revisar siempre, aunque no haya avisos</h2>
 <ul>
 <li>Que el archivo adjunto sea el comprobante correcto y el proveedor el que corresponde.</li>
-<li>Las cuentas contables de las líneas (el módulo todavía no elige productos ni cuentas).</li>
+<li>Las cuentas contables de las líneas, aunque se hayan aprendido del historial.</li>
 <li>La imputación de período (fecha contable) según el cierre vigente.</li>
 </ul>
 <h2>Archivos que no generan factura</h2>

@@ -47,7 +47,6 @@ PROVINCES = [
     ("tn", ("tucuman", "924")),
 ]
 IIBB_GROUP_XMLID = "account.%s_tax_group_percepcion_iibb_%s"
-HISTORY_LINES = 300
 
 
 def province_suffix(jurisdiction):
@@ -74,26 +73,6 @@ class AccountAiImportFile(models.Model):
             ],
             order="sequence, id",
         )
-
-    def _vendor_tax_history(self, env, partner):
-        """Purchase taxes on the vendor's posted bills, most recent first."""
-        if not partner:
-            return env["account.tax"]
-        lines = env["account.move.line"].search(
-            [
-                ("company_id", "=", self.company_id.id),
-                ("move_id.commercial_partner_id", "=", partner.commercial_partner_id.id),
-                ("move_id.move_type", "in", ("in_invoice", "in_refund")),
-                ("move_id.state", "=", "posted"),
-                ("display_type", "=", "product"),
-            ],
-            order="date desc, id desc",
-            limit=HISTORY_LINES,
-        )
-        history = env["account.tax"]
-        for line in lines:
-            history |= line.tax_ids
-        return history
 
     def _pick_tax(self, taxes, builder):
         """The tax the vendor used before, else a fixed-amount one, else the first."""
@@ -142,8 +121,8 @@ class AccountAiImportFile(models.Model):
             if tax.get("tax_kind") == "vat" and tax.get("rate") is not None and tax.get("amount")
         }
         single_rate = next(iter(invoice_rates)) if len(invoice_rates) == 1 else None
-        result, unknown, missing = [], [], set()
-        for line in lines:
+        result, unknown, missing, from_history = [], [], set(), []
+        for line, info in zip(lines, builder["line_info"], strict=True):
             treatment = line.get("vat_treatment")
             rate = line.get("vat_rate")
             code = None
@@ -156,7 +135,12 @@ class AccountAiImportFile(models.Model):
                     code = VAT_RATE_CODES.get(round(rate, 2))
             tax = self._vat_tax(code, builder) if code else empty
             if not code:
-                unknown.append(line.get("description") or "-")
+                previous = info["history_match"].tax_ids.filtered(lambda t: t.tax_group_id.l10n_ar_vat_afip_code)
+                if len(previous) == 1 and previous.active:
+                    tax = previous
+                    from_history.append(line.get("description") or "-")
+                else:
+                    unknown.append(line.get("description") or "-")
             elif not tax:
                 missing.add(code)
             result.append(tax)
@@ -165,6 +149,17 @@ class AccountAiImportFile(models.Model):
                 (
                     REVIEW,
                     self.env._("The VAT rate could not be read for: %s. Load it on those lines.", ", ".join(unknown[:5])),
+                )
+            )
+        if from_history:
+            warnings.append(
+                (
+                    REVIEW,
+                    self.env._(
+                        "The VAT rate could not be read for: %s. The VAT of a similar line on a previous bill was used; "
+                        "check it.",
+                        ", ".join(from_history[:5]),
+                    ),
                 )
             )
         for code in sorted(missing):

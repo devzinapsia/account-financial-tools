@@ -534,6 +534,7 @@ class AccountAiImportFile(models.Model):
             )
 
         partner = self._resolve_vendor(data, warnings)
+        history_lines = self._vendor_history_lines(env, partner)
 
         number = None
         if document.get("point_of_sale") and document.get("number"):
@@ -562,7 +563,8 @@ class AccountAiImportFile(models.Model):
             "number": number,
             "formatted_number": formatted_number,
             "warnings": warnings,
-            "tax_history": self._vendor_tax_history(env, partner),
+            "history_lines": history_lines,
+            "tax_history": history_lines.tax_ids,
         }
 
     def _find_duplicate_by_number(self, builder):
@@ -655,6 +657,8 @@ class AccountAiImportFile(models.Model):
             "ai_import_file_id": self.id,
             "invoice_line_ids": self._line_commands(data, builder),
         }
+        vals.update(builder.get("move_extra_vals") or {})
+        vals.update(self._history_header_values(data, builder))
         rate = document.get("exchange_rate")
         if currency != company_currency and rate and rate > 0:
             # invoice_currency_rate is document currency per company currency unit.
@@ -723,11 +727,20 @@ class AccountAiImportFile(models.Model):
                 )
         return move
 
-    def _line_commands(self, data, builder):
+    def _line_values(self, data, builder):
+        """One dict of values per invoice line (name, quantity, price, VAT).
+
+        ``builder["line_info"]`` keeps, per line, the extracted line and its
+        closest line on the vendor's previous bills.
+        """
         warnings = builder["warnings"]
+        builder["line_info"] = [
+            {"line": line, "history_match": self._history_match(line.get("description"), builder)[0]}
+            for line in data["lines"]
+        ]
         vat_taxes = self._line_vat_taxes(data, builder, warnings)
         not_applicable_only = self._vat_not_applicable_only(data, builder)
-        commands = []
+        values = []
         for line, vat_tax in zip(data["lines"], vat_taxes, strict=True):
             quantity = line.get("quantity") or 1.0
             price_unit = line.get("price_unit")
@@ -745,28 +758,26 @@ class AccountAiImportFile(models.Model):
             ):
                 # VAT will be added on top: load the price without it.
                 price_unit = price_unit / (1 + vat_tax.amount / 100)
-            commands.append(
-                Command.create(
-                    {
-                        "name": line.get("description") or self.env._("Line without description"),
-                        "quantity": quantity,
-                        "price_unit": price_unit or 0.0,
-                        "discount": line.get("discount_percent") or 0.0,
-                        "tax_ids": [Command.set(vat_tax.ids)],
-                    }
-                )
+            values.append(
+                {
+                    "name": line.get("description") or self.env._("Line without description"),
+                    "quantity": quantity,
+                    "price_unit": price_unit or 0.0,
+                    "discount": line.get("discount_percent") or 0.0,
+                    "tax_ids": [Command.set(vat_tax.ids)],
+                }
             )
-        if not commands:
+        if not values:
             total = (data.get("totals") or {}).get("total") or 0.0
             warnings.append(
                 (REVIEW, self.env._("No lines could be read; one line with the invoice total was added."))
             )
-            commands.append(
-                Command.create(
-                    {"name": self.env._("Invoice total"), "quantity": 1.0, "price_unit": total, "tax_ids": [Command.clear()]}
-                )
-            )
-        return commands
+            name = self.env._("Invoice total")
+            values.append({"name": name, "quantity": 1.0, "price_unit": total, "tax_ids": [Command.clear()]})
+            builder["line_info"] = [
+                {"line": {"description": name}, "history_match": self._history_match(name, builder)[0]}
+            ]
+        return values
 
     def _post_creation_warnings(self, data, builder, move):
         warnings = []
@@ -827,9 +838,8 @@ class AccountAiImportFile(models.Model):
         return cleaned[:MAX_REFERENCES]
 
     def _reference_warnings(self, data, move):
-        """References the document makes to other documents. They are not linked to anything yet."""
+        """References to other documents. Purchase orders are handled by ``_match_purchase_order``."""
         references = data.get("references") or {}
-        orders = self._clean_references(references.get("purchase_order_refs"))
         others = self._clean_references(references.get("other_refs"))
         warnings = []
         if move.move_type == "in_refund":
@@ -845,16 +855,6 @@ class AccountAiImportFile(models.Model):
             )
         elif others:
             warnings.append((INFO, self.env._("Other references on the document: %s.", ", ".join(others))))
-        if orders:
-            warnings.append(
-                (
-                    REVIEW,
-                    self.env._(
-                        "Purchase order on the document: %s. The bill is not linked to it; check it by hand.",
-                        ", ".join(orders),
-                    ),
-                )
-            )
         return warnings
 
     def _post_move_messages(self, move, warnings):

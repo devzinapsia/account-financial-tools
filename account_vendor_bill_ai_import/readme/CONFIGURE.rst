@@ -59,3 +59,11 @@ To complete new vendors with the ARCA tax registry, install
 ``account_vendor_bill_ai_import_adhoc`` (it installs itself when ADHOC's
 ``l10n_ar_edi_ux`` is present) and configure an ARCA certificate. Users who
 import bills need the *Contact creation* right for new vendors to be created.
+
+To link imported bills to purchase orders, install *Purchase*: the
+``account_vendor_bill_ai_import_purchase`` bridge installs itself and adds the
+purchase order quantity tolerance to the settings.
+
+For better product identification, set the vendor's product codes on the
+products (*Purchase* tab, vendors). With the *Accounting* app, Odoo's own
+account prediction is used first.

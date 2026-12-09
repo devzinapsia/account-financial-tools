@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 00:14+0000\n"
-"PO-Revision-Date: 2026-12-09 00:14+0000\n"
+"POT-Creation-Date: 2026-12-09 01:07+0000\n"
+"PO-Revision-Date: 2026-12-09 01:07+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -149,6 +149,47 @@ msgstr "Importación de facturas con IA: procesar archivos"
 #: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
 msgid "AI:"
 msgstr "IA:"
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_history.py:0
+msgid ""
+"Account %(account)s for line \"%(line)s\": predicted by Odoo from previous "
+"bills."
+msgstr ""
+"Cuenta %(account)s para la línea \"%(line)s\": predicha por Odoo a partir de"
+" facturas anteriores."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_history.py:0
+msgid ""
+"Account %(account)s for line \"%(line)s\": suggested by Odoo from the "
+"account names, because the vendor has no previous bills; check it."
+msgstr ""
+"Cuenta %(account)s para la línea \"%(line)s\": sugerida por Odoo a partir de"
+" los nombres de las cuentas, porque el proveedor no tiene facturas "
+"anteriores; contrólela."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_history.py:0
+msgid ""
+"Account %(account)s for line \"%(line)s\": taken from a similar line on a "
+"previous bill (\"%(previous)s\")."
+msgstr ""
+"Cuenta %(account)s para la línea \"%(line)s\": tomada de una línea similar "
+"de una factura anterior (\"%(previous)s\")."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_history.py:0
+msgid ""
+"Account %(account)s for line \"%(line)s\": the only account used on the "
+"vendor's previous bills."
+msgstr ""
+"Cuenta %(account)s para la línea \"%(line)s\": la única cuenta usada en las "
+"facturas anteriores del proveedor."
 
 #. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_batch__message_needaction
@@ -671,6 +712,12 @@ msgid "Finished or cancelled batches cannot be cancelled."
 msgstr "Los lotes terminados o cancelados no se pueden cancelar."
 
 #. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_history.py:0
+msgid "Fiscal position %s taken from the vendor's last bill."
+msgstr "Posición fiscal %s tomada de la última factura del proveedor."
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_batch__message_follower_ids
 msgid "Followers"
 msgstr "Seguidores"
@@ -1009,6 +1056,16 @@ msgstr "No hay un proveedor de IA configurado para %s."
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_history.py:0
+msgid ""
+"No account could be learned for: %s. The journal's default account was used;"
+" check it."
+msgstr ""
+"No se pudo aprender la cuenta de: %s. Se usó la cuenta por defecto del "
+"diario; contrólela."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
 #: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
 msgid "No lines could be read; one line with the invoice total was added."
 msgstr ""
@@ -1217,6 +1274,12 @@ msgid "Paused"
 msgstr "Pausado"
 
 #. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_history.py:0
+msgid "Payment term %s taken from the vendor's last bill."
+msgstr "Término de pago %s tomado de la última factura del proveedor."
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_batch__pending_count
 #: model:ir.model.fields.selection,name:account_vendor_bill_ai_import.selection__account_ai_import_file__state__pending
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_file_search
@@ -1256,6 +1319,26 @@ msgid "Processing was interrupted several times."
 msgstr "El procesamiento se interrumpió varias veces."
 
 #. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_history.py:0
+msgid ""
+"Product %(product)s identified by an identical line on a previous bill (line"
+" \"%(line)s\")."
+msgstr ""
+"Producto %(product)s identificado por una línea idéntica de una factura "
+"anterior (línea \"%(line)s\")."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_history.py:0
+msgid ""
+"Product %(product)s identified by the vendor's product code (line "
+"\"%(line)s\")."
+msgstr ""
+"Producto %(product)s identificado por el código de producto del proveedor "
+"(línea \"%(line)s\")."
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_batch__progress
 msgid "Progress"
 msgstr "Avance"
@@ -1268,7 +1351,7 @@ msgstr "Diario de compras"
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python
-#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_history.py:0
 msgid ""
 "Purchase order on the document: %s. The bill is not linked to it; check it "
 "by hand."
@@ -1458,6 +1541,16 @@ msgstr "Correcto"
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_history.py:0
+msgid ""
+"Suggested from the vendor's previous bills for line \"%(line)s\": "
+"%(values)s. Check it."
+msgstr ""
+"Sugerido a partir de las facturas anteriores del proveedor para la línea "
+"\"%(line)s\": %(values)s. Contrólelo."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
 #: code:addons/account_vendor_bill_ai_import/models/ai_import_taxes.py:0
 msgid ""
 "Tax not loaded: %(label)s%(jurisdiction)s, amount %(amount)s, base %(base)s."
@@ -1499,6 +1592,16 @@ msgstr ""
 #: code:addons/account_vendor_bill_ai_import/models/ai_import_taxes.py:0
 msgid "The VAT rate could not be read for: %s. Load it on those lines."
 msgstr "No se pudo leer la alícuota de IVA de: %s. Cárguela en esas líneas."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_taxes.py:0
+msgid ""
+"The VAT rate could not be read for: %s. The VAT of a similar line on a "
+"previous bill was used; check it."
+msgstr ""
+"No se pudo leer la alícuota de IVA de: %s. Se usó el IVA de una línea "
+"similar de una factura anterior; contrólelo."
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python
@@ -1905,6 +2008,12 @@ msgstr "Asistente"
 #: code:addons/account_vendor_bill_ai_import/wizard/ai_import_wizard.py:0
 msgid "ZIP files inside a ZIP file are not supported."
 msgstr "No se admiten archivos ZIP dentro de un archivo ZIP."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_history.py:0
+msgid "analytic %s"
+msgstr "analítica %s"
 
 #. module: account_vendor_bill_ai_import
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_wizard_form

@@ -45,6 +45,31 @@ What the module does in this version:
     tax summary, as printed on the invoice. The tax the vendor used on
     previous bills is preferred. A VAT computed within the amount tolerance
     is set to the printed amount.
+  * **Learned from the vendor's previous bills** (its last 300 posted lines),
+    always noted in the chatter:
+
+    * the **product**, by the vendor's product code on the product (its
+      vendors tab), or by an identical description on a previous line.
+      Products are never created; otherwise the line keeps only its
+      description;
+    * the **account** of lines without product: Odoo's own prediction (with
+      the Accounting app), else the account of a similar previous line
+      (normalized description), else the only account the vendor was ever
+      billed on, else the journal's default account, which requires review.
+      For a vendor without previous bills, Odoo can only compare the line with
+      the account names: that suggestion also requires review;
+    * the VAT of a line whose rate could not be read, from a similar line;
+    * the **payment term** and **fiscal position** of the last bill, when the
+      invoice shows no due date and the vendor has none of its own;
+    * the **analytic distribution**, and the **vehicle** or **project** when
+      those fields exist in the database, of a previous line with the same
+      product, description or account: suggested, always to review (values
+      archived or that the user cannot see are not suggested).
+
+  * **Purchase orders**, with the ``account_vendor_bill_ai_import_purchase``
+    bridge (installed automatically with Purchase): the bill is linked to the
+    only confirmed order of the vendor whose pending quantities match all its
+    lines.
 
 * The chatter of each bill starts with a message saying it was created by
   this import (batch, file, provider and model), followed by a *Check before
@@ -77,22 +102,28 @@ on the invoice itself; receiver CUIT different from the company; vendor CUIT
 invalid; invoice date missing or in the future; malformed CAE; low AI
 confidence; line without amount or no lines read; inactive currency; foreign
 currency without an exchange rate on the invoice; VAT included in the prices
-of an invoice that discriminates VAT; purchase order printed on the document
-(not linked yet); the confirmation itself failing.
+of an invoice that discriminates VAT; no account learned (journal default
+used), or an account Odoo suggested only from the account names because the
+vendor has no previous bills; VAT taken from a previous line; analytic, vehicle or project suggested
+from previous bills; purchase order printed or pending but not linked (none
+or several matching, or the user cannot see orders), or linked with lines
+matched only by description or to another order than the one printed; the confirmation itself failing.
 
 **For your information** (does not block the confirmation): vendor created
 and completed with the ARCA tax registry; exchange rate taken from the
 invoice; taxes included in the prices of B and C invoices; notes from the
 AI; references to other documents (delivery notes, the original invoice of a
-credit note).
+credit note); product identified; account predicted by Odoo or learned from
+previous bills; payment term or fiscal position taken from the last bill;
+bill linked to a purchase order by product or vendor code.
 
 Known limitations
 ~~~~~~~~~~~~~~~~~
 
-* No product is identified and no account is learned from the vendor's
-  history yet: the lines get the journal's default account.
-* Bills are not linked to purchase orders, and credit notes are not linked
-  to the original invoice.
+* A bill is linked to a purchase order only when all its lines match one
+  order; partial matches are left to the user. Credit notes are not linked to
+  the original invoice nor to purchase orders.
+* The journal chosen in the wizard is always used.
 * One invoice per file: a PDF with several invoices is not split.
 
 The invoice content is treated as untrusted data: the AI receives no tools
