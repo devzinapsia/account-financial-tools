@@ -1,6 +1,7 @@
 Reads vendor invoices (PDF, JPG or PNG, one by one or inside ZIP files) with
 an AI service (Anthropic Claude, OpenAI or Google Gemini) and creates the
-vendor bills as drafts, in background batches.
+vendor bills as drafts: right away for up to 3 files, in background batches
+for larger uploads.
 
 **Data sent to a third party**: every invoice file imported with this module
 is sent to the AI provider configured in the settings, through its API.
@@ -15,9 +16,10 @@ What the module does in this version:
   size, no ``..`` paths, no nested or encrypted ZIP files); files that are
   not PDF, JPG or PNG are ignored and reported. The type is detected by
   content, not by name.
-* Before starting, the wizard shows an estimate (files, pages, cost and
-  time), asks for confirmation when the cost is above the configured
-  threshold, and splits uploads larger than the maximum batch size.
+* Before starting, the wizard shows the files, pages and estimated time,
+  and splits uploads larger than the maximum batch size. No cost is
+  calculated: the module records the tokens each call used, and the cost is
+  the one on the provider's invoice.
 * **Batches** (with chatter) are processed by a scheduled action: files are
   claimed with database locks, the AI calls run in parallel threads (network
   only) and every file is saved as soon as it is processed, so an interrupted
@@ -85,13 +87,14 @@ What the module does in this version:
   with the reason in its chatter.
 * **Duplicates**: a file already imported, or already attached to a vendor
   bill, is not sent to the AI again; an invoice with the same vendor, type
-  and number is not created twice. In both cases the file is linked to the
-  existing bill.
+  and number is not created twice. In both cases the file is marked
+  *Already existed* and linked to the existing bill. When every uploaded
+  file already exists, the wizard says so and there is nothing to import.
 * Files that are not invoices, or that contain several invoices, are marked
   with the reason and nothing is created.
 * At the end of a batch the user gets a notification and the batch chatter
   shows a summary per file. Every AI call is logged (provider, model,
-  tokens, cost, duration and result) without keys or document content, and
+  tokens, duration and result) without keys or document content, and
   the AI answer is kept on each file to rebuild the bill without paying a
   new call.
 
@@ -147,7 +150,7 @@ December 2026):
 * Gemini batch mode: 24-hour target, usually much quicker; up to 20 MB of
   requests inline, larger jobs through an uploaded file of up to 2 GB.
 
-With the estimated prices (Claude Haiku: about US$ 2.10 for 800 invoices),
+With the prices of the provider comparison script (Claude Haiku: about US$ 2.10 for 800 invoices),
 the batch API would save about US$ 1 per 800 invoices, while bills could
 take up to a day to appear and each provider needs its own submit, poll and
 download flow. The module therefore uses standard calls in parallel. Worth
@@ -157,4 +160,6 @@ expensive model is chosen.
 The invoice content is treated as untrusted data: the AI receives no tools
 and no access to Odoo, the instructions ask it to ignore any instruction
 written inside the document, and every answer is validated against a
-versioned JSON schema before it is used.
+versioned JSON schema before it is used. Claude gets the schema in the
+prompt: its structured output turns the schema into a grammar, and the
+invoice schema is over that grammar's size limit.

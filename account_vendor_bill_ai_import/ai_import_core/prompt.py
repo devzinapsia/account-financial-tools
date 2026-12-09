@@ -5,7 +5,9 @@ instructions to the model. The model has no tools and no access to Odoo; it
 only returns data, which is then validated against the schema.
 """
 
-PROMPT_VERSION = "1"
+import json
+
+PROMPT_VERSION = "2"
 
 SYSTEM_PROMPT = """\
 You extract data from vendor invoices received by an Argentine company, for \
@@ -57,3 +59,12 @@ issuer.vat_condition = "foreign", and fill country_code / foreign_tax_id.
 """
 
 USER_PROMPT = "Extract the data of the attached document according to the schema."
+
+
+def schema_instructions(schema):
+    """System prompt addition for providers that get the schema as text, not as a constraint."""
+    return (
+        "\nAnswer with a single JSON object that validates against the JSON schema below: no text "
+        "before or after it and no code fences. Every property of the schema must be present.\n"
+        + json.dumps(schema, ensure_ascii=False, separators=(",", ":"))
+    )

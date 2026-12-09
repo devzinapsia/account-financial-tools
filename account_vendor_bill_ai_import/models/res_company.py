@@ -9,7 +9,7 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from odoo import api, fields, models
 from odoo.tools import config as odoo_config
 
-from ..ai_import_core import pricing
+from ..ai_import_core import providers
 
 _logger = logging.getLogger(__name__)
 
@@ -55,26 +55,15 @@ class ResCompany(models.Model):
     ai_import_openai_key = fields.Char(string="OpenAI API key", groups="base.group_system", copy=False)
     ai_import_gemini_key = fields.Char(string="Gemini API key", groups="base.group_system", copy=False)
     ai_import_anthropic_model = fields.Char(
-        string="Anthropic model", default=pricing.DEFAULT_MODELS["anthropic"]
+        string="Anthropic model", default=providers.DEFAULT_MODELS["anthropic"]
     )
-    ai_import_openai_model = fields.Char(string="OpenAI model", default=pricing.DEFAULT_MODELS["openai"])
-    ai_import_gemini_model = fields.Char(string="Gemini model", default=pricing.DEFAULT_MODELS["gemini"])
-    ai_import_gemini_free_tier = fields.Boolean(
-        string="Gemini free tier",
-        help="The Gemini key belongs to the free tier: costs are shown as zero. Google uses "
-        "the content sent on the free tier to improve its products.",
-    )
+    ai_import_openai_model = fields.Char(string="OpenAI model", default=providers.DEFAULT_MODELS["openai"])
+    ai_import_gemini_model = fields.Char(string="Gemini model", default=providers.DEFAULT_MODELS["gemini"])
     ai_import_max_files_per_batch = fields.Integer(string="Maximum files per batch", default=1000)
     ai_import_max_file_size_mb = fields.Integer(string="Maximum file size (MB)", default=20)
     ai_import_max_pages = fields.Integer(string="Maximum pages per file", default=20)
     ai_import_files_per_cron = fields.Integer(string="Files per scheduled run", default=10)
     ai_import_concurrency = fields.Integer(string="Parallel AI calls", default=4)
-    ai_import_cost_threshold = fields.Float(
-        string="Cost confirmation threshold (USD)",
-        default=5.0,
-        help="Batches whose estimated cost is above this amount ask for an explicit "
-        "confirmation before they start.",
-    )
 
     ai_import_bill_state = fields.Selection(
         [("draft", "Leave in draft"), ("post", "Confirm when nothing requires review")],

@@ -2,7 +2,8 @@ import itertools
 from datetime import timedelta
 from unittest import mock
 
-from odoo import fields
+from odoo import Command, fields
+from odoo.exceptions import UserError
 from odoo.tests import tagged
 
 from ..models import ai_import_file
@@ -51,7 +52,6 @@ class TestAiImportProcessing(AiImportCommon):
 
         # Usage stored and logged.
         self.assertEqual((file.input_tokens, file.output_tokens), (5000, 1500))
-        self.assertGreater(file.cost, 0)
         self.assertTrue(file.raw_json)
         log = self.env["account.ai.import.log"].search([("file_id", "=", file.id)])
         self.assertEqual(log.result, "success")
@@ -165,11 +165,15 @@ class TestAiImportProcessing(AiImportCommon):
         first = self.make_batch([("a.pdf", content)])
         self.run_cron()
         calls = self.post.call_count
-        second = self.make_batch([("a_again.pdf", content)])
-        self.assertEqual(second.file_ids.state, "duplicate")
-        self.assertEqual(second.file_ids.move_id, first.file_ids.move_id)
+        with self.assertRaisesRegex(UserError, "already exist in Odoo"):
+            self.make_batch([("a_again.pdf", content)])
+        self.answers["new"] = self.invoice_data(number="00000777")
+        second = self.make_batch([("a_again.pdf", content), ("new.pdf", pdf_bytes("new"))])
+        again = second.file_ids.filtered(lambda f: f.name == "a_again.pdf")
+        self.assertEqual(again.state, "duplicate")
+        self.assertEqual(again.move_id, first.file_ids.move_id)
         self.run_cron()
-        self.assertEqual(self.post.call_count, calls)
+        self.assertEqual(self.post.call_count, calls + 1, "only the new file is read")
         self.assertEqual(second.state, "done")
 
     def test_duplicate_of_bill_with_same_file_attached(self):
@@ -178,9 +182,14 @@ class TestAiImportProcessing(AiImportCommon):
             {"move_type": "in_invoice", "partner_id": self.vendor.id, "journal_id": self.journal.id, "invoice_date": "2026-11-01"}
         )
         self.env["ir.attachment"].create({"name": "x.pdf", "raw": content, "res_model": "account.move", "res_id": manual.id})
-        batch = self.make_batch([("x.pdf", content)])
-        self.assertEqual(batch.file_ids.state, "duplicate")
-        self.assertEqual(batch.file_ids.move_id, manual)
+        with self.assertRaisesRegex(UserError, "already exist in Odoo"):
+            self.make_batch([("x.pdf", content)])
+        wizard = self.env["account.ai.import.wizard"].with_user(self.ai_user).create(
+            {"journal_id": self.journal.id, "attachment_ids": [Command.create({"name": "x.pdf", "raw": content})]}
+        )
+        wizard.action_review()
+        self.assertEqual((wizard.file_count, wizard.duplicate_count), (0, 1))
+        self.assertEqual(wizard.line_ids.move_id, manual)
 
     def test_duplicate_by_vendor_and_number(self):
         first = self.make_batch([("one.pdf", pdf_bytes("one"))])

@@ -14,7 +14,6 @@
                 <field name="file_count" string="Files"/>
                 <field name="progress" widget="progressbar"/>
                 <field name="error_count"/>
-                <field name="cost" sum="Total"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
                 <field name="state" widget="badge" decoration-success="state == 'done'"
                     decoration-info="state in ('queued', 'processing')" decoration-warning="state == 'paused'"/>
@@ -60,8 +59,6 @@
                             <field name="pending_count"/>
                             <field name="finished_count"/>
                             <field name="error_count"/>
-                            <field name="estimated_cost"/>
-                            <field name="cost"/>
                             <field name="date_start"/>
                             <field name="date_end"/>
                         </group>
@@ -78,7 +75,6 @@
                                     <field name="move_id"/>
                                     <field name="reason" optional="show"/>
                                     <field name="error_message" optional="show"/>
-                                    <field name="cost" optional="hide" sum="Total"/>
                                     <field name="duration" optional="hide"/>
                                 </list>
                             </field>

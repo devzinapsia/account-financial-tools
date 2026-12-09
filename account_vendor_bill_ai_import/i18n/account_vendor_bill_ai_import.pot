@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:46+0000\n"
-"PO-Revision-Date: 2026-12-09 12:46+0000\n"
+"POT-Creation-Date: 2026-12-09 22:28+0000\n"
+"PO-Revision-Date: 2026-12-09 22:28+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -68,6 +68,12 @@ msgid "AI call log"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_batch.py:0
+msgid "AI import"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.actions.act_window,name:account_vendor_bill_ai_import.action_ai_import_batch
 #: model:ir.ui.menu,name:account_vendor_bill_ai_import.menu_ai_import_batch
 msgid "AI import batches"
@@ -87,7 +93,7 @@ msgstr ""
 #. module: account_vendor_bill_ai_import
 #. odoo-python
 #: code:addons/account_vendor_bill_ai_import/models/ai_import_batch.py:0
-msgid "AI import finished: %(files)s files, cost US$ %(cost).4f."
+msgid "AI import finished. Files: %(files)s."
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
@@ -217,6 +223,33 @@ msgid "After a temporary AI error, the file waits until this time."
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/wizard/ai_import_wizard.py:0
+msgid ""
+"All the files already exist in Odoo, nothing to import:\n"
+"%s"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_wizard_form
+msgid ""
+"All the files already exist in Odoo: there is nothing to import. The "
+"existing vendor bills are listed below."
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
+#: model:ir.model.fields.selection,name:account_vendor_bill_ai_import.selection__account_ai_import_file__state__duplicate
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_file_search
+msgid "Already existed"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_batch.py:0
+msgid "Already existed: %s"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_wizard__duplicate_count
 #: model:ir.model.fields.selection,name:account_vendor_bill_ai_import.selection__account_ai_import_wizard_line__status__duplicate
 msgid "Already imported"
@@ -298,8 +331,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_vendor_bill_ai_import/wizard/ai_import_wizard.py:0
 msgid ""
-"Batch created with %(files)s files (%(pages)s pages to read). Estimated "
-"cost: US$ %(cost).4f. The files are sent to %(provider)s to be read."
+"Batch created. Files: %(files)s, pages to read: %(pages)s. The files are "
+"sent to %(provider)s to be read."
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
@@ -336,14 +369,6 @@ msgstr ""
 #. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_wizard__batch_count
 msgid "Batches"
-msgstr ""
-
-#. module: account_vendor_bill_ai_import
-#: model:ir.model.fields,help:account_vendor_bill_ai_import.field_res_company__ai_import_cost_threshold
-#: model:ir.model.fields,help:account_vendor_bill_ai_import.field_res_config_settings__ai_import_cost_threshold
-msgid ""
-"Batches whose estimated cost is above this amount ask for an explicit "
-"confirmation before they start."
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
@@ -418,12 +443,6 @@ msgid "Config Settings"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
-#. odoo-python
-#: code:addons/account_vendor_bill_ai_import/wizard/ai_import_wizard.py:0
-msgid "Confirm the estimated cost to start the import."
-msgstr ""
-
-#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields.selection,name:account_vendor_bill_ai_import.selection__res_company__ai_import_bill_state__post
 msgid "Confirm when nothing requires review"
 msgstr ""
@@ -437,24 +456,6 @@ msgstr ""
 #. module: account_vendor_bill_ai_import
 #: model:ir.model,name:account_vendor_bill_ai_import.model_res_partner
 msgid "Contact"
-msgstr ""
-
-#. module: account_vendor_bill_ai_import
-#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_batch__cost
-#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_file__cost
-#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_log__cost
-msgid "Cost (USD)"
-msgstr ""
-
-#. module: account_vendor_bill_ai_import
-#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_wizard__cost_confirmation_required
-msgid "Cost confirmation required"
-msgstr ""
-
-#. module: account_vendor_bill_ai_import
-#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_company__ai_import_cost_threshold
-#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_config_settings__ai_import_cost_threshold
-msgid "Cost confirmation threshold (USD)"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
@@ -536,12 +537,6 @@ msgid "Date"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
-#. odoo-python
-#: code:addons/account_vendor_bill_ai_import/models/ai_import_batch.py:0
-msgid "Detail"
-msgstr ""
-
-#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_batch__display_name
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_file__display_name
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_log__display_name
@@ -582,12 +577,6 @@ msgid "Draft"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
-#: model:ir.model.fields.selection,name:account_vendor_bill_ai_import.selection__account_ai_import_file__state__duplicate
-#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_file_search
-msgid "Duplicate"
-msgstr ""
-
-#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_file__duration
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_log__duration
 msgid "Duration (s)"
@@ -605,12 +594,6 @@ msgstr ""
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_batch__error_count
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_log_search
 msgid "Errors"
-msgstr ""
-
-#. module: account_vendor_bill_ai_import
-#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_batch__estimated_cost
-#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_wizard__estimated_cost
-msgid "Estimated cost (USD)"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
@@ -635,8 +618,6 @@ msgid "Existing vendor bill"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
-#. odoo-python
-#: code:addons/account_vendor_bill_ai_import/models/ai_import_batch.py:0
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_log__file_id
 msgid "File"
 msgstr ""
@@ -692,6 +673,11 @@ msgid "Files per scheduled run"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_wizard__direct_max_files
+msgid "Files read right away"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_wizard__line_ids
 msgid "Files to import"
 msgstr ""
@@ -740,12 +726,6 @@ msgid "Gemini API key"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
-#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_company__ai_import_gemini_free_tier
-#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_config_settings__ai_import_gemini_free_tier
-msgid "Gemini free tier"
-msgstr ""
-
-#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_config_settings__ai_import_gemini_key_set
 msgid "Gemini key saved"
 msgstr ""
@@ -776,11 +756,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_vendor_bill_ai_import/wizard/ai_import_wizard.py:0
 msgid "Hidden or system file."
-msgstr ""
-
-#. module: account_vendor_bill_ai_import
-#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_wizard__confirm_cost
-msgid "I confirm the estimated cost"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
@@ -1116,6 +1091,12 @@ msgid "Not confirmed automatically: %s items require review."
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_batch.py:0
+msgid "Not imported (see the batch): %s"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields.selection,name:account_vendor_bill_ai_import.selection__account_ai_import_file__state__not_processable
 msgid "Not processable"
 msgstr ""
@@ -1371,6 +1352,11 @@ msgid "Rate limit"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_wizard__direct
+msgid "Read right away"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_file__reason
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_wizard_line__reason
 msgid "Reason"
@@ -1410,8 +1396,6 @@ msgid "Requires review:"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
-#. odoo-python
-#: code:addons/account_vendor_bill_ai_import/models/ai_import_batch.py:0
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_log__result
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_log_search
 msgid "Result"
@@ -1567,14 +1551,6 @@ msgid "The AI import limits must be at least 1."
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
-#: model:ir.model.fields,help:account_vendor_bill_ai_import.field_res_company__ai_import_gemini_free_tier
-#: model:ir.model.fields,help:account_vendor_bill_ai_import.field_res_config_settings__ai_import_gemini_free_tier
-msgid ""
-"The Gemini key belongs to the free tier: costs are shown as zero. Google "
-"uses the content sent on the free tier to improve its products."
-msgstr ""
-
-#. module: account_vendor_bill_ai_import
 #. odoo-python
 #: code:addons/account_vendor_bill_ai_import/models/ai_import_taxes.py:0
 msgid ""
@@ -1639,12 +1615,6 @@ msgstr ""
 #: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
 msgid ""
 "The bill total (%(bill)s) differs from the invoice total (%(invoice)s)."
-msgstr ""
-
-#. module: account_vendor_bill_ai_import
-#. odoo-python
-#: code:addons/account_vendor_bill_ai_import/models/res_config_settings.py:0
-msgid "The cost confirmation threshold cannot be negative."
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
@@ -1839,6 +1809,13 @@ msgstr ""
 #. module: account_vendor_bill_ai_import
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_wizard_form
 msgid ""
+"The vendor bills are created in the background; you will get a notification "
+"when the batch ends."
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_wizard_form
+msgid ""
 "There are more files than the maximum per batch. They will be split into"
 msgstr ""
 
@@ -1853,9 +1830,12 @@ msgid "To read"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
-#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_batch_form
-#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_batch_list
-#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_file_list
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_batch.py:0
+msgid "To retry in the background: %s"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_log_list
 msgid "Total"
 msgstr ""
@@ -1887,6 +1867,11 @@ msgid "Unsafe path inside the ZIP file."
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_wizard_form
+msgid "Up to"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields.selection,name:account_vendor_bill_ai_import.selection__account_ai_import_wizard__state__upload
 msgid "Upload"
 msgstr ""
@@ -1913,8 +1898,6 @@ msgid "Vendor"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
-#. odoo-python
-#: code:addons/account_vendor_bill_ai_import/models/ai_import_batch.py:0
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_file__move_id
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_file_form
 msgid "Vendor bill"
@@ -1924,6 +1907,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_batch__move_count
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_batch_form
 msgid "Vendor bills"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_batch.py:0
+msgid "Vendor bills created: %s"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
@@ -1996,6 +1985,13 @@ msgid "batches."
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_wizard_form
+msgid ""
+"files are read right away (it can take a minute); larger uploads are "
+"processed in the background and you get a notification when the batch ends."
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
 #. odoo-python
 #: code:addons/account_vendor_bill_ai_import/models/ai_import_taxes.py:0
 msgid "in the tax summary at the bottom of the bill"
@@ -2015,9 +2011,7 @@ msgstr ""
 
 #. module: account_vendor_bill_ai_import
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_wizard_form
-msgid ""
-"to be read.\n"
-"                    The vendor bills are created as drafts in the background; you will get a notification when the batch ends."
+msgid "to be read."
 msgstr ""
 
 #. module: account_vendor_bill_ai_import

@@ -24,7 +24,8 @@ sys.path.insert(0, os.path.join(ROOT, "account_vendor_bill_ai_import"))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import compare_providers  # noqa: E402
-from ai_import_core import archive, checks, estimate, files, pricing, providers, schema  # noqa: E402
+import pricing  # noqa: E402
+from ai_import_core import archive, checks, estimate, files, providers, schema  # noqa: E402
 
 FAKE_KEYS = {
     "ANTHROPIC_API_KEY": "sk-ant-test-SECRET-111",
@@ -210,18 +211,6 @@ class TestSchema(unittest.TestCase):
 
         walk(schema.load_schema(), "$")
 
-    def test_claude_dialect_fits_claude_limits(self):
-        canonical = schema.load_schema()
-        self.assertGreater(schema.count_union_parameters(canonical), schema.CLAUDE_MAX_UNION_PARAMETERS)
-        claude_schema = schema.to_claude_dialect(canonical)
-        self.assertLessEqual(schema.count_union_parameters(claude_schema), schema.CLAUDE_MAX_UNION_PARAMETERS)
-        self.assertNotIn('["string", "null"]', json.dumps(claude_schema))
-        due = claude_schema["properties"]["document"]["properties"]["due_date"]
-        self.assertEqual(due["type"], "string")
-        self.assertNotIn("format", due)
-        total = claude_schema["properties"]["totals"]["properties"]["total"]
-        self.assertEqual(total["anyOf"][1], {"type": "null"})
-
     def test_restore_nulls(self):
         data = valid_invoice()
         data["document"]["due_date"] = ""
@@ -396,10 +385,10 @@ class TestArchive(unittest.TestCase):
 class TestEstimate(unittest.TestCase):
     def test_estimates(self):
         self.assertEqual(estimate.file_tokens("gemini", 2), (3500 + 2400, 3000))
-        cost = estimate.estimate_cost("anthropic", "claude-haiku-5-5", [1, 3])
+        cost = pricing.estimate_files_cost("anthropic", "claude-haiku-5-5", [1, 3])
         self.assertAlmostEqual(cost, pricing.estimate_cost("claude-haiku-5-5", 7500 + 15500, 6000))
-        self.assertEqual(estimate.estimate_cost("gemini", "gemini-3.5-flash-lite", [1], free_tier=True), 0.0)
-        self.assertIsNone(estimate.estimate_cost("openai", "unknown", [1]))
+        self.assertEqual(pricing.estimate_files_cost("gemini", "gemini-3.5-flash-lite", [1], free_tier=True), 0.0)
+        self.assertIsNone(pricing.estimate_files_cost("openai", "unknown", [1]))
         self.assertEqual(estimate.estimate_seconds(9, 4), 60)
         self.assertEqual(estimate.estimate_seconds(0, 4), 0)
 
@@ -499,10 +488,16 @@ class TestAnthropicProvider(ProviderTestMixin, unittest.TestCase):
         post = super().test_success()
         payload = post.call_args.kwargs["json"]
         self.assertEqual(payload["messages"][0]["content"][0]["type"], "document")
-        self.assertEqual(payload["output_config"]["format"]["type"], "json_schema")
-        self.assertEqual(payload["output_config"]["effort"], "low")
-        sent_schema = payload["output_config"]["format"]["schema"]
-        self.assertLessEqual(schema.count_union_parameters(sent_schema), schema.CLAUDE_MAX_UNION_PARAMETERS)
+        # No grammar-constrained output: the invoice schema is over its size limit.
+        self.assertEqual(payload["output_config"], {"effort": "low"})
+        self.assertIn('"issuer"', payload["system"], "the schema travels in the system prompt")
+        self.assertIn("single JSON object", payload["system"])
+
+    def test_answer_with_code_fences(self):
+        fenced = anthropic_ok("```json\n%s\n```" % json.dumps(valid_invoice()))
+        with mock.patch.object(providers.requests, "post", return_value=fenced):
+            result = self.make().extract(b"%PDF-1.4", "application/pdf")
+        self.assertEqual(result.data["document"]["number"], valid_invoice()["document"]["number"])
 
     def test_empty_strings_become_null(self):
         claude_answer = valid_invoice()

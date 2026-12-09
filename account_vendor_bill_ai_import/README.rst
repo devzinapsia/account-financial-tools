@@ -4,7 +4,8 @@ Importación de facturas de proveedor con IA
 
 Reads vendor invoices (PDF, JPG or PNG, one by one or inside ZIP files) with
 an AI service (Anthropic Claude, OpenAI or Google Gemini) and creates the
-vendor bills as drafts, in background batches.
+vendor bills as drafts: right away for up to 3 files, in background batches
+for larger uploads.
 
 **Data sent to a third party**: every invoice file imported with this module
 is sent to the AI provider configured in the settings, through its API.
@@ -19,9 +20,10 @@ What the module does in this version:
   size, no ``..`` paths, no nested or encrypted ZIP files); files that are
   not PDF, JPG or PNG are ignored and reported. The type is detected by
   content, not by name.
-* Before starting, the wizard shows an estimate (files, pages, cost and
-  time), asks for confirmation when the cost is above the configured
-  threshold, and splits uploads larger than the maximum batch size.
+* Before starting, the wizard shows the files, pages and estimated time,
+  and splits uploads larger than the maximum batch size. No cost is
+  calculated: the module records the tokens each call used, and the cost is
+  the one on the provider's invoice.
 * **Batches** (with chatter) are processed by a scheduled action: files are
   claimed with database locks, the AI calls run in parallel threads (network
   only) and every file is saved as soon as it is processed, so an interrupted
@@ -89,13 +91,14 @@ What the module does in this version:
   with the reason in its chatter.
 * **Duplicates**: a file already imported, or already attached to a vendor
   bill, is not sent to the AI again; an invoice with the same vendor, type
-  and number is not created twice. In both cases the file is linked to the
-  existing bill.
+  and number is not created twice. In both cases the file is marked
+  *Already existed* and linked to the existing bill. When every uploaded
+  file already exists, the wizard says so and there is nothing to import.
 * Files that are not invoices, or that contain several invoices, are marked
   with the reason and nothing is created.
 * At the end of a batch the user gets a notification and the batch chatter
   shows a summary per file. Every AI call is logged (provider, model,
-  tokens, cost, duration and result) without keys or document content, and
+  tokens, duration and result) without keys or document content, and
   the AI answer is kept on each file to rebuild the bill without paying a
   new call.
 
@@ -151,7 +154,7 @@ December 2026):
 * Gemini batch mode: 24-hour target, usually much quicker; up to 20 MB of
   requests inline, larger jobs through an uploaded file of up to 2 GB.
 
-With the estimated prices (Claude Haiku: about US$ 2.10 for 800 invoices),
+With the prices of the provider comparison script (Claude Haiku: about US$ 2.10 for 800 invoices),
 the batch API would save about US$ 1 per 800 invoices, while bills could
 take up to a day to appear and each provider needs its own submit, poll and
 download flow. The module therefore uses standard calls in parallel. Worth
@@ -161,7 +164,9 @@ expensive model is chosen.
 The invoice content is treated as untrusted data: the AI receives no tools
 and no access to Odoo, the instructions ask it to ignore any instruction
 written inside the document, and every answer is validated against a
-versioned JSON schema before it is used.
+versioned JSON schema before it is used. Claude gets the schema in the
+prompt: its structured output turns the schema into a grammar, and the
+invoice schema is over that grammar's size limit.
 
 **Table of contents**
 
@@ -183,14 +188,14 @@ Configuration
    * **API key**: type it in the *New ... API key* field and save. The key is
      never shown again; the settings only say that a key is saved, and
      *Remove key* deletes it.
-   * **Gemini free tier**: shows costs as zero. Google uses the content sent
-     on the free tier to improve its products.
+   * With Gemini, a warning reminds that on the free tier Google uses the
+     content sent to improve its products: use a paid key for client
+     invoices.
    * **Imported bills**: *Leave in draft* (default) or *Confirm when nothing
      requires review*, and the **amount tolerance** accepted between the
      bill and the printed invoice (total and VAT, default 1.00).
    * **Batch limits**: maximum files per batch, maximum file size and pages,
-     files per scheduled run, parallel AI calls, and the cost above which a
-     batch asks for confirmation (in US dollars).
+     files per scheduled run and parallel AI calls.
 
 API key encryption: the keys are stored encrypted in the database. The
 encryption secret is, in this order:
@@ -229,6 +234,10 @@ optional):
 * ``account_vendor_bill_ai_import.apply_seconds``: seconds reserved per file
   to build its bill (tax registry lookup, confirmation) when the scheduled
   run plans its time (default 10).
+* ``account_vendor_bill_ai_import.direct_max_files``: uploads with up to this
+  many files to read are read right away instead of queued (default 3, 0 to
+  always queue). Their AI calls must fit in the web request time limit
+  (``limit_time_real``).
 * ``account_vendor_bill_ai_import.zip_max_total_mb``: maximum uncompressed
   size of a ZIP file (default 1024).
 
@@ -253,12 +262,15 @@ Usage
 #. Choose the purchase journal and add the files: PDF, JPG, PNG or ZIP files
    containing them. Click **Next**.
 #. Check the list (files to read, already imported and ignored, with the
-   reason), the pages and the estimated cost and time. If the cost is above
-   the threshold, tick *I confirm the estimated cost*. Click
-   **Start import**.
-#. The batch opens. It is processed in the background; the progress, the
-   result of each file and its vendor bill are shown in the batch. When it
-   ends you get a notification with the summary.
+   reason), the pages and the estimated time. Click **Start import**. If
+   every file already exists, the wizard says so and there is nothing to
+   import.
+#. Up to 3 files to read (technical parameter ``direct_max_files``) are read
+   right away: a notification shows the result (bills created, invoices that
+   already existed, errors) and the bill opens, or the batch when there are
+   several files. Larger uploads are processed in the background: the batch
+   opens with the progress, the result of each file and its vendor bill, and
+   you get a notification with the summary when it ends.
 #. Open each draft vendor bill, read the *Check before confirming* message in
    its chatter (items that require review first), fix what is listed and
    confirm it. In *Confirm when nothing requires review* mode, the bills
@@ -283,12 +295,12 @@ Reports:
 * *Accounting ‣ Reporting ‣ AI import results*: graph and pivot of the
   imported files by month, status, vendor, bill status, user and AI
   provider, with the items to review, the bills confirmed automatically
-  (filter *Confirmed automatically*) and the cost. A duplicate file points
+  (filter *Confirmed automatically*). A duplicate file points
   to the bill that already existed, so its vendor and bill status are that
   bill's; the *Bill posted* filter counts only the files that created their
   bill.
 * *Accounting ‣ Vendors ‣ AI call log* (administrators): every AI call with
-  its tokens, cost, duration and result, as a list, pivot or graph. Use it
+  its tokens, duration and result, as a list, pivot or graph. Use it
   to measure the real duration per call, the errors and the rate limits by
   provider and model before changing the batch limits.
 

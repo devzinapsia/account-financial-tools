@@ -19,7 +19,6 @@ class ResConfigSettings(models.TransientModel):
     ai_import_anthropic_model = fields.Char(related="company_id.ai_import_anthropic_model", readonly=False)
     ai_import_openai_model = fields.Char(related="company_id.ai_import_openai_model", readonly=False)
     ai_import_gemini_model = fields.Char(related="company_id.ai_import_gemini_model", readonly=False)
-    ai_import_gemini_free_tier = fields.Boolean(related="company_id.ai_import_gemini_free_tier", readonly=False)
     ai_import_max_files_per_batch = fields.Integer(
         related="company_id.ai_import_max_files_per_batch", readonly=False
     )
@@ -27,7 +26,6 @@ class ResConfigSettings(models.TransientModel):
     ai_import_max_pages = fields.Integer(related="company_id.ai_import_max_pages", readonly=False)
     ai_import_files_per_cron = fields.Integer(related="company_id.ai_import_files_per_cron", readonly=False)
     ai_import_concurrency = fields.Integer(related="company_id.ai_import_concurrency", readonly=False)
-    ai_import_cost_threshold = fields.Float(related="company_id.ai_import_cost_threshold", readonly=False)
     ai_import_bill_state = fields.Selection(related="company_id.ai_import_bill_state", readonly=False)
     ai_import_total_tolerance = fields.Float(related="company_id.ai_import_total_tolerance", readonly=False)
 
@@ -72,8 +70,6 @@ class ResConfigSettings(models.TransientModel):
         for settings in self:
             if any(settings[name] < 1 for name in NUMBER_LIMITS):
                 raise ValidationError(self.env._("The AI import limits must be at least 1."))
-            if settings.ai_import_cost_threshold < 0:
-                raise ValidationError(self.env._("The cost confirmation threshold cannot be negative."))
             if settings.ai_import_total_tolerance < 0:
                 raise ValidationError(self.env._("The amount tolerance cannot be negative."))
         super().set_values()

@@ -13,7 +13,6 @@
                 <field name="user_id" optional="hide"/>
                 <field name="input_tokens" sum="Total"/>
                 <field name="output_tokens" sum="Total"/>
-                <field name="cost" sum="Total"/>
                 <field name="duration"/>
                 <field name="result"/>
                 <field name="error" optional="show"/>
@@ -55,7 +54,8 @@
             <pivot string="AI call log" sample="1">
                 <field name="date" interval="month" type="row"/>
                 <field name="model" type="col"/>
-                <field name="cost" type="measure"/>
+                <field name="input_tokens" type="measure"/>
+                <field name="output_tokens" type="measure"/>
                 <field name="duration" type="measure"/>
             </pivot>
         </field>

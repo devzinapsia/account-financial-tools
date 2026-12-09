@@ -17,10 +17,16 @@ import time
 import requests
 
 from .files import MIME_PDF
-from .prompt import SYSTEM_PROMPT, USER_PROMPT
-from .schema import load_schema, restore_nulls, to_claude_dialect
+from .prompt import SYSTEM_PROMPT, USER_PROMPT, schema_instructions
+from .schema import load_schema, restore_nulls
 
 DEFAULT_TIMEOUT = 180  # seconds; a multi-page invoice can take a while
+
+DEFAULT_MODELS = {
+    "anthropic": "claude-haiku-5-5",
+    "openai": "gpt-6-luna",
+    "gemini": "gemini-3.5-flash-lite",
+}
 DEFAULT_MAX_OUTPUT_TOKENS = 16000
 MAX_ERROR_LENGTH = 300
 
@@ -79,6 +85,13 @@ def sanitize(text, secrets=()):
     if len(text) > MAX_ERROR_LENGTH:
         text = text[:MAX_ERROR_LENGTH] + "..."
     return text
+
+
+def json_object_text(text):
+    """The JSON object in a text answer, without code fences or text around it."""
+    text = (text or "").strip()
+    start, end = text.find("{"), text.rfind("}")
+    return text[start : end + 1] if 0 <= start < end else text
 
 
 def _retry_after_seconds(response):
@@ -225,7 +238,14 @@ class BaseProvider:
 
 
 class AnthropicProvider(BaseProvider):
-    """Claude Messages API with structured JSON output (output_config.format)."""
+    """Claude Messages API; the schema goes in the system prompt.
+
+    Claude's structured outputs (output_config.format) compile the schema into
+    a grammar, and the invoice schema is over the size limit of that grammar
+    ("The compiled grammar is too large"). The answer is therefore requested
+    as JSON in the prompt and validated against the schema afterwards, like
+    every provider's answer.
+    """
 
     name = "anthropic"
     url = "https://api.anthropic.com/v1/messages"
@@ -239,12 +259,9 @@ class AnthropicProvider(BaseProvider):
         payload = {
             "model": self.model,
             "max_tokens": self.max_output_tokens,
-            "system": SYSTEM_PROMPT,
+            "system": SYSTEM_PROMPT + schema_instructions(self.schema),
             "messages": [{"role": "user", "content": [file_block, {"type": "text", "text": USER_PROMPT}]}],
-            "output_config": {
-                "effort": self.effort,
-                "format": {"type": "json_schema", "schema": to_claude_dialect(self.schema)},
-            },
+            "output_config": {"effort": self.effort},
         }
         headers = {
             "x-api-key": self._api_key,
@@ -264,7 +281,7 @@ class AnthropicProvider(BaseProvider):
             + (usage.get("cache_creation_input_tokens") or 0)
             + (usage.get("cache_read_input_tokens") or 0)
         )
-        data = restore_nulls(self._parse_json_text(text), self.schema)
+        data = restore_nulls(self._parse_json_text(json_object_text(text)), self.schema)
         return ExtractionResult(self.name, self.model, data, text, input_tokens, usage.get("output_tokens"), 0.0)
 
     def _is_quota_error(self, body, status):

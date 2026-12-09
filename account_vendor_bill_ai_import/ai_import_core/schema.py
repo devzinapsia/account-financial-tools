@@ -40,76 +40,11 @@ def load_schema():
     return copy.deepcopy(_schema_cache)
 
 
-CLAUDE_MAX_UNION_PARAMETERS = 16
-EMPTY_STRING_NOTE = " Empty string when absent."
-
-
-def to_claude_dialect(schema):
-    """Adapt the canonical schema to Claude's structured-output limits.
-
-    Claude accepts at most 16 parameters with union types (``anyOf`` or type
-    arrays) per request. The canonical schema has many more nullable fields,
-    so for Claude:
-
-    - nullable strings become plain strings where ``""`` means "absent" (their
-      ``format`` is dropped, since ``""`` is not a date); ``restore_nulls``
-      turns them back into null after parsing;
-    - nullable numbers stay nullable, written as ``anyOf`` (documented for
-      Claude), which keeps the union count under the limit.
-    """
-    schema = copy.deepcopy(schema)
-
-    def rewrite(node):
-        if not isinstance(node, dict):
-            return node
-        if "properties" in node:
-            for name, child in node["properties"].items():
-                node["properties"][name] = rewrite(child)
-        if "items" in node:
-            node["items"] = rewrite(node["items"])
-        node_type = node.get("type")
-        if isinstance(node_type, list) and "null" in node_type and len(node_type) == 2:
-            value_type = next(t for t in node_type if t != "null")
-            if value_type == "string":
-                new_node = {k: v for k, v in node.items() if k not in ("type", "format")}
-                new_node["type"] = "string"
-                new_node["description"] = node.get("description", "") + EMPTY_STRING_NOTE
-                return new_node
-            branch = {k: v for k, v in node.items() if k not in ("type", "description", "title")}
-            branch["type"] = value_type
-            new_node = {k: node[k] for k in ("description", "title") if k in node}
-            new_node["anyOf"] = [branch, {"type": "null"}]
-            return new_node
-        return node
-
-    return rewrite(schema)
-
-
-def count_union_parameters(schema):
-    """Number of parameters using ``anyOf`` or type arrays (Claude's limit is 16)."""
-    count = 0
-
-    def walk(node):
-        nonlocal count
-        if not isinstance(node, dict):
-            return
-        if "anyOf" in node or isinstance(node.get("type"), list):
-            count += 1
-        for child in node.get("properties", {}).values():
-            walk(child)
-        if "items" in node:
-            walk(node["items"])
-        for branch in node.get("anyOf", []):
-            walk(branch)
-
-    walk(schema)
-    return count
-
-
 def restore_nulls(data, schema=None):
     """Turn ``""`` back into None wherever the canonical schema allows null strings.
 
-    Used on Claude answers (see ``to_claude_dialect``). Returns ``data``.
+    Used on Claude answers, which sometimes write ``""`` for an absent value.
+    Returns ``data``.
     """
     schema = schema or load_schema()
 

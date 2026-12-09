@@ -65,17 +65,15 @@ class TestAiImportWizard(AiImportCommon):
         status = {line.name: line.status for line in wizard.line_ids}
         self.assertEqual(status, {"a.pdf": "ok", "copy_of_a.pdf": "skipped", "photo.gif": "skipped"})
 
-    def test_estimate_threshold_and_split(self):
-        self.company.write({"ai_import_cost_threshold": 0.0, "ai_import_max_files_per_batch": 2})
+    def test_estimate_and_split(self):
+        self.company.write({"ai_import_max_files_per_batch": 2})
         files = [("f%s.pdf" % i, pdf_bytes("f%s" % i)) for i in range(3)]
         wizard = self._wizard(files)
-        self.assertGreater(wizard.estimated_cost, 0)
-        self.assertTrue(wizard.cost_confirmation_required)
+        self.assertGreater(wizard.estimated_minutes, 0)
+        self.assertNotIn("estimated_cost", wizard._fields, "no cost is shown or calculated")
         self.assertTrue(wizard.over_limit)
         self.assertEqual(wizard.batch_count, 2)
-        with self.assertRaisesRegex(UserError, "Confirm the estimated cost"):
-            wizard.action_confirm()
-        batches = self.make_batch(files, confirm_cost=True)
+        batches = self.make_batch(files)
         self.assertEqual(len(batches), 2)
         self.assertEqual(sorted(len(b.file_ids) for b in batches), [1, 2])
         self.assertEqual(set(batches.mapped("state")), {"queued"})

@@ -45,7 +45,9 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "account_vendor_bill_ai_import"))
 
-from ai_import_core import checks, estimate, files, pricing, providers, schema  # noqa: E402
+from ai_import_core import checks, estimate, files, providers, schema  # noqa: E402
+
+import pricing  # noqa: E402  (tools/pricing.py, next to this script)
 from ai_import_core.prompt import PROMPT_VERSION  # noqa: E402
 
 KEY_ENV = {"anthropic": "ANTHROPIC_API_KEY", "openai": "OPENAI_API_KEY", "gemini": "GEMINI_API_KEY"}
@@ -355,7 +357,7 @@ def build_report(samples, results, args, combos, dry_run_estimates=None):
 
 
 def dry_run(samples, combos, args):
-    """Token and cost estimate with the same estimator the Odoo wizard uses."""
+    """Token estimate with the same estimator the Odoo wizard uses, priced with tools/pricing.py."""
     estimates = {}
     pages = [sample["pages"] or 1 for sample in samples if sample["mime_type"]]
     for provider_name, model in combos:
@@ -364,7 +366,7 @@ def dry_run(samples, combos, args):
         estimates[(provider_name, model)] = (
             sum(t[0] for t in tokens),
             sum(t[1] for t in tokens),
-            estimate.estimate_cost(provider_name, model, pages, free_tier=free_tier),
+            pricing.estimate_files_cost(provider_name, model, pages, free_tier=free_tier),
             len(pages),
         )
     return estimates
@@ -400,7 +402,7 @@ def main(argv=None):
     extras = parse_models(args.extra_models)
     combos = []
     for provider_name in wanted:
-        for model in overrides.get(provider_name, [pricing.DEFAULT_MODELS[provider_name]]) + extras.get(provider_name, []):
+        for model in overrides.get(provider_name, [providers.DEFAULT_MODELS[provider_name]]) + extras.get(provider_name, []):
             combos.append((provider_name, model))
 
     samples = collect_samples(args.samples, args.max_files)

@@ -62,7 +62,6 @@ class AccountAiImportBatch(models.Model):
         string="Ignored files",
         readonly=True, help="Files of the upload that were not added to the batch, with the reason."
     )
-    estimated_cost = fields.Float(string="Estimated cost (USD)", readonly=True, digits=(16, 4))
     estimated_pages = fields.Integer(string="Estimated pages", readonly=True)
     date_start = fields.Datetime(string="Started", readonly=True)
     date_end = fields.Datetime(string="Finished", readonly=True)
@@ -73,9 +72,8 @@ class AccountAiImportBatch(models.Model):
     error_count = fields.Integer(string="Errors", compute="_compute_counts")
     move_count = fields.Integer(string="Vendor bills", compute="_compute_counts")
     progress = fields.Float(string="Progress", compute="_compute_counts")
-    cost = fields.Float(string="Cost (USD)", compute="_compute_counts", digits=(16, 4))
 
-    @api.depends("file_ids.state", "file_ids.move_id", "file_ids.cost")
+    @api.depends("file_ids.state", "file_ids.move_id")
     def _compute_counts(self):
         for batch in self:
             files = batch.file_ids
@@ -85,7 +83,6 @@ class AccountAiImportBatch(models.Model):
             batch.error_count = len(files.filtered(lambda f: f.state == "error"))
             batch.move_count = len(files.move_id)
             batch.progress = 100.0 * (len(files) - batch.pending_count) / len(files) if files else 0.0
-            batch.cost = sum(files.mapped("cost"))
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -151,6 +148,44 @@ class AccountAiImportBatch(models.Model):
                 raise UserError(self.env._("Only draft batches can be started."))
             batch.state = "queued"
         self._trigger_processing()
+
+    def _direct_result_action(self):
+        """After a direct import: a notification with the result, then the bill (one file) or the batch."""
+        self.ensure_one()
+        files = self.file_ids
+        created = files.filtered(lambda f: f.state in ("done", "warning"))
+        existing = files.filtered(lambda f: f.state == "duplicate")
+        pending = files.filtered(lambda f: f.state in ("pending", "processing"))
+        failed = files - created - existing - pending
+        parts = []
+        if created:
+            parts.append(self.env._("Vendor bills created: %s", len(created)))
+        if existing:
+            parts.append(
+                self.env._("Already existed: %s", ", ".join(existing.mapped(lambda f: f.move_id.sudo().display_name)))
+            )
+        if pending:
+            parts.append(self.env._("To retry in the background: %s", len(pending)))
+        if failed:
+            parts.append(self.env._("Not imported (see the batch): %s", len(failed)))
+        if len(files) == 1 and files.move_id and not pending:
+            target = files.move_id._get_records_action(context={})
+        else:
+            target = self.env["ir.actions.act_window"]._for_xml_id(
+                "account_vendor_bill_ai_import.action_ai_import_batch"
+            )
+            target.update(res_id=self.id, view_mode="form", views=[(False, "form")])
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": self.env._("AI import"),
+                "message": ". ".join(parts) + ".",
+                "type": "success" if created and not (failed or existing or pending) else "warning",
+                "sticky": bool(failed or existing),
+                "next": target,
+            },
+        }
 
     def action_pause(self):
         self = self._checked_sudo()  # noqa: PLW0642
@@ -234,33 +269,24 @@ class AccountAiImportBatch(models.Model):
         self.ensure_one()
         state_labels = dict(self.env["account.ai.import.file"]._fields["state"]._description_selection(self.env))
         move_states = dict(self.env["account.move"]._fields["state"]._description_selection(self.env))
-        rows = Markup()
+        items = Markup()
         for file in self.file_ids.sorted("id"):
-            detail = file.error_message or file.reason or ""
             move = file.move_id.sudo()
-            bill = Markup("%s (%s)") % (move._get_html_link(), move_states.get(move.state, move.state)) if move else ""
-            rows += Markup("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>") % (
-                file.name,
-                state_labels.get(file.state, file.state),
-                bill,
-                detail,
-            )
+            parts = [Markup("<strong>%s</strong>") % state_labels.get(file.state, file.state)]
+            if move:
+                parts.append(Markup("%s (%s)") % (move._get_html_link(), move_states.get(move.state, move.state)))
+            detail = file.error_message or file.reason
+            if detail:
+                parts.append(detail)
+            items += Markup("<li>%s<br/>%s</li>") % (file.name, Markup(" · ").join(parts))
         counts = {}
         for file in self.file_ids:
             counts[file.state] = counts.get(file.state, 0) + 1
         totals = ", ".join("%s: %s" % (state_labels.get(state, state), count) for state, count in sorted(counts.items()))
-        body = Markup(
-            "<p>%s</p><p>%s</p>"
-            "<table class='table table-sm table-bordered'><thead><tr>"
-            "<th>%s</th><th>%s</th><th>%s</th><th>%s</th></tr></thead><tbody>%s</tbody></table>"
-        ) % (
-            self.env._("AI import finished: %(files)s files, cost US$ %(cost).4f.", files=self.file_count, cost=self.cost),
+        body = Markup("<p>%s<br/>%s</p><ul>%s</ul>") % (
+            self.env._("AI import finished. Files: %(files)s.", files=self.file_count),
             totals,
-            self.env._("File"),
-            self.env._("Result"),
-            self.env._("Vendor bill"),
-            self.env._("Detail"),
-            rows,
+            items,
         )
         self.message_post(
             body=body,

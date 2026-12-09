@@ -7,15 +7,20 @@
             <form>
                 <field name="state" invisible="1"/>
                 <field name="company_id" invisible="1"/>
+                <field name="direct" invisible="1"/>
                 <div class="alert alert-info" role="alert">
-                    The files are sent to <field name="provider_name" class="fw-bold" readonly="1"/> to be read.
-                    The vendor bills are created as drafts in the background; you will get a notification when the batch ends.
+                    <div>The files are sent to <field name="provider_name" class="fw-bold" readonly="1"/> to be read.</div>
+                    <div invisible="state == 'review' and not direct">Up to <field name="direct_max_files" class="fw-bold" readonly="1"/> files are read right away (it can take a minute); larger uploads are processed in the background and you get a notification when the batch ends.</div>
+                    <div invisible="state != 'review' or direct">The vendor bills are created in the background; you will get a notification when the batch ends.</div>
                 </div>
                 <group invisible="state != 'upload'">
                     <field name="journal_id"/>
                     <field name="attachment_ids" widget="many2many_binary" string="Files"/>
                 </group>
                 <div invisible="state != 'review'">
+                    <div class="alert alert-warning" role="alert" invisible="file_count or not duplicate_count">
+                        All the files already exist in Odoo: there is nothing to import. The existing vendor bills are listed below.
+                    </div>
                     <div class="alert alert-warning" role="alert" invisible="not over_limit">
                         There are more files than the maximum per batch. They will be split into
                         <field name="batch_count" class="fw-bold" readonly="1"/> batches.
@@ -29,10 +34,7 @@
                             <field name="skipped_count"/>
                         </group>
                         <group>
-                            <field name="estimated_cost"/>
                             <field name="estimated_minutes"/>
-                            <field name="cost_confirmation_required" invisible="1"/>
-                            <field name="confirm_cost" invisible="not cost_confirmation_required"/>
                         </group>
                     </group>
                     <field name="line_ids" readonly="1">
@@ -49,7 +51,7 @@
                 </div>
                 <footer>
                     <button name="action_review" type="object" string="Next" class="btn-primary" invisible="state != 'upload'"/>
-                    <button name="action_confirm" type="object" string="Start import" class="btn-primary" invisible="state != 'review'"/>
+                    <button name="action_confirm" type="object" string="Start import" class="btn-primary" invisible="state != 'review' or not file_count"/>
                     <button name="action_back" type="object" string="Back" invisible="state != 'review'"/>
                     <button string="Cancel" special="cancel"/>
                 </footer>

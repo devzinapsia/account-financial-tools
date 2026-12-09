@@ -1,4 +1,7 @@
-"""Per-model prices used for cost estimates (USD per million tokens).
+"""Per-model prices for the provider comparison report (USD per million tokens).
+
+Only tools/compare_providers.py uses them: the Odoo module shows tokens, not
+costs.
 
 Prices come from the providers' official pricing pages, read on
 PRICES_AS_OF. They only feed estimates; the provider's invoice is the truth.
@@ -11,6 +14,8 @@ Sources:
 - https://aistudio.google.com/docs/pricing
 """
 
+from ai_import_core import estimate
+
 PRICES_AS_OF = "2026-12-08"
 
 # Each entry: list of tiers (max_prompt_tokens or None, input, output).
@@ -21,12 +26,6 @@ MODEL_PRICES = {
     "gpt-6-luna": [(None, 0.10, 0.50)],
     "gemini-3.5-flash-lite": [(None, 0.30, 2.50)],
     "gemini-3.1-flash-lite": [(None, 0.25, 1.50)],
-}
-
-DEFAULT_MODELS = {
-    "anthropic": "claude-haiku-5-5",
-    "openai": "gpt-6-luna",
-    "gemini": "gemini-3.5-flash-lite",
 }
 
 # Batch APIs of the three providers bill 50% of the standard price.
@@ -47,3 +46,15 @@ def estimate_cost(model, input_tokens, output_tokens, free_tier=False, batch=Fal
             cost = (input_tokens * input_price + output_tokens * output_price) / 1_000_000
             return cost * (BATCH_DISCOUNT if batch else 1.0)
     return None
+
+
+def estimate_files_cost(provider, model, page_counts, free_tier=False):
+    """Estimated USD cost for files with the given page counts (None if the model has no price)."""
+    total = 0.0
+    for pages in page_counts:
+        input_tokens, output_tokens = estimate.file_tokens(provider, pages)
+        cost = estimate_cost(model, input_tokens, output_tokens, free_tier=free_tier)
+        if cost is None:
+            return None
+        total += cost
+    return total

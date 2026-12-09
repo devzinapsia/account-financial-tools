@@ -11,7 +11,7 @@ from odoo.addons.base.models.ir_cron import MIN_TIME_PER_JOB
 from odoo.exceptions import UserError
 from odoo.tools import config as odoo_config
 
-from ..ai_import_core import checks, pricing, providers, schema
+from ..ai_import_core import checks, providers, schema
 from .ai_import_batch import ACTIVE_STATES, CRON_XMLID
 from .res_company import PROVIDER_SELECTION
 
@@ -25,6 +25,7 @@ DEFAULT_PARAMS = {
     "max_attempts": 4,  # attempts per file on rate limits / transient errors
     "stale_minutes": 20,  # a claimed file older than this is considered interrupted
     "apply_seconds": 10,  # time reserved per file to build its bill (registry lookup, confirmation)
+    "direct_max_files": 3,  # uploads up to this many files are read right away, not queued (0: never)
 }
 MAX_STALE_RECLAIMS = 2
 RETRY_MAX_DELAY = 60  # longest wait between two attempts of one call
@@ -95,7 +96,7 @@ class AccountAiImportFile(models.Model):
             ("error", "Error"),
             ("not_invoice", "Not an invoice"),
             ("not_processable", "Not processable"),
-            ("duplicate", "Duplicate"),
+            ("duplicate", "Already existed"),
         ],
         default="pending",
         required=True,
@@ -124,7 +125,6 @@ class AccountAiImportFile(models.Model):
     model = fields.Char(string="AI model", readonly=True)
     input_tokens = fields.Integer(string="Input tokens", readonly=True)
     output_tokens = fields.Integer(string="Output tokens", readonly=True)
-    cost = fields.Float(string="Cost (USD)", readonly=True, digits=(16, 4))
     duration = fields.Float(string="Duration (s)", readonly=True, digits=(16, 1), aggregator="avg")
     attempts = fields.Integer(string="Attempts", readonly=True)
     raw_json = fields.Text(string="AI answer (JSON)", readonly=True)
@@ -142,7 +142,7 @@ class AccountAiImportFile(models.Model):
         params = {}
         for key, default in DEFAULT_PARAMS.items():
             try:
-                params[key] = max(int(get_param(PARAM_PREFIX + key, default)), 1)
+                params[key] = max(int(get_param(PARAM_PREFIX + key, default)), 0 if key == "direct_max_files" else 1)
             except (TypeError, ValueError):
                 params[key] = default
         return params
@@ -151,8 +151,12 @@ class AccountAiImportFile(models.Model):
 
     @api.model
     def _server_time_limit(self):
-        """Hard real-time limit of a cron job in seconds (0 = none), as the server applies it."""
-        limit = odoo_config.get("limit_time_real_cron", -1)
+        """Hard real-time limit in seconds (0 = none), as the server applies it.
+
+        For a cron job by default; for a web request with ``ai_import_direct``
+        in the context (direct import of a small upload).
+        """
+        limit = -1 if self.env.context.get("ai_import_direct") else odoo_config.get("limit_time_real_cron", -1)
         if limit is None or limit < 0:
             limit = odoo_config.get("limit_time_real") or 0
         return max(limit or 0, 0)
@@ -245,8 +249,33 @@ class AccountAiImportFile(models.Model):
             batch.write({"state": "processing", "date_start": batch.date_start or now})
         cron_model._commit_progress(remaining=len(pending))
 
+        jobs = claimed._prepare_jobs(params, on_done=lambda: cron_model._commit_progress(1))
+        with concurrent.futures.ThreadPoolExecutor(max_workers=wave_size) as pool:
+            for start in range(0, len(jobs), wave_size):
+                if start and time_left() <= 0:
+                    # Not enough time for another wave: release the rest for the next run.
+                    self.browse([file.id for file, _config, _data in jobs[start:]]).write(
+                        {"state": "pending", "processing_start": False}
+                    )
+                    break
+                self._run_wave(
+                    pool, jobs[start : start + wave_size], (timeout, attempts, max_delay),
+                    on_done=lambda: cron_model._commit_progress(1),
+                )
+
+        batch_model.search([("state", "in", ACTIVE_STATES)])._check_finished()
+        remaining = self.search_count(pending_domain)
+        if not remaining:
+            self._schedule_waiting_retries()
+        cron_model._commit_progress(remaining=remaining)
+
+    def _prepare_jobs(self, params, on_done=None):
+        """Settle the files already imported (same file) and return the AI calls to make.
+
+        Returns a list of ``(file, provider config, file content)``.
+        """
         jobs = []
-        for file in claimed:
+        for file in self:
             file = file.with_context(lang=file.user_id.lang)
             try:
                 duplicate = file._find_duplicate_by_hash()
@@ -258,43 +287,59 @@ class AccountAiImportFile(models.Model):
                     continue
             except UserError as error:
                 file._set_error(str(error))
-            cron_model._commit_progress(1)
+            if on_done:
+                on_done()
+        return jobs
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=wave_size) as pool:
-            for start in range(0, len(jobs), wave_size):
-                wave = jobs[start : start + wave_size]
-                if start and time_left() <= 0:
-                    # Not enough time for another wave: release the rest for the next run.
-                    self.browse([file.id for file, _config, _data in jobs[start:]]).write(
-                        {"state": "pending", "processing_start": False}
-                    )
-                    break
-                futures = {
-                    pool.submit(
-                        _call_provider,
-                        config["provider"],
-                        config["key"],
-                        config["model"],
-                        data,
-                        file.mime_type,
-                        file.name,
-                        timeout,
-                        attempts,
-                        max_delay,
-                    ): (file, config)
-                    for file, config, data in wave
-                }
-                for future in concurrent.futures.as_completed(futures):
-                    file, config = futures[future]
-                    result, error, duration = future.result()
-                    file._apply_call(config, result, error, duration)
-                    cron_model._commit_progress(1)
+    @api.model
+    def _run_wave(self, pool, wave, limits, on_done=None):
+        """Call the AI for a wave of jobs in parallel threads and apply each answer."""
+        timeout, attempts, max_delay = limits
+        futures = {
+            pool.submit(
+                _call_provider,
+                config["provider"],
+                config["key"],
+                config["model"],
+                data,
+                file.mime_type,
+                file.name,
+                timeout,
+                attempts,
+                max_delay,
+            ): (file, config)
+            for file, config, data in wave
+        }
+        for future in concurrent.futures.as_completed(futures):
+            file, config = futures[future]
+            result, error, duration = future.result()
+            file._apply_call(config, result, error, duration)
+            if on_done:
+                on_done()
 
-        batch_model.search([("state", "in", ACTIVE_STATES)])._check_finished()
-        remaining = self.search_count(pending_domain)
-        if not remaining:
-            self._schedule_waiting_retries()
-        cron_model._commit_progress(remaining=remaining)
+    def _process_now(self):
+        """Read these files right away, in the current request (small uploads, see ``direct_max_files``).
+
+        Same steps as the scheduled action, without its commits: the calls run
+        in parallel and must fit in the request time limit, so each call gets
+        the timeout and attempts that fit in it. A file that hits a temporary
+        error stays pending and the scheduled action retries it later.
+        """
+        self = self.sudo()  # noqa: PLW0642
+        params = self._ai_import_params()
+        timeout, attempts, max_delay, _deadline = self.with_context(ai_import_direct=True)._call_limits(
+            params, len(self)
+        )
+        now = fields.Datetime.now()
+        self.write({"state": "processing", "processing_start": now})
+        self.batch_id.write({"state": "processing", "date_start": now})
+        jobs = self._prepare_jobs(params)
+        if jobs:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=len(jobs)) as pool:
+                self._run_wave(pool, jobs, (timeout, attempts, max_delay))
+        self.batch_id._check_finished()
+        if any(file.state == "pending" for file in self):
+            self.batch_id._trigger_processing()
 
     @api.model
     def _schedule_waiting_retries(self):
@@ -334,7 +379,6 @@ class AccountAiImportFile(models.Model):
             "provider": provider,
             "model": company._ai_import_model(),
             "key": key,
-            "free_tier": provider == "gemini" and company.ai_import_gemini_free_tier,
         }
 
     def _set_error(self, message):
@@ -380,16 +424,12 @@ class AccountAiImportFile(models.Model):
                 self.write({"attempts": total_attempts, "duration": duration, "retry_at": False})
                 self._set_error(message)
             return
-        cost = pricing.estimate_cost(
-            config["model"], result.input_tokens, result.output_tokens, free_tier=config["free_tier"]
-        )
         self.write(
             {
                 "provider": config["provider"],
                 "model": config["model"],
                 "input_tokens": result.input_tokens,
                 "output_tokens": result.output_tokens,
-                "cost": cost or 0.0,
                 "duration": duration,
                 "attempts": self.attempts + result.attempts,
                 "retry_at": False,
@@ -404,7 +444,6 @@ class AccountAiImportFile(models.Model):
                 result="invalid_schema" if schema_errors else "success",
                 input_tokens=result.input_tokens,
                 output_tokens=result.output_tokens,
-                cost=cost or 0.0,
                 error="; ".join(schema_errors)[:MAX_ERROR_LENGTH] if schema_errors else False,
             )
         )

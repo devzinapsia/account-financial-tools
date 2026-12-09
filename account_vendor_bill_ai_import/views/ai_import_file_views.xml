@@ -16,7 +16,6 @@
                 <field name="move_id"/>
                 <field name="reason" optional="show"/>
                 <field name="error_message" optional="show"/>
-                <field name="cost" optional="hide" sum="Total"/>
                 <field name="company_id" groups="base.group_multi_company" optional="hide"/>
             </list>
         </field>
@@ -56,7 +55,6 @@
                             <field name="model"/>
                             <field name="input_tokens"/>
                             <field name="output_tokens"/>
-                            <field name="cost"/>
                             <field name="duration"/>
                             <field name="attempts"/>
                             <field name="retry_at" invisible="not retry_at"/>
@@ -91,7 +89,7 @@
                 <filter name="state_warning" string="Done with warnings" domain="[('state', '=', 'warning')]"/>
                 <filter name="state_error" string="Error" domain="[('state', '=', 'error')]"/>
                 <filter name="state_not_invoice" string="Not an invoice" domain="[('state', 'in', ('not_invoice', 'not_processable'))]"/>
-                <filter name="state_duplicate" string="Duplicate" domain="[('state', '=', 'duplicate')]"/>
+                <filter name="state_duplicate" string="Already existed" domain="[('state', '=', 'duplicate')]"/>
                 <separator/>
                 <filter name="provider_anthropic" string="Anthropic (Claude)" domain="[('provider', '=', 'anthropic')]"/>
                 <filter name="provider_openai" string="OpenAI" domain="[('provider', '=', 'openai')]"/>
@@ -123,7 +121,6 @@
                 <field name="create_date" interval="month" type="row"/>
                 <field name="state" type="col"/>
                 <field name="review_count" type="measure"/>
-                <field name="cost" type="measure"/>
             </pivot>
         </field>
     </record>

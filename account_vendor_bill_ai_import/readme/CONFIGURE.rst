@@ -10,14 +10,14 @@
    * **API key**: type it in the *New ... API key* field and save. The key is
      never shown again; the settings only say that a key is saved, and
      *Remove key* deletes it.
-   * **Gemini free tier**: shows costs as zero. Google uses the content sent
-     on the free tier to improve its products.
+   * With Gemini, a warning reminds that on the free tier Google uses the
+     content sent to improve its products: use a paid key for client
+     invoices.
    * **Imported bills**: *Leave in draft* (default) or *Confirm when nothing
      requires review*, and the **amount tolerance** accepted between the
      bill and the printed invoice (total and VAT, default 1.00).
    * **Batch limits**: maximum files per batch, maximum file size and pages,
-     files per scheduled run, parallel AI calls, and the cost above which a
-     batch asks for confirmation (in US dollars).
+     files per scheduled run and parallel AI calls.
 
 API key encryption: the keys are stored encrypted in the database. The
 encryption secret is, in this order:
@@ -56,6 +56,10 @@ optional):
 * ``account_vendor_bill_ai_import.apply_seconds``: seconds reserved per file
   to build its bill (tax registry lookup, confirmation) when the scheduled
   run plans its time (default 10).
+* ``account_vendor_bill_ai_import.direct_max_files``: uploads with up to this
+  many files to read are read right away instead of queued (default 3, 0 to
+  always queue). Their AI calls must fit in the web request time limit
+  (``limit_time_real``).
 * ``account_vendor_bill_ai_import.zip_max_total_mb``: maximum uncompressed
   size of a ZIP file (default 1024).
 

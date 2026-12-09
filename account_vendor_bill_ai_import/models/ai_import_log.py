@@ -21,7 +21,6 @@ class AccountAiImportLog(models.Model):
     date = fields.Datetime(default=fields.Datetime.now, readonly=True, index=True)
     input_tokens = fields.Integer(string="Input tokens", readonly=True)
     output_tokens = fields.Integer(string="Output tokens", readonly=True)
-    cost = fields.Float(string="Cost (USD)", readonly=True, digits=(16, 4))
     duration = fields.Float(string="Duration (s)", readonly=True, digits=(16, 1), aggregator="avg")
     result = fields.Selection(LOG_RESULTS, string="Result", readonly=True, index=True)
     error = fields.Char(string="Error", readonly=True)

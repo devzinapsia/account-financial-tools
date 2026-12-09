@@ -34,12 +34,11 @@ class AccountAiImportWizard(models.TransientModel):
     duplicate_count = fields.Integer(string="Already imported", compute="_compute_summary")
     skipped_count = fields.Integer(string="Ignored", compute="_compute_summary")
     page_count = fields.Integer(string="Pages", compute="_compute_summary")
-    estimated_cost = fields.Float(string="Estimated cost (USD)", digits=(16, 4), readonly=True)
     estimated_minutes = fields.Integer(string="Estimated time (minutes)", readonly=True)
     batch_count = fields.Integer(string="Batches", compute="_compute_summary")
     over_limit = fields.Boolean(string="Over the batch limit", compute="_compute_summary")
-    cost_confirmation_required = fields.Boolean(string="Cost confirmation required", readonly=True)
-    confirm_cost = fields.Boolean(string="I confirm the estimated cost")
+    direct_max_files = fields.Integer(string="Files read right away", compute="_compute_summary")
+    direct = fields.Boolean(string="Read right away", compute="_compute_summary")
 
     @api.model
     def _default_journal(self):
@@ -68,6 +67,12 @@ class AccountAiImportWizard(models.TransientModel):
             maximum = max(wizard.company_id.ai_import_max_files_per_batch, 1)
             wizard.batch_count = -(-len(ok_lines) // maximum) if ok_lines else 0
             wizard.over_limit = len(ok_lines) > maximum
+            wizard.direct_max_files = wizard._direct_max_files()
+            wizard.direct = 0 < len(ok_lines) <= wizard.direct_max_files
+
+    def _direct_max_files(self):
+        """Uploads with up to this many files to read are imported right away, not queued."""
+        return self.env["account.ai.import.file"]._ai_import_params()["direct_max_files"]
 
     # -- helpers -------------------------------------------------------------------
 
@@ -187,15 +192,10 @@ class AccountAiImportWizard(models.TransientModel):
             ],
         ]
         ok_pages = [entry["page_count"] for entry in entries if entry["status"] == "ok"]
-        free_tier = company.ai_import_provider == "gemini" and company.ai_import_gemini_free_tier
-        cost = estimate.estimate_cost(company.ai_import_provider, company._ai_import_model(), ok_pages, free_tier)
         self.write(
             {
                 "state": "review",
-                "estimated_cost": cost or 0.0,
                 "estimated_minutes": -(-estimate.estimate_seconds(len(ok_pages), company.ai_import_concurrency) // 60),
-                "cost_confirmation_required": cost is None or cost > company.ai_import_cost_threshold,
-                "confirm_cost": False,
             }
         )
         return self._reopen()
@@ -216,13 +216,18 @@ class AccountAiImportWizard(models.TransientModel):
     def action_confirm(self):
         self.ensure_one()
         self._check_ready()
-        if self.cost_confirmation_required and not self.confirm_cost:
-            raise UserError(self.env._("Confirm the estimated cost to start the import."))
         entries = self._scan()
         ok_entries = [entry for entry in entries if entry["status"] == "ok"]
         duplicates = [entry for entry in entries if entry["status"] == "duplicate"]
         skipped = [entry for entry in entries if entry["status"] == "skipped"]
-        if not ok_entries and not duplicates:
+        if not ok_entries:
+            if duplicates:
+                raise UserError(
+                    self.env._(
+                        "All the files already exist in Odoo, nothing to import:\n%s",
+                        "\n".join("%s: %s" % (entry["name"], entry["reason"]) for entry in duplicates),
+                    )
+                )
             raise UserError(self.env._("None of the files can be imported."))
 
         company = self.company_id
@@ -232,7 +237,6 @@ class AccountAiImportWizard(models.TransientModel):
         batches = self.env["account.ai.import.batch"]
         for number, chunk in enumerate(chunks):
             pages = [entry["page_count"] for entry in chunk if entry["status"] == "ok"]
-            free_tier = company.ai_import_provider == "gemini" and company.ai_import_gemini_free_tier
             batch = batches.create(
                 {
                     "company_id": company.id,
@@ -240,10 +244,6 @@ class AccountAiImportWizard(models.TransientModel):
                     "provider": company.ai_import_provider,
                     "model": company._ai_import_model(),
                     "estimated_pages": sum(pages),
-                    "estimated_cost": estimate.estimate_cost(
-                        company.ai_import_provider, company._ai_import_model(), pages, free_tier
-                    )
-                    or 0.0,
                     "skipped_files": "\n".join("%s: %s" % (e["name"], e["reason"]) for e in skipped)
                     if number == 0 and skipped
                     else False,
@@ -254,17 +254,20 @@ class AccountAiImportWizard(models.TransientModel):
         for batch in batches:
             batch.message_post(
                 body=self.env._(
-                    "Batch created with %(files)s files (%(pages)s pages to read). Estimated cost: US$ %(cost).4f. "
+                    "Batch created. Files: %(files)s, pages to read: %(pages)s. "
                     "The files are sent to %(provider)s to be read.",
                     files=len(batch.file_ids),
                     pages=batch.estimated_pages,
-                    cost=batch.estimated_cost,
                     provider=self.provider_name,
                 ),
                 subtype_xmlid="mail.mt_note",
             )
-        batches.action_queue()
         self.attachment_ids.sudo().unlink()
+        if len(batches) == 1 and len(ok_entries) <= self._direct_max_files():
+            batches.sudo().state = "queued"
+            batches.file_ids.filtered(lambda file: file.state == "pending")._process_now()
+            return batches._direct_result_action()
+        batches.action_queue()
         action = self.env["ir.actions.act_window"]._for_xml_id("account_vendor_bill_ai_import.action_ai_import_batch")
         if len(batches) == 1:
             action.update(res_id=batches.id, view_mode="form", views=[(False, "form")])

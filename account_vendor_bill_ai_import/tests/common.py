@@ -64,9 +64,10 @@ class AiImportCommon(TestArCommon):
                 "ai_import_anthropic_key": FAKE_KEY,
                 "ai_import_files_per_cron": 10,
                 "ai_import_concurrency": 2,
-                "ai_import_cost_threshold": 100.0,
             }
         )
+        # Most tests go through the queue and the scheduled action; test_direct turns the direct import back on.
+        cls.env["ir.config_parameter"].sudo().set_param("account_vendor_bill_ai_import.direct_max_files", 0)
         cls.journal = cls.company_data["default_journal_purchase"]
         cls.vendor = cls.res_partner_adhoc  # RI, CUIT 30714295698
         groups = "account.group_account_invoice,account_vendor_bill_ai_import.group_ai_import_user"
@@ -219,7 +220,7 @@ class AiImportCommon(TestArCommon):
         text = (file.warning_message or "").split("For your information:")[0]
         return [line[2:] for line in text.splitlines() if line.startswith("- ")]
 
-    def make_batch(self, files, user=None, confirm_cost=False):
+    def make_batch(self, files, user=None):
         """Run the upload wizard as ``user`` and return the created batch(es)."""
         user = user or self.ai_user
         wizard = (
@@ -234,10 +235,10 @@ class AiImportCommon(TestArCommon):
             )
         )
         wizard.action_review()
-        if confirm_cost:
-            wizard.confirm_cost = True
         action = wizard.action_confirm()
         batch_model = self.env["account.ai.import.batch"]
+        if action["type"] == "ir.actions.client":  # direct import: notification, then the bill or the batch
+            return batch_model.search([("user_id", "=", user.id)], order="id desc", limit=1)
         if action.get("res_id"):
             return batch_model.browse(action["res_id"])
         return batch_model.search(action["domain"])

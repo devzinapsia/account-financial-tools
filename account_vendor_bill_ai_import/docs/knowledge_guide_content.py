@@ -23,8 +23,9 @@ antes de confirmarlas.</p>
 <ol>
 <li>Un administrador elige el servicio de IA y carga su clave en los ajustes.</li>
 <li>El usuario sube uno o muchos archivos (o un ZIP) con el asistente <strong>Importar con IA</strong>.</li>
-<li>El asistente revisa los archivos, descarta duplicados, estima el costo y crea un <strong>lote</strong>.</li>
-<li>Un proceso automático envía cada archivo a la IA, en segundo plano, y crea una factura en borrador por cada comprobante.</li>
+<li>El asistente revisa los archivos, descarta duplicados, estima el tiempo y crea un <strong>lote</strong>.</li>
+<li>Hasta 3 archivos se leen en el momento; las cargas más grandes las procesa un proceso automático, en segundo plano.
+Por cada comprobante se crea una factura en borrador.</li>
 <li>Al terminar, el usuario recibe un resumen; cada factura indica en su chatter qué controlar.</li>
 </ol>
 <h2>Importante</h2>
@@ -71,10 +72,10 @@ que se puede cambiar escribiendo el nombre de otro modelo del mismo servicio:</p
         ("Google Gemini", "Modelo de Gemini", "<code>gemini-3.5-flash-lite</code>"),
         header=("Proveedor de IA", "Campo", "Modelo por defecto"),
     ) + """
-<p>Si se escribe un modelo que el módulo no tiene en su tabla de precios, el costo no se puede estimar y
-el asistente siempre pide confirmar el costo antes de empezar.</p>
-<p><strong>Nivel gratuito de Gemini</strong>: marcarlo si la clave de Gemini es del nivel gratuito. Los costos se muestran en cero.
-Atención: Google usa el contenido enviado en el nivel gratuito para mejorar sus productos; no conviene usarlo con facturas reales.</p>
+<p>El módulo no calcula costos: registra los <strong>tokens</strong> que usó cada llamada, y el costo es el que figura en la
+factura del proveedor de IA.</p>
+<p><strong>Gemini</strong>: los ajustes avisan que, en el nivel gratuito, Google usa el contenido enviado para mejorar sus
+productos; no conviene usarlo con facturas reales.</p>
 
 <h2>Clave de API</h2>
 <ul>
@@ -116,7 +117,6 @@ con la clave de producción ni gasta su crédito. Para probar en esa copia, carg
         ("Máximo de páginas por archivo", "20", "Los PDF con más páginas se ignoran. Una imagen cuenta como 1 página."),
         ("Archivos por ejecución programada", "10", "Cuántos archivos toma cada ejecución del proceso automático."),
         ("Llamadas a la IA en paralelo", "4", "Cuántos archivos se leen a la vez."),
-        ("Umbral de confirmación de costo (USD)", "5,00", "Si el costo estimado lo supera, hay que confirmarlo antes de empezar."),
         header=("Campo", "Por defecto", "Para qué sirve"),
     ) + """
 <h3>Parámetros técnicos</h3>
@@ -128,6 +128,7 @@ con la clave de producción ni gasta su crédito. Para probar en esa copia, carg
         ("<code>max_attempts</code>", "4", "Intentos ante errores temporales antes de marcar el archivo con error."),
         ("<code>stale_minutes</code>", "20", "Minutos tras los cuales un archivo «En proceso» interrumpido se vuelve a tomar."),
         ("<code>apply_seconds</code>", "10", "Segundos reservados por archivo para armar su factura (padrón, confirmación) al planificar cada ejecución."),
+        ("<code>direct_max_files</code>", "3", "Cargas con hasta esta cantidad de archivos a leer se leen en el momento, sin cola (0: siempre en cola)."),
         ("<code>zip_max_total_mb</code>", "1024", "Tamaño total máximo de un ZIP descomprimido."),
         header=("Parámetro", "Por defecto", "Para qué sirve"),
     ) + """
@@ -190,13 +191,18 @@ por defecto, el primero. Todas las facturas del lote se crean en ese diario.</li
 <li>La lista <strong>Archivos a importar</strong>, con un estado por archivo:
 <em>A leer</em>, <em>Ya importado</em> (con la factura existente) o <em>Ignorado</em> (con el motivo).</li>
 <li>El resumen: <strong>Archivos a leer</strong>, <strong>Ya importado</strong>, <strong>Páginas</strong>,
-<strong>Costo estimado (USD)</strong>, <strong>Tiempo estimado (minutos)</strong> y cantidad de <strong>Lotes</strong>.</li>
-<li>Si el costo estimado supera el umbral de los ajustes (o no se puede estimar), hay que marcar
-<strong>Confirmo el costo estimado</strong>.</li>
+<strong>Tiempo estimado (minutos)</strong> y cantidad de <strong>Lotes</strong>.</li>
 </ul>
-<p><strong>Volver</strong> permite cambiar los archivos; <strong>Iniciar importación</strong> crea el lote (o los lotes) y lo deja
-en cola. Si la carga supera el <em>Máximo de archivos por lote</em>, se crean varios lotes.</p>
-<p>El costo y el tiempo son <strong>estimaciones</strong>: el costo real de cada archivo se ve en el lote al terminar.</p>
+<p><strong>Volver</strong> permite cambiar los archivos; <strong>Iniciar importación</strong> crea el lote (o los lotes).</p>
+<ul>
+<li><strong>Hasta 3 archivos a leer</strong>: se leen en el momento (puede tardar un minuto). Al terminar, una notificación
+muestra el resultado (facturas creadas, comprobantes que ya existían, errores) y se abre la factura, o el lote si eran varios
+archivos. Si la IA da un error temporal, ese archivo se reintenta en segundo plano.</li>
+<li><strong>Más archivos</strong>: el lote queda en cola y se procesa en segundo plano; al terminar llega una notificación.
+Si la carga supera el <em>Máximo de archivos por lote</em>, se crean varios lotes.</li>
+<li>Si <strong>todos</strong> los archivos ya existen en Odoo, el asistente lo avisa y no hay nada que importar.</li>
+</ul>
+<p>El tiempo es una <strong>estimación</strong>. Los tokens que usó cada archivo se ven en el lote al terminar.</p>
 
 <h2>Tipos de archivo</h2>
 """ + rows(
@@ -235,7 +241,7 @@ BATCHES = (
 <h2>Dónde se ven</h2>
 <p><strong>Contabilidad › Proveedores › Lotes de importación con IA</strong>. Cada usuario ve sus lotes;
 el Administrador ve todos los de la empresa. Filtros: <em>Mis lotes</em>, por estado y por proveedor de IA; agrupación por estado.</p>
-<p>El lote tiene chatter: ahí quedan su creación (con el costo estimado y a qué servicio se envían los archivos),
+<p>El lote tiene chatter: ahí quedan su creación (con las páginas a leer y a qué servicio se envían los archivos),
 las pausas, cancelaciones y el resumen final.</p>
 
 <h2>Estados del lote</h2>
@@ -282,35 +288,35 @@ esperando cada vez más (campo <em>Reintentar después de</em>), hasta 4 intento
         ("Error", "No se pudo leer o no se pudo crear la factura; ver el motivo."),
         ("No es una factura", "La IA indicó que el documento no es un comprobante fiscal."),
         ("No procesable", "Varias facturas en un archivo, documento ilegible o incompleto."),
-        ("Duplicado", "Ya existe la factura; el archivo queda vinculado a ella."),
+        ("Ya existía", "Ya existe la factura; el archivo queda vinculado a ella."),
         header=("Estado", "Significado"),
     ) + """
-<p>Cada archivo muestra además el proveedor y modelo de IA usados, los tokens, el costo, la duración, los intentos y la
+<p>Cada archivo muestra además el proveedor y modelo de IA usados, los tokens, la duración, los intentos y la
 <strong>Respuesta de la IA</strong> (lo que la IA leyó, en formato JSON).</p>
 <p><strong>Reprocesar respuesta guardada</strong>: en un archivo con error que tiene la respuesta de la IA guardada y no tiene factura,
 vuelve a intentar crear la factura <strong>sin llamar de nuevo a la IA</strong> (sin costo). Útil, por ejemplo, después de
 corregir un dato de configuración.</p>
 
 <h2>Al terminar</h2>
-<p>El lote publica en su chatter un resumen con el resultado de cada archivo, su factura (con su estado: borrador o publicado)
-y el costo total, y notifica al usuario que lo creó.</p>
+<p>El lote publica en su chatter un resumen con el resultado de cada archivo, su factura (con su estado: borrador o publicado),
+y notifica al usuario que lo creó.</p>
 
 <h2>Resultados de la importación</h2>
 <p><strong>Contabilidad › Reportes › Resultados de la importación con IA</strong>: gráfico y tabla dinámica de los archivos
 importados, por mes, estado, proveedor, estado de la factura, usuario y proveedor de IA. Muestra cuántos puntos a revisar
-tuvo cada factura, cuáles se <strong>confirmaron automáticamente</strong> (filtro del mismo nombre) y el costo.
+tuvo cada factura, cuáles se <strong>confirmaron automáticamente</strong> (filtro del mismo nombre).
 Un archivo duplicado apunta a la factura que ya existía, así que muestra el proveedor y el estado de esa factura; el filtro
 <strong>Factura publicada</strong> cuenta solo los archivos que crearon su factura.</p>
 
 <h2>Registro de llamadas a la IA</h2>
 <p><strong>Contabilidad › Proveedores › Registro de llamadas a la IA</strong> (solo Administrador): una línea por cada llamada,
-con usuario, archivo, proveedor y modelo, tokens, costo, duración y resultado, también como tabla dinámica y gráfico.
-Sirve para controlar el gasto y para medir la duración real por llamada, los errores y los límites de uso de cada
+con usuario, archivo, proveedor y modelo, tokens, duración y resultado, también como tabla dinámica y gráfico.
+Sirve para controlar el consumo (los tokens se comparan con la factura del proveedor de IA) y para medir la duración real por llamada, los errores y los límites de uso de cada
 proveedor antes de cambiar los parámetros técnicos de los lotes.</p>
 
 <h2>API por lotes de los proveedores</h2>
 <p>Anthropic, OpenAI y Google ofrecen una API por lotes que cuesta la mitad, pero puede tardar hasta 24 horas en
-responder. Con los precios estimados (unos US$ 2,10 cada 800 facturas con Claude Haiku) el ahorro sería de alrededor de
+responder. Con los precios del script de comparación de proveedores (unos US$ 2,10 cada 800 facturas con Claude Haiku) el ahorro sería de alrededor de
 US$ 1 cada 800 facturas, así que la importación usa llamadas normales en paralelo y las facturas aparecen en minutos.</p>
 """,
 )
@@ -411,7 +417,7 @@ y además lee las referencias que el comprobante hace a otros documentos.</p>
 <li>Si el <strong>mismo archivo</strong> ya se importó antes con este módulo (en la misma empresa y con una factura no cancelada), o</li>
 <li>si el mismo archivo ya está <strong>adjunto a una factura de proveedor</strong> existente (por ejemplo, cargada a mano antes de usar el módulo),</li>
 </ul>
-<p>el archivo aparece como <em>Ya importado</em> en el asistente y como <em>Duplicado</em> en el lote, vinculado a la factura existente.
+<p>el archivo aparece como <em>Ya importado</em> en el asistente y como <em>Ya existía</em> en el lote, vinculado a la factura existente.
 No se envía a la IA. Se controla en el asistente y otra vez justo antes de leerlo.</p>
 <p>«Mismo archivo» significa exactamente el mismo contenido: una nueva foto o un nuevo escaneo del mismo comprobante es otro archivo
 y se controla con el punto 2.</p>
@@ -420,7 +426,7 @@ y se controla con el punto 2.</p>
 <h2>2. El mismo comprobante (después de leerlo)</h2>
 <p>Con los datos leídos, si ya existe una factura de proveedor <strong>no cancelada</strong> de la empresa con el mismo
 <strong>proveedor, tipo de documento y número</strong> (o con el mismo número en la referencia, si no se pudo determinar el tipo),
-no se crea otra: el archivo queda <em>Duplicado</em> con el motivo
+no se crea otra: el archivo queda <em>Ya existía</em> con el motivo
 <em>Ya existe una factura de proveedor con el mismo proveedor, tipo y número.</em> y vinculado a ella.</p>
 <ul>
 <li>Este control necesita que el proveedor se haya encontrado por CUIT. Si el proveedor queda vacío, no se puede comparar: revisar a mano.</li>
@@ -547,7 +553,7 @@ archivo queda <em>Terminado con advertencias</em>.</li>
 <li><em>No procesable</em>: dividir el PDF con varias facturas o conseguir una copia legible y volver a importarla.</li>
 <li><em>Error</em>: leer el motivo; usar <strong>Reintentar archivos con error</strong> en el lote o, si tiene respuesta guardada,
 <strong>Reprocesar respuesta guardada</strong>.</li>
-<li><em>Duplicado</em>: abrir la factura vinculada y verificar que sea la misma.</li>
+<li><em>Ya existía</em>: abrir la factura vinculada y verificar que sea la misma.</li>
 </ul>
 """,
 )

@@ -51,12 +51,8 @@
                                 <span class="text-success">A key is saved.</span>
                                 <button name="action_ai_import_clear_gemini_key" type="object" string="Remove key" class="btn-link"/>
                             </div>
-                            <div class="mt8" invisible="ai_import_provider != 'gemini'">
-                                <field name="ai_import_gemini_free_tier"/>
-                                <label for="ai_import_gemini_free_tier" class="fw-normal me-1"/>
-                                <div class="text-warning" invisible="not ai_import_gemini_free_tier">
-                                    On the free tier Google uses the invoices sent to improve its products. Use a paid key for client invoices.
-                                </div>
+                            <div class="mt8 text-warning" invisible="ai_import_provider != 'gemini'">
+                                On the free tier Google uses the invoices sent to improve its products. Use a paid key for client invoices.
                             </div>
                         </div>
                     </setting>
@@ -94,10 +90,6 @@
                             <div class="row mt8">
                                 <label for="ai_import_concurrency" class="col-lg-6 o_light_label"/>
                                 <field name="ai_import_concurrency"/>
-                            </div>
-                            <div class="row mt8">
-                                <label for="ai_import_cost_threshold" class="col-lg-6 o_light_label"/>
-                                <field name="ai_import_cost_threshold"/>
                             </div>
                         </div>
                     </setting>
