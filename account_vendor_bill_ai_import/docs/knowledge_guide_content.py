@@ -171,7 +171,8 @@ WIZARD = (
     """
 <h2>Dónde está</h2>
 <p><strong>Contabilidad › Proveedores › Importar con IA</strong>
-(o <strong>Facturación › Proveedores › Importar con IA</strong>).</p>
+(o <strong>Facturación › Proveedores › Importar con IA</strong>), o el botón <strong>Importar con IA</strong>
+arriba de la lista de facturas de proveedor.</p>
 <p>Al pasar a la revisión y al iniciar la importación, el asistente controla que haya un proveedor de IA elegido,
 una clave que se pueda leer y que el usuario pueda crear facturas de proveedor.</p>
 
@@ -294,9 +295,23 @@ corregir un dato de configuración.</p>
 <p>El lote publica en su chatter un resumen con el resultado de cada archivo, su factura (con su estado: borrador o publicado)
 y el costo total, y notifica al usuario que lo creó.</p>
 
+<h2>Resultados de la importación</h2>
+<p><strong>Contabilidad › Reportes › Resultados de la importación con IA</strong>: gráfico y tabla dinámica de los archivos
+importados, por mes, estado, proveedor, estado de la factura, usuario y proveedor de IA. Muestra cuántos puntos a revisar
+tuvo cada factura, cuáles se <strong>confirmaron automáticamente</strong> (filtro del mismo nombre) y el costo.
+Un archivo duplicado apunta a la factura que ya existía, así que muestra el proveedor y el estado de esa factura; el filtro
+<strong>Factura publicada</strong> cuenta solo los archivos que crearon su factura.</p>
+
 <h2>Registro de llamadas a la IA</h2>
 <p><strong>Contabilidad › Proveedores › Registro de llamadas a la IA</strong> (solo Administrador): una línea por cada llamada,
-con usuario, archivo, proveedor y modelo, tokens, costo, duración y resultado. Sirve para controlar el gasto.</p>
+con usuario, archivo, proveedor y modelo, tokens, costo, duración y resultado, también como tabla dinámica y gráfico.
+Sirve para controlar el gasto y para medir la duración real por llamada, los errores y los límites de uso de cada
+proveedor antes de cambiar los parámetros técnicos de los lotes.</p>
+
+<h2>API por lotes de los proveedores</h2>
+<p>Anthropic, OpenAI y Google ofrecen una API por lotes que cuesta la mitad, pero puede tardar hasta 24 horas en
+responder. Con los precios estimados (unos US$ 2,10 cada 800 facturas con Claude Haiku) el ahorro sería de alrededor de
+US$ 1 cada 800 facturas, así que la importación usa llamadas normales en paralelo y las facturas aparecen en minutos.</p>
 """,
 )
 

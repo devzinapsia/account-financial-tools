@@ -138,6 +138,26 @@ Known limitations
   default purchase journal (with *Partner Financial Defaults*).
 * One invoice per file: a PDF with several invoices is not split.
 
+Batch APIs: evaluated, not used
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The three providers offer a batch API at 50% of the standard price (as of
+December 2026):
+
+* Anthropic Message Batches: up to 100,000 requests or 256 MB per batch; most
+  batches finish within an hour, at most 24 hours; results kept 29 days.
+* OpenAI Batch API: up to 50,000 requests and a 200 MB input file per batch;
+  24-hour completion window; result files kept 30 days by default.
+* Gemini batch mode: 24-hour target, usually much quicker; up to 20 MB of
+  requests inline, larger jobs through an uploaded file of up to 2 GB.
+
+With the estimated prices (Claude Haiku: about US$ 2.10 for 800 invoices),
+the batch API would save about US$ 1 per 800 invoices, while bills could
+take up to a day to appear and each provider needs its own submit, poll and
+download flow. The module therefore uses standard calls in parallel. Worth
+revisiting if the volume grows by orders of magnitude or a much more
+expensive model is chosen.
+
 The invoice content is treated as untrusted data: the AI receives no tools
 and no access to Odoo, the instructions ask it to ignore any instruction
 written inside the document, and every answer is validated against a
@@ -191,6 +211,10 @@ When a database is neutralized (for example an odoo.sh staging build made
 from production), the API keys are deleted and the running batches are
 paused, so the copy never calls the AI with the production keys.
 
+Before changing the batch limits, measure them with the pivot and graph of
+the *AI call log*: duration per call, errors and rate limits by provider and
+model.
+
 Technical parameters (*Settings ‣ Technical ‣ System parameters*, all
 optional):
 
@@ -224,7 +248,8 @@ account prediction is used first.
 Usage
 =====
 
-#. Go to *Accounting ‣ Vendors ‣ Import with AI*.
+#. Go to *Accounting ‣ Vendors ‣ Import with AI*, or click **Import with AI**
+   on the vendor bills list.
 #. Choose the purchase journal and add the files: PDF, JPG, PNG or ZIP files
    containing them. Click **Next**.
 #. Check the list (files to read, already imported and ignored, with the
@@ -238,9 +263,9 @@ Usage
    its chatter (items that require review first), fix what is listed and
    confirm it. In *Confirm when nothing requires review* mode, the bills
    without such items are already confirmed.
-   The message also lists the references printed on the document (purchase
-   orders, delivery notes, the original invoice of a credit note): they are
-   not linked to anything in this version, so link them by hand if needed.
+   The message also lists the references printed on the document (delivery
+   notes, the original invoice of a credit note), to link them by hand if
+   needed. Purchase orders are linked by the purchase bridge, when installed.
 
 From the batch:
 
@@ -251,8 +276,21 @@ From the batch:
   builds the bill again without a new AI call.
 
 The bills created by this import can be found with the *Imported with AI*
-filter of the vendor bills list. *Accounting ‣ Vendors ‣ AI call log*
-(administrators) lists every AI call with its tokens and cost.
+filter of the vendor bills list.
+
+Reports:
+
+* *Accounting ‣ Reporting ‣ AI import results*: graph and pivot of the
+  imported files by month, status, vendor, bill status, user and AI
+  provider, with the items to review, the bills confirmed automatically
+  (filter *Confirmed automatically*) and the cost. A duplicate file points
+  to the bill that already existed, so its vendor and bill status are that
+  bill's; the *Bill posted* filter counts only the files that created their
+  bill.
+* *Accounting ‣ Vendors ‣ AI call log* (administrators): every AI call with
+  its tokens, cost, duration and result, as a list, pivot or graph. Use it
+  to measure the real duration per call, the errors and the rate limits by
+  provider and model before changing the batch limits.
 
 Bug Tracker
 ===========

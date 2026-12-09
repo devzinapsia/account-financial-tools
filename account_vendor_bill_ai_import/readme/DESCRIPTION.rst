@@ -134,6 +134,26 @@ Known limitations
   default purchase journal (with *Partner Financial Defaults*).
 * One invoice per file: a PDF with several invoices is not split.
 
+Batch APIs: evaluated, not used
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The three providers offer a batch API at 50% of the standard price (as of
+December 2026):
+
+* Anthropic Message Batches: up to 100,000 requests or 256 MB per batch; most
+  batches finish within an hour, at most 24 hours; results kept 29 days.
+* OpenAI Batch API: up to 50,000 requests and a 200 MB input file per batch;
+  24-hour completion window; result files kept 30 days by default.
+* Gemini batch mode: 24-hour target, usually much quicker; up to 20 MB of
+  requests inline, larger jobs through an uploaded file of up to 2 GB.
+
+With the estimated prices (Claude Haiku: about US$ 2.10 for 800 invoices),
+the batch API would save about US$ 1 per 800 invoices, while bills could
+take up to a day to appear and each provider needs its own submit, poll and
+download flow. The module therefore uses standard calls in parallel. Worth
+revisiting if the volume grows by orders of magnitude or a much more
+expensive model is chosen.
+
 The invoice content is treated as untrusted data: the AI receives no tools
 and no access to Odoo, the instructions ask it to ignore any instruction
 written inside the document, and every answer is validated against a

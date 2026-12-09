@@ -38,6 +38,10 @@ When a database is neutralized (for example an odoo.sh staging build made
 from production), the API keys are deleted and the running batches are
 paused, so the copy never calls the AI with the production keys.
 
+Before changing the batch limits, measure them with the pivot and graph of
+the *AI call log*: duration per call, errors and rate limits by provider and
+model.
+
 Technical parameters (*Settings ‣ Technical ‣ System parameters*, all
 optional):
 

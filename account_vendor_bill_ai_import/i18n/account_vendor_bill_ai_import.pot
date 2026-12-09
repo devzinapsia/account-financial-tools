@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:24+0000\n"
-"PO-Revision-Date: 2026-12-09 12:24+0000\n"
+"POT-Creation-Date: 2026-12-09 12:46+0000\n"
+"PO-Revision-Date: 2026-12-09 12:46+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -62,6 +62,8 @@ msgstr ""
 #. module: account_vendor_bill_ai_import
 #: model:ir.actions.act_window,name:account_vendor_bill_ai_import.action_ai_import_log
 #: model:ir.ui.menu,name:account_vendor_bill_ai_import.menu_ai_import_log
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_log_graph
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_log_pivot
 msgid "AI call log"
 msgstr ""
 
@@ -89,9 +91,18 @@ msgid "AI import finished: %(files)s files, cost US$ %(cost).4f."
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
+#: model:ir.actions.act_window,name:account_vendor_bill_ai_import.action_ai_import_results
+#: model:ir.ui.menu,name:account_vendor_bill_ai_import.menu_ai_import_results
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_file_graph
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_file_pivot
+msgid "AI import results"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_batch__model
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_file__model
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_log__model
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_log_search
 msgid "AI model"
 msgstr ""
 
@@ -102,6 +113,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_company__ai_import_provider
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_config_settings__ai_import_provider
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.res_config_settings_view_form
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_file_search
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_log_search
 msgid "AI provider"
 msgstr ""
@@ -340,6 +352,17 @@ msgid "Bill created from this file or, for duplicates, the existing bill."
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_file_search
+msgid "Bill posted"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_file__move_state
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_file_search
+msgid "Bill status"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
 #: model:res.groups,comment:account_vendor_bill_ai_import.group_ai_import_user
 msgid ""
 "Can import vendor bills with AI (also needs permission to create vendor "
@@ -403,6 +426,12 @@ msgstr ""
 #. module: account_vendor_bill_ai_import
 #: model:ir.model.fields.selection,name:account_vendor_bill_ai_import.selection__res_company__ai_import_bill_state__post
 msgid "Confirm when nothing requires review"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_file__auto_posted
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_file_search
+msgid "Confirmed automatically"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
@@ -501,6 +530,7 @@ msgstr ""
 
 #. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_log__date
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_file_search
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_log_search
 msgid "Date"
 msgstr ""
@@ -802,6 +832,7 @@ msgstr ""
 
 #. module: account_vendor_bill_ai_import
 #: model:ir.ui.menu,name:account_vendor_bill_ai_import.menu_ai_import_wizard
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_in_invoice_bill_tree_ai_import
 msgid "Import with AI"
 msgstr ""
 
@@ -852,6 +883,11 @@ msgstr ""
 #. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_batch__message_is_follower
 msgid "Is Follower"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_file__review_count
+msgid "Items to review"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
@@ -961,6 +997,12 @@ msgid "Messages"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_file_search
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_log_search
+msgid "Month"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
 #. odoo-python
 #: code:addons/account_vendor_bill_ai_import/wizard/ai_import_wizard.py:0
 msgid "More pages than the configured maximum."
@@ -1027,6 +1069,11 @@ msgstr ""
 msgid ""
 "No account could be learned for: %s. The journal's default account was used;"
 " check it."
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
+#: model_terms:ir.actions.act_window,help:account_vendor_bill_ai_import.action_ai_import_results
+msgid "No file imported with AI yet"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
@@ -1352,6 +1399,7 @@ msgstr ""
 #. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_batch__user_id
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_file__user_id
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_file_search
 msgid "Requested by"
 msgstr ""
 
@@ -1367,6 +1415,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_log__result
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_log_search
 msgid "Result"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
+#: model_terms:ir.actions.act_window,help:account_vendor_bill_ai_import.action_ai_import_results
+msgid ""
+"Results of the files imported with AI: bills created, with items to review, "
+"confirmed automatically, duplicates and errors."
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
@@ -1651,6 +1706,11 @@ msgid "The files are sent to"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
+#: model:ir.model.fields,help:account_vendor_bill_ai_import.field_account_ai_import_file__auto_posted
+msgid "The import confirmed the bill: nothing required review."
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
 #. odoo-python
 #: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
 msgid "The invoice date is missing or in the future."
@@ -1847,6 +1907,12 @@ msgid "User"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_file__partner_id
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_file_search
+msgid "Vendor"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
 #. odoo-python
 #: code:addons/account_vendor_bill_ai_import/models/ai_import_batch.py:0
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_file__move_id
@@ -1878,6 +1944,11 @@ msgid "Warnings"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
+#: model:ir.model.fields,help:account_vendor_bill_ai_import.field_account_ai_import_file__review_count
+msgid "Warnings of the \"requires review\" severity on the bill."
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_batch__website_message_ids
 msgid "Website Messages"
 msgstr ""
@@ -1895,6 +1966,11 @@ msgstr ""
 #. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,help:account_vendor_bill_ai_import.field_account_ai_import_file__reason
 msgid "Why the file is a duplicate, not an invoice or not processable."
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_file_search
+msgid "With items to review"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import

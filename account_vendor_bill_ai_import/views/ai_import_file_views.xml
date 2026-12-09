@@ -85,6 +85,7 @@
                 <field name="name"/>
                 <field name="batch_id"/>
                 <field name="move_id"/>
+                <field name="partner_id"/>
                 <filter name="state_pending" string="Pending" domain="[('state', 'in', ('pending', 'processing'))]"/>
                 <filter name="state_done" string="Done" domain="[('state', '=', 'done')]"/>
                 <filter name="state_warning" string="Done with warnings" domain="[('state', '=', 'warning')]"/>
@@ -95,11 +96,58 @@
                 <filter name="provider_anthropic" string="Anthropic (Claude)" domain="[('provider', '=', 'anthropic')]"/>
                 <filter name="provider_openai" string="OpenAI" domain="[('provider', '=', 'openai')]"/>
                 <filter name="provider_gemini" string="Google Gemini" domain="[('provider', '=', 'gemini')]"/>
+                <separator/>
+                <filter name="auto_posted" string="Confirmed automatically" domain="[('auto_posted', '=', True)]"/>
+                <filter name="bill_posted" string="Bill posted" domain="[('move_state', '=', 'posted'), ('state', 'in', ('done', 'warning'))]"/>
+                <filter name="with_review" string="With items to review" domain="[('review_count', '>', 0)]"/>
+                <separator/>
+                <filter name="create_date" string="Date" date="create_date"/>
                 <group>
                     <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
                     <filter name="group_batch" string="Batch" context="{'group_by': 'batch_id'}"/>
+                    <filter name="group_partner" string="Vendor" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_move_state" string="Bill status" context="{'group_by': 'move_state'}"/>
+                    <filter name="group_user" string="Requested by" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_provider" string="AI provider" context="{'group_by': 'provider'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'create_date:month'}"/>
                 </group>
             </search>
+        </field>
+    </record>
+
+    <record id="view_ai_import_file_pivot" model="ir.ui.view">
+        <field name="name">account.ai.import.file.pivot</field>
+        <field name="model">account.ai.import.file</field>
+        <field name="arch" type="xml">
+            <pivot string="AI import results" sample="1">
+                <field name="create_date" interval="month" type="row"/>
+                <field name="state" type="col"/>
+                <field name="review_count" type="measure"/>
+                <field name="cost" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_ai_import_file_graph" model="ir.ui.view">
+        <field name="name">account.ai.import.file.graph</field>
+        <field name="model">account.ai.import.file</field>
+        <field name="arch" type="xml">
+            <graph string="AI import results" type="bar" stacked="1" sample="1">
+                <field name="create_date" interval="month"/>
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_ai_import_results" model="ir.actions.act_window">
+        <field name="name">AI import results</field>
+        <field name="res_model">account.ai.import.file</field>
+        <field name="view_mode">graph,pivot,list,form</field>
+        <field name="search_view_id" ref="view_ai_import_file_search"/>
+        <field name="context">{'search_default_create_date': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No file imported with AI yet</p>
+            <p>Results of the files imported with AI: bills created, with items to review, confirmed automatically, duplicates and errors.</p>
         </field>
     </record>
 

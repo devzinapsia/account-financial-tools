@@ -6,4 +6,6 @@
         action="action_ai_import_batch" sequence="3" groups="group_ai_import_user"/>
     <menuitem id="menu_ai_import_log" name="AI call log" parent="account.menu_finance_payables"
         action="action_ai_import_log" sequence="4" groups="group_ai_import_manager"/>
+    <menuitem id="menu_ai_import_results" name="AI import results" parent="account.account_reports_management_menu"
+        action="action_ai_import_results" sequence="90" groups="group_ai_import_user"/>
 </odoo>

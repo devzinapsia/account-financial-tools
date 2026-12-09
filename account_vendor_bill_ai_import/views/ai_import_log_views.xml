@@ -40,16 +40,42 @@
                 <filter name="date" string="Date" date="date"/>
                 <group>
                     <filter name="group_provider" string="AI provider" context="{'group_by': 'provider'}"/>
+                    <filter name="group_model" string="AI model" context="{'group_by': 'model'}"/>
                     <filter name="group_result" string="Result" context="{'group_by': 'result'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
                 </group>
             </search>
+        </field>
+    </record>
+
+    <record id="view_ai_import_log_pivot" model="ir.ui.view">
+        <field name="name">account.ai.import.log.pivot</field>
+        <field name="model">account.ai.import.log</field>
+        <field name="arch" type="xml">
+            <pivot string="AI call log" sample="1">
+                <field name="date" interval="month" type="row"/>
+                <field name="model" type="col"/>
+                <field name="cost" type="measure"/>
+                <field name="duration" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_ai_import_log_graph" model="ir.ui.view">
+        <field name="name">account.ai.import.log.graph</field>
+        <field name="model">account.ai.import.log</field>
+        <field name="arch" type="xml">
+            <graph string="AI call log" type="line" sample="1">
+                <field name="date" interval="day"/>
+                <field name="duration" type="measure"/>
+            </graph>
         </field>
     </record>
 
     <record id="action_ai_import_log" model="ir.actions.act_window">
         <field name="name">AI call log</field>
         <field name="res_model">account.ai.import.log</field>
-        <field name="view_mode">list</field>
+        <field name="view_mode">list,pivot,graph</field>
         <field name="search_view_id" ref="view_ai_import_log_search"/>
     </record>
 </odoo>

@@ -109,6 +109,14 @@ class AccountAiImportFile(models.Model):
         index="btree_not_null",
         help="Bill created from this file or, for duplicates, the existing bill.",
     )
+    partner_id = fields.Many2one(related="move_id.partner_id", store=True, index=True, string="Vendor")
+    move_state = fields.Selection(related="move_id.state", store=True, string="Bill status")
+    auto_posted = fields.Boolean(
+        string="Confirmed automatically", readonly=True, help="The import confirmed the bill: nothing required review."
+    )
+    review_count = fields.Integer(
+        string="Items to review", readonly=True, help="Warnings of the \"requires review\" severity on the bill."
+    )
     reason = fields.Text(readonly=True, help="Why the file is a duplicate, not an invoice or not processable.")
     error_message = fields.Char(string="Error", readonly=True)
     warning_message = fields.Text(string="Warnings", readonly=True)
@@ -117,7 +125,7 @@ class AccountAiImportFile(models.Model):
     input_tokens = fields.Integer(string="Input tokens", readonly=True)
     output_tokens = fields.Integer(string="Output tokens", readonly=True)
     cost = fields.Float(string="Cost (USD)", readonly=True, digits=(16, 4))
-    duration = fields.Float(string="Duration (s)", readonly=True, digits=(16, 1))
+    duration = fields.Float(string="Duration (s)", readonly=True, digits=(16, 1), aggregator="avg")
     attempts = fields.Integer(string="Attempts", readonly=True)
     raw_json = fields.Text(string="AI answer (JSON)", readonly=True)
     processing_start = fields.Datetime(string="Processing start", readonly=True)
@@ -479,6 +487,8 @@ class AccountAiImportFile(models.Model):
             {
                 "state": "warning" if review else "done",
                 "move_id": move.id,
+                "review_count": len(review),
+                "auto_posted": False,
                 "warning_message": self._warnings_text(warnings),
                 "error_message": False,
                 "processing_start": False,
@@ -913,6 +923,7 @@ class AccountAiImportFile(models.Model):
         try:
             with self.env.cr.savepoint():
                 move.action_post()
+            self.auto_posted = True
         except Exception as exc:  # noqa: BLE001 - any failure leaves the bill in draft
             self.env.invalidate_all()
             _logger.info("AI import: bill %s could not be confirmed: %s", move.id, exc)
@@ -924,6 +935,7 @@ class AccountAiImportFile(models.Model):
             self.write(
                 {
                     "state": "warning",
+                    "review_count": self.review_count + 1,
                     "warning_message": "\n".join(
                         filter(None, [self.warning_message, self.env._("Could not be confirmed: %s", reason)])
                     ),

@@ -11,4 +11,16 @@
             </xpath>
         </field>
     </record>
+
+    <record id="view_in_invoice_bill_tree_ai_import" model="ir.ui.view">
+        <field name="name">account.move.list.ai.import</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_in_invoice_bill_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="%(action_ai_import_wizard)d" type="action" string="Import with AI" display="always"
+                    groups="account_vendor_bill_ai_import.group_ai_import_user"/>
+            </xpath>
+        </field>
+    </record>
 </odoo>
