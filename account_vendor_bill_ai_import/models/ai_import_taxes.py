@@ -78,6 +78,9 @@ class AccountAiImportFile(models.Model):
         """The tax the vendor used before, else a fixed-amount one, else the first."""
         if not taxes:
             return taxes
+        for tax in builder.get("preferred_taxes") or []:
+            if tax in taxes:
+                return tax
         for tax in builder["tax_history"]:
             if tax in taxes:
                 return tax
@@ -121,7 +124,11 @@ class AccountAiImportFile(models.Model):
             if tax.get("tax_kind") == "vat" and tax.get("rate") is not None and tax.get("amount")
         }
         single_rate = next(iter(invoice_rates)) if len(invoice_rates) == 1 else None
-        result, unknown, missing, from_history = [], [], set(), []
+        result, unknown, missing, from_history, from_configuration = [], [], set(), [], []
+        configured_vat = (builder.get("preferred_taxes") or env["account.tax"]).filtered(
+            lambda t: t.tax_group_id.l10n_ar_vat_afip_code and t.active
+        )
+        configured_vat = configured_vat if len(configured_vat) == 1 else env["account.tax"]
         for line, info in zip(lines, builder["line_info"], strict=True):
             treatment = line.get("vat_treatment")
             rate = line.get("vat_rate")
@@ -135,8 +142,12 @@ class AccountAiImportFile(models.Model):
                     code = VAT_RATE_CODES.get(round(rate, 2))
             tax = self._vat_tax(code, builder) if code else empty
             if not code:
+                configured = configured_vat
                 previous = info["history_match"].tax_ids.filtered(lambda t: t.tax_group_id.l10n_ar_vat_afip_code)
-                if len(previous) == 1 and previous.active:
+                if configured:
+                    tax = configured
+                    from_configuration.append(line.get("description") or "-")
+                elif len(previous) == 1 and previous.active:
                     tax = previous
                     from_history.append(line.get("description") or "-")
                 else:
@@ -149,6 +160,17 @@ class AccountAiImportFile(models.Model):
                 (
                     REVIEW,
                     self.env._("The VAT rate could not be read for: %s. Load it on those lines.", ", ".join(unknown[:5])),
+                )
+            )
+        if from_configuration:
+            warnings.append(
+                (
+                    INFO,
+                    self.env._(
+                        "The VAT rate could not be read for: %(lines)s. The vendor's default VAT %(tax)s was used.",
+                        lines=", ".join(from_configuration[:5]),
+                        tax=configured_vat.display_name,
+                    ),
                 )
             )
         if from_history:

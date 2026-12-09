@@ -156,6 +156,12 @@ el proveedor queda con los datos del comprobante y la factura lo avisa.</p>
 compra</strong>, que agrega en estos ajustes la <strong>tolerancia de cantidades con la orden de compra</strong> (5 % por defecto):
 cuánto puede superar la cantidad facturada a la pendiente de facturar de una línea de la orden.</p>
 <p>Para identificar mejor los productos, cargar en cada producto el <strong>código del proveedor</strong> (pestaña Compra).</p>
+
+<h2>Valores por defecto del contacto</h2>
+<p>Si la base tiene el módulo <code>account_partner_defaults</code> (<em>Partner Financial Defaults</em>), se instala solo el puente
+<strong>Importación de facturas de proveedor con IA - valores por defecto del contacto</strong>. La cuenta de gastos, los impuestos
+de compra y el diario de compras por defecto cargados en el proveedor tienen prioridad sobre lo aprendido de facturas anteriores
+y sobre el diario elegido en el asistente.</p>
 """,
 )
 
@@ -336,7 +342,8 @@ Solo se da de alta con un CUIT válido, o si es un proveedor del exterior con no
         ("Producto", "Por el <strong>código de producto del proveedor</strong> (pestaña Compra del producto, proveedores) o por una línea "
          "<strong>idéntica</strong> de una factura anterior del proveedor. Si no se identifica, la línea queda solo con la descripción: "
          "<strong>nunca se crean productos</strong>."),
-        ("Cuenta contable", "Si la línea no tiene producto, en este orden: la predicción de Odoo (con la app Contabilidad), la cuenta de una "
+        ("Cuenta contable", "Si la línea no tiene producto, en este orden: la <strong>cuenta de gastos por defecto del proveedor</strong> "
+         "(módulo de valores por defecto del contacto), la predicción de Odoo (con la app Contabilidad), la cuenta de una "
          "línea similar de facturas anteriores del proveedor, la única cuenta que usó el proveedor y, si no hay nada, la cuenta por defecto "
          "del diario (<strong>requiere revisión</strong>). Para un proveedor sin facturas anteriores, la predicción de Odoo solo compara con "
          "los nombres de las cuentas y también <strong>requiere revisión</strong>."),
@@ -345,6 +352,10 @@ Solo se da de alta con un CUIT válido, o si es un proveedor del exterior con no
         ("Analítica, vehículo y proyecto", "Si esos campos existen en la base: los de una línea anterior con el mismo producto, descripción "
          "o cuenta, como <strong>sugerencia que requiere revisión</strong>. Nunca se copian cuentas analíticas ni vehículos archivados."),
         ("Orden de compra", "Con el módulo puente de Compras: ver «Duplicados y referencias a otros comprobantes»."),
+        ("Valores por defecto del proveedor", "Con el módulo <em>Partner Financial Defaults</em> (<code>account_partner_defaults</code>): "
+         "su cuenta de gastos va primero; sus impuestos de compra se prefieren cuando el comprobante trae un impuesto de ese tipo "
+         "(y su IVA se usa si no se pudo leer la alícuota); su diario de compras reemplaza al elegido en el asistente. "
+         "Nunca se agrega un impuesto por defecto que el comprobante no muestra."),
         ("IVA", "Uno por línea, según su alícuota (21, 10,5, 27…) o tratamiento (exento, no gravado). En facturas B y C, "
          "<em>IVA no corresponde</em> en todas las líneas, como exige la localización. Si el IVA calculado difiere del impreso "
          "dentro de la tolerancia, se ajusta al impreso."),
@@ -500,6 +511,8 @@ archivo queda <em>Terminado con advertencias</em>.</li>
         ("<em>Cuenta … para la línea …: predicha por Odoo / tomada de una línea similar / la única cuenta usada…</em>", "Nada; corregir si no corresponde."),
         ("<em>Término de pago … / Posición fiscal … tomado de la última factura del proveedor.</em>", "Nada."),
         ("<em>Vinculada a la orden de compra … (n líneas).</em>", "Nada."),
+        ("<em>Cuenta … la cuenta de gastos por defecto del proveedor.</em> / <em>Diario …: el diario de compras por defecto del proveedor…</em> / "
+         "<em>Se usó el IVA por defecto del proveedor…</em>", "Nada: es la configuración del contacto."),
         ("<em>Cotización tomada del comprobante: …</em>", "Nada."),
         ("<em>… está incluido en los precios de las líneas y no se discriminó.</em> (facturas B y C)", "Nada: el IVA de una factura B o C no se discrimina."),
         ("<em>Nota de la IA: …</em>", "Leerla: observaciones de la IA sobre el comprobante."),

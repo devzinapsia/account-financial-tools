@@ -52,7 +52,9 @@ What the module does in this version:
       vendors tab), or by an identical description on a previous line.
       Products are never created; otherwise the line keeps only its
       description;
-    * the **account** of lines without product: Odoo's own prediction (with
+    * the **account** of lines without product: the vendor's default expense
+      account when *Partner Financial Defaults* is installed (see below), else
+      Odoo's own prediction (with
       the Accounting app), else the account of a similar previous line
       (normalized description), else the only account the vendor was ever
       billed on, else the journal's default account, which requires review.
@@ -66,6 +68,10 @@ What the module does in this version:
       product, description or account: suggested, always to review (values
       archived or that the user cannot see are not suggested).
 
+  * **Vendor defaults**, with the ``account_vendor_bill_ai_import_partner_defaults``
+    bridge (installed automatically with *Partner Financial Defaults*): the
+    vendor's default expense account, purchase taxes and purchase journal come
+    before what is learned from previous bills.
   * **Purchase orders**, with the ``account_vendor_bill_ai_import_purchase``
     bridge (installed automatically with Purchase): the bill is linked to the
     only confirmed order of the vendor whose pending quantities match all its
@@ -113,8 +119,9 @@ matched only by description or to another order than the one printed; the confir
 and completed with the ARCA tax registry; exchange rate taken from the
 invoice; taxes included in the prices of B and C invoices; notes from the
 AI; references to other documents (delivery notes, the original invoice of a
-credit note); product identified; account predicted by Odoo or learned from
-previous bills; payment term or fiscal position taken from the last bill;
+credit note); product identified; the vendor's default expense account,
+default VAT or default purchase journal used; account predicted by Odoo or
+learned from previous bills; payment term or fiscal position taken from the last bill;
 bill linked to a purchase order by product or vendor code.
 
 Known limitations
@@ -123,7 +130,8 @@ Known limitations
 * A bill is linked to a purchase order only when all its lines match one
   order; partial matches are left to the user. Credit notes are not linked to
   the original invoice nor to purchase orders.
-* The journal chosen in the wizard is always used.
+* The journal chosen in the wizard is used, unless the vendor has its own
+  default purchase journal (with *Partner Financial Defaults*).
 * One invoice per file: a PDF with several invoices is not split.
 
 The invoice content is treated as untrusted data: the AI receives no tools

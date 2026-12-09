@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 01:07+0000\n"
-"PO-Revision-Date: 2026-12-09 01:07+0000\n"
+"POT-Creation-Date: 2026-12-09 12:24+0000\n"
+"PO-Revision-Date: 2026-12-09 12:24+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es_AR\n"
@@ -190,6 +190,16 @@ msgid ""
 msgstr ""
 "Cuenta %(account)s para la línea \"%(line)s\": la única cuenta usada en las "
 "facturas anteriores del proveedor."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_history.py:0
+msgid ""
+"Account %(account)s for line \"%(line)s\": the vendor's default expense "
+"account."
+msgstr ""
+"Cuenta %(account)s para la línea \"%(line)s\": la cuenta de gastos por "
+"defecto del proveedor."
 
 #. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_batch__message_needaction
@@ -882,6 +892,16 @@ msgstr "Total de la factura"
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_batch__message_is_follower
 msgid "Is Follower"
 msgstr "Es seguidor"
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+msgid ""
+"Journal %(journal)s: the vendor's default purchase journal (the import chose"
+" %(chosen)s)."
+msgstr ""
+"Diario %(journal)s: el diario de compras por defecto del proveedor (en la "
+"importación se eligió %(chosen)s)."
 
 #. module: account_vendor_bill_ai_import
 #: model:ir.model,name:account_vendor_bill_ai_import.model_account_move
@@ -1586,6 +1606,16 @@ msgstr ""
 "La clave de Gemini es del nivel gratuito: los costos se muestran en cero. "
 "Google usa el contenido enviado en el nivel gratuito para mejorar sus "
 "productos."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_taxes.py:0
+msgid ""
+"The VAT rate could not be read for: %(lines)s. The vendor's default VAT "
+"%(tax)s was used."
+msgstr ""
+"No se pudo leer la alícuota de IVA de: %(lines)s. Se usó el IVA por defecto "
+"del proveedor, %(tax)s."
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python

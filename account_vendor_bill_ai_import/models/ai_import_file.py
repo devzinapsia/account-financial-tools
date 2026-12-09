@@ -555,7 +555,7 @@ class AccountAiImportFile(models.Model):
                 warnings.append(
                     (REVIEW, self.env._("The document number %s has an unexpected format; load it manually.", number))
                 )
-        return {
+        builder = {
             "env": env,
             "move_type": move_type,
             "partner": partner,
@@ -565,7 +565,21 @@ class AccountAiImportFile(models.Model):
             "warnings": warnings,
             "history_lines": history_lines,
             "tax_history": history_lines.tax_ids,
+            "preferred_taxes": self._configured_taxes(env, partner),
         }
+        builder["journal"] = self._bill_journal(builder)
+        if builder["journal"] != self.batch_id.journal_id:
+            warnings.append(
+                (
+                    INFO,
+                    self.env._(
+                        "Journal %(journal)s: the vendor's default purchase journal (the import chose %(chosen)s).",
+                        journal=builder["journal"].display_name,
+                        chosen=self.batch_id.journal_id.display_name,
+                    ),
+                )
+            )
+        return builder
 
     def _find_duplicate_by_number(self, builder):
         partner, doc_type, number = builder["partner"], builder["doc_type"], builder["formatted_number"]
@@ -649,7 +663,7 @@ class AccountAiImportFile(models.Model):
 
         vals = {
             "move_type": builder["move_type"],
-            "journal_id": self.batch_id.journal_id.id,
+            "journal_id": builder["journal"].id,
             "partner_id": builder["partner"].id,
             "invoice_date": document.get("issue_date"),
             "date": document.get("issue_date"),

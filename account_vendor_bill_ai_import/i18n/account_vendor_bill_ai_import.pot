@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 01:07+0000\n"
-"PO-Revision-Date: 2026-12-09 01:07+0000\n"
+"POT-Creation-Date: 2026-12-09 12:24+0000\n"
+"PO-Revision-Date: 2026-12-09 12:24+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -173,6 +173,14 @@ msgstr ""
 msgid ""
 "Account %(account)s for line \"%(line)s\": the only account used on the "
 "vendor's previous bills."
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_history.py:0
+msgid ""
+"Account %(account)s for line \"%(line)s\": the vendor's default expense "
+"account."
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
@@ -847,6 +855,14 @@ msgid "Is Follower"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+msgid ""
+"Journal %(journal)s: the vendor's default purchase journal (the import chose"
+" %(chosen)s)."
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model,name:account_vendor_bill_ai_import.model_account_move
 msgid "Journal Entry"
 msgstr ""
@@ -1501,6 +1517,14 @@ msgstr ""
 msgid ""
 "The Gemini key belongs to the free tier: costs are shown as zero. Google "
 "uses the content sent on the free tier to improve its products."
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_taxes.py:0
+msgid ""
+"The VAT rate could not be read for: %(lines)s. The vendor's default VAT "
+"%(tax)s was used."
 msgstr ""
 
 #. module: account_vendor_bill_ai_import

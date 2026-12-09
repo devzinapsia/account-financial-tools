@@ -126,6 +126,20 @@ class AccountAiImportFile(models.Model):
                 return products, "history"
         return empty, None
 
+    # -- configuration on the vendor (hooks) -----------------------------------------------
+
+    def _configured_account(self, builder):
+        """Expense account set on the vendor by another module: it comes before anything learned."""
+        return builder["env"]["account.account"]
+
+    def _configured_taxes(self, env, partner):
+        """Purchase taxes set on the vendor by another module: preferred among the candidates."""
+        return env["account.tax"]
+
+    def _bill_journal(self, builder):
+        """Journal of the bill: the one chosen in the import, unless the vendor has its own."""
+        return self.batch_id.journal_id
+
     # -- accounts ----------------------------------------------------------------------
 
     def _predicted_account(self, description, builder):
@@ -136,7 +150,7 @@ class AccountAiImportFile(models.Model):
         move = builder["env"]["account.move"].new(
             {
                 "move_type": builder["move_type"],
-                "journal_id": self.batch_id.journal_id.id,
+                "journal_id": builder["journal"].id,
                 "company_id": self.company_id.id,
                 "partner_id": builder["partner"].id,
             }
@@ -203,9 +217,11 @@ class AccountAiImportFile(models.Model):
                 continue
             match = info["history_match"]
             if not vals.get("product_id"):
-                account = self._predicted_account(vals["name"], builder)
-                # Without previous bills, Odoo can only match the description to account names.
-                source = "odoo" if builder["history_lines"] else "odoo_names"
+                account, source = self._configured_account(builder), "configured"
+                if not account:
+                    account = self._predicted_account(vals["name"], builder)
+                    # Without previous bills, Odoo can only match the description to account names.
+                    source = "odoo" if builder["history_lines"] else "odoo_names"
                 if not account:
                     account, source = self._history_account(match, builder), "history"
                 if account:
@@ -230,6 +246,18 @@ class AccountAiImportFile(models.Model):
             )
             warnings.append((INFO, text))
         for name, account, source, match in learned:
+            if source == "configured":
+                warnings.append(
+                    (
+                        INFO,
+                        self.env._(
+                            "Account %(account)s for line \"%(line)s\": the vendor's default expense account.",
+                            account=account.display_name,
+                            line=name,
+                        ),
+                    )
+                )
+                continue
             if source == "odoo_names":
                 warnings.append(
                     (
