@@ -41,7 +41,9 @@ class TestAiImportRegistry(AiImportCommon):
         self.assertEqual(partner.name, "PROVEEDOR REGISTRADO SA")
         self.assertEqual(partner.street, "Calle Real 123")
         self.assertIn("completed with the ARCA tax registry", file.warning_message)
-        self.assertEqual(file.state, "done", file.warning_message)
+        review = self.review_items(file)
+        self.assertEqual(len(review), 1, file.warning_message)
+        self.assertIn("No account could be learned", review[0], "the vendor itself is information only")
 
     def test_registry_failure_keeps_the_vendor_from_the_invoice(self):
         def padron(partner):
