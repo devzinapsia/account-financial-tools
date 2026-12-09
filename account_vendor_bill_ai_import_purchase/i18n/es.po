@@ -1,0 +1,163 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* account_vendor_bill_ai_import_purchase
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 01:07+0000\n"
+"PO-Revision-Date: 2026-12-09 01:07+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: account_vendor_bill_ai_import_purchase
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import_purchase/models/ai_import_file.py:0
+msgid " Purchase order printed on the document: %s."
+msgstr " Orden de compra impresa en el comprobante: %s."
+
+#. module: account_vendor_bill_ai_import_purchase
+#: model:ir.model,name:account_vendor_bill_ai_import_purchase.model_account_ai_import_file
+msgid "AI vendor bill import file"
+msgstr "Archivo de importación de facturas de proveedor con IA"
+
+#. module: account_vendor_bill_ai_import_purchase
+#: model:ir.model,name:account_vendor_bill_ai_import_purchase.model_res_company
+msgid "Companies"
+msgstr "Empresas"
+
+#. module: account_vendor_bill_ai_import_purchase
+#: model:ir.model,name:account_vendor_bill_ai_import_purchase.model_res_config_settings
+msgid "Config Settings"
+msgstr "Ajustes de configuración"
+
+#. module: account_vendor_bill_ai_import_purchase
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import_purchase.field_account_ai_import_file__display_name
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import_purchase.field_res_company__display_name
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import_purchase.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr "Nombre para mostrar"
+
+#. module: account_vendor_bill_ai_import_purchase
+#: model:ir.model.fields,help:account_vendor_bill_ai_import_purchase.field_res_company__ai_import_po_tolerance
+#: model:ir.model.fields,help:account_vendor_bill_ai_import_purchase.field_res_config_settings__ai_import_po_tolerance
+msgid ""
+"How much the quantity billed may exceed the quantity still to bill on a "
+"purchase order line, in percent, for the AI vendor bill import to link the "
+"bill to that order."
+msgstr ""
+"Cuánto puede superar la cantidad facturada a la cantidad pendiente de "
+"facturar de una línea de la orden de compra, en porcentaje, para que la "
+"importación de facturas de proveedor con IA vincule la factura con esa "
+"orden."
+
+#. module: account_vendor_bill_ai_import_purchase
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import_purchase.field_account_ai_import_file__id
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import_purchase.field_res_company__id
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import_purchase.field_res_config_settings__id
+msgid "ID"
+msgstr "ID"
+
+#. module: account_vendor_bill_ai_import_purchase
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import_purchase.res_config_settings_view_form
+msgid ""
+"Link each imported bill to the vendor's purchase order that matches its "
+"items and quantities"
+msgstr ""
+"Vincular cada factura importada con la orden de compra del proveedor que "
+"coincide en artículos y cantidades"
+
+#. module: account_vendor_bill_ai_import_purchase
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import_purchase/models/ai_import_file.py:0
+msgid "Linked to purchase order %(order)s (%(count)s lines)."
+msgstr "Vinculada a la orden de compra %(order)s (%(count)s líneas)."
+
+#. module: account_vendor_bill_ai_import_purchase
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import_purchase/models/ai_import_file.py:0
+msgid ""
+"Linked to purchase order %(order)s, but some lines matched only by their "
+"description; check the lines against the order."
+msgstr ""
+"Vinculada a la orden de compra %(order)s, pero algunas líneas coincidieron "
+"solo por su descripción; controle las líneas contra la orden."
+
+#. module: account_vendor_bill_ai_import_purchase
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import_purchase/models/ai_import_file.py:0
+msgid ""
+"Linked to purchase order %(order)s, which is not the purchase order printed "
+"on the document (%(printed)s); check it."
+msgstr ""
+"Vinculada a la orden de compra %(order)s, que no es la orden de compra "
+"impresa en el comprobante (%(printed)s); contrólela."
+
+#. module: account_vendor_bill_ai_import_purchase
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import_purchase/models/ai_import_file.py:0
+msgid ""
+"No purchase order of the vendor matches the items and quantities of the bill"
+" (orders checked: %(orders)s), so it was not linked; check it by "
+"hand.%(printed)s"
+msgstr ""
+"Ninguna orden de compra del proveedor coincide con los artículos y "
+"cantidades de la factura (órdenes revisadas: %(orders)s), por eso no se "
+"vinculó; contrólela a mano.%(printed)s"
+
+#. module: account_vendor_bill_ai_import_purchase
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import_purchase/models/ai_import_file.py:0
+msgid ""
+"Purchase order on the document: %s. The vendor has no confirmed purchase "
+"order with quantities left to bill, so the bill was not linked; check it by "
+"hand."
+msgstr ""
+"Orden de compra en el comprobante: %s. El proveedor no tiene órdenes de "
+"compra confirmadas con cantidades pendientes de facturar, por eso la factura"
+" no se vinculó; contrólela a mano."
+
+#. module: account_vendor_bill_ai_import_purchase
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import_purchase/models/ai_import_file.py:0
+msgid ""
+"Purchase order on the document: %s. You are not allowed to see purchase "
+"orders, so the bill was not linked; check it by hand."
+msgstr ""
+"Orden de compra en el comprobante: %s. Usted no tiene permiso para ver "
+"órdenes de compra, por eso la factura no se vinculó; contrólela a mano."
+
+#. module: account_vendor_bill_ai_import_purchase
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import_purchase.field_res_company__ai_import_po_tolerance
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import_purchase.field_res_config_settings__ai_import_po_tolerance
+msgid "Purchase order quantity tolerance (%)"
+msgstr "Tolerancia de cantidades con la orden de compra (%)"
+
+#. module: account_vendor_bill_ai_import_purchase
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import_purchase.res_config_settings_view_form
+msgid "Purchase orders"
+msgstr "Órdenes de compra"
+
+#. module: account_vendor_bill_ai_import_purchase
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import_purchase/models/ai_import_file.py:0
+msgid ""
+"Several purchase orders of the vendor match the items and quantities of the "
+"bill (%(orders)s), so it was not linked; link it by hand.%(printed)s"
+msgstr ""
+"Varias órdenes de compra del proveedor coinciden con los artículos y "
+"cantidades de la factura (%(orders)s), por eso no se vinculó; vincúlela a "
+"mano.%(printed)s"
+
+#. module: account_vendor_bill_ai_import_purchase
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import_purchase/models/res_config_settings.py:0
+msgid "The purchase order quantity tolerance cannot be negative."
+msgstr ""
+"La tolerancia de cantidades con la orden de compra no puede ser negativa."
