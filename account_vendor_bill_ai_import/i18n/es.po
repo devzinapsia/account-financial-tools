@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 23:50+0000\n"
-"PO-Revision-Date: 2026-12-08 23:50+0000\n"
+"POT-Creation-Date: 2026-12-09 00:14+0000\n"
+"PO-Revision-Date: 2026-12-09 00:14+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -24,7 +24,18 @@ msgstr "%(user)s volvió a encolar %(count)s archivos con error."
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_taxes.py:0
+msgid ""
+"%(group)s: the bill computes %(bill)s and the invoice shows %(invoice)s; "
+"check the lines and their VAT."
+msgstr ""
+"%(group)s: la factura calcula %(bill)s y el comprobante muestra %(invoice)s;"
+" revise las líneas y su IVA."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
 #: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_taxes.py:0
 msgid ""
 "%(label)s of %(amount)s is included in the line prices and was not split "
 "out."
@@ -166,6 +177,12 @@ msgstr ""
 #: model:ir.model.fields.selection,name:account_vendor_bill_ai_import.selection__account_ai_import_wizard_line__status__duplicate
 msgid "Already imported"
 msgstr "Ya importado"
+
+#. module: account_vendor_bill_ai_import
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_company__ai_import_total_tolerance
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_config_settings__ai_import_total_tolerance
+msgid "Amount tolerance"
+msgstr "Tolerancia de importes"
 
 #. module: account_vendor_bill_ai_import
 #: model:ir.model.fields.selection,name:account_vendor_bill_ai_import.selection__account_ai_import_batch__provider__anthropic
@@ -363,6 +380,16 @@ msgid "Confirm the estimated cost to start the import."
 msgstr "Confirme el costo estimado para empezar la importación."
 
 #. module: account_vendor_bill_ai_import
+#: model:ir.model.fields.selection,name:account_vendor_bill_ai_import.selection__res_company__ai_import_bill_state__post
+msgid "Confirm when nothing requires review"
+msgstr "Confirmar cuando nada requiere revisión"
+
+#. module: account_vendor_bill_ai_import
+#: model:ir.model,name:account_vendor_bill_ai_import.model_res_partner
+msgid "Contact"
+msgstr "Contacto"
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_batch__cost
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_file__cost
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_log__cost
@@ -381,6 +408,18 @@ msgid "Cost confirmation threshold (USD)"
 msgstr "Umbral de confirmación de costo (USD)"
 
 #. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+msgid "Could not be confirmed automatically; it stays in draft: %s"
+msgstr "No se pudo confirmar automáticamente; queda en borrador: %s"
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+msgid "Could not be confirmed: %s"
+msgstr "No se pudo confirmar: %s"
+
+#. module: account_vendor_bill_ai_import
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_file_form
 msgid ""
 "Create the vendor bill again from the stored AI answer, without a new AI "
@@ -397,6 +436,12 @@ msgstr ""
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_wizard_line__create_uid
 msgid "Created by"
 msgstr "Creado por"
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_vendor.py:0
+msgid "Created by the AI vendor bill import, batch"
+msgstr "Creado por la importación de facturas de proveedor con IA, lote"
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python
@@ -459,6 +504,7 @@ msgstr "Detalle"
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_move__display_name
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_company__display_name
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_partner__display_name
 msgid "Display Name"
 msgstr "Nombre para mostrar"
 
@@ -532,6 +578,12 @@ msgstr "Páginas estimadas"
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_wizard__estimated_minutes
 msgid "Estimated time (minutes)"
 msgstr "Tiempo estimado (minutos)"
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+msgid "Exchange rate taken from the invoice: %s."
+msgstr "Cotización tomada del comprobante: %s."
 
 #. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_wizard_line__move_id
@@ -629,6 +681,12 @@ msgid "Followers (Partners)"
 msgstr "Seguidores (contactos)"
 
 #. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+msgid "For your information:"
+msgstr "Para su información:"
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_company__ai_import_gemini_key
 msgid "Gemini API key"
 msgstr "Clave de API de Gemini"
@@ -686,6 +744,7 @@ msgstr "Confirmo el costo estimado"
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_move__id
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_company__id
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_config_settings__id
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_partner__id
 msgid "ID"
 msgstr "ID"
 
@@ -727,6 +786,13 @@ msgstr "Importar facturas de proveedor con IA: archivo"
 #: model:ir.ui.menu,name:account_vendor_bill_ai_import.menu_ai_import_wizard
 msgid "Import with AI"
 msgstr "Importar con IA"
+
+#. module: account_vendor_bill_ai_import
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_company__ai_import_bill_state
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_config_settings__ai_import_bill_state
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.res_config_settings_view_form
+msgid "Imported bills"
+msgstr "Facturas importadas"
 
 #. module: account_vendor_bill_ai_import
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_account_invoice_filter_ai_import
@@ -776,6 +842,18 @@ msgid "Journal Entry"
 msgstr "Asiento contable"
 
 #. module: account_vendor_bill_ai_import
+#: model:ir.model.fields,help:account_vendor_bill_ai_import.field_res_company__ai_import_total_tolerance
+#: model:ir.model.fields,help:account_vendor_bill_ai_import.field_res_config_settings__ai_import_total_tolerance
+msgid ""
+"Largest difference accepted between the amounts of the bill and those "
+"printed on the invoice (total, VAT). Within it, the VAT is adjusted to the "
+"printed amount; beyond it, the bill requires review."
+msgstr ""
+"Diferencia máxima aceptada entre los importes de la factura cargada y los "
+"impresos en el comprobante (total, IVA). Dentro de ella, el IVA se ajusta al"
+" importe impreso; si se supera, la factura requiere revisión."
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_batch__write_uid
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_file__write_uid
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_log__write_uid
@@ -792,6 +870,26 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_wizard_line__write_date
 msgid "Last Updated on"
 msgstr "Última actualización el"
+
+#. module: account_vendor_bill_ai_import
+#: model:ir.model.fields.selection,name:account_vendor_bill_ai_import.selection__res_company__ai_import_bill_state__draft
+msgid "Leave in draft"
+msgstr "Dejar en borrador"
+
+#. module: account_vendor_bill_ai_import
+#: model:ir.model.fields,help:account_vendor_bill_ai_import.field_res_company__ai_import_bill_state
+#: model:ir.model.fields,help:account_vendor_bill_ai_import.field_res_config_settings__ai_import_bill_state
+msgid ""
+"Leave in draft: every imported bill waits for a person to check and confirm "
+"it. Confirm when nothing requires review: bills without any warning of the "
+"\"requires review\" severity are confirmed automatically; the others, or any"
+" bill that fails to confirm, stay in draft."
+msgstr ""
+"Dejar en borrador: cada factura importada espera a que una persona la revise"
+" y la confirme. Confirmar cuando nada requiere revisión: las facturas sin "
+"ninguna advertencia de severidad \"requiere revisión\" se confirman "
+"automáticamente; las demás, o cualquier factura que no se pueda confirmar, "
+"quedan en borrador."
 
 #. module: account_vendor_bill_ai_import
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.res_config_settings_view_form
@@ -878,6 +976,22 @@ msgid "New OpenAI API key"
 msgstr "Nueva clave de API de OpenAI"
 
 #. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_vendor.py:0
+msgid "New vendor %s created and completed with the ARCA tax registry."
+msgstr "Proveedor nuevo %s creado y completado con el padrón de ARCA."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_vendor.py:0
+msgid ""
+"New vendor %s created with the data printed on the invoice; check its name, "
+"address and VAT condition."
+msgstr ""
+"Proveedor nuevo %s creado con los datos impresos en el comprobante; revise "
+"su nombre, domicilio y condición frente al IVA."
+
+#. module: account_vendor_bill_ai_import
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_wizard_form
 msgid "Next"
 msgstr "Siguiente"
@@ -896,18 +1010,29 @@ msgstr "No hay un proveedor de IA configurado para %s."
 #. module: account_vendor_bill_ai_import
 #. odoo-python
 #: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
-msgid "No contact has the CUIT %(cuit)s (%(name)s); set the vendor manually."
-msgstr ""
-"Ningún contacto tiene el CUIT %(cuit)s (%(name)s); cargue el proveedor a "
-"mano."
-
-#. module: account_vendor_bill_ai_import
-#. odoo-python
-#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
 msgid "No lines could be read; one line with the invoice total was added."
 msgstr ""
 "No se pudieron leer las líneas; se agregó una línea con el total de la "
 "factura."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_taxes.py:0
+msgid ""
+"No purchase VAT tax with ARCA code %s is set up; load that VAT by hand."
+msgstr ""
+"No hay un impuesto de IVA de compras con código ARCA %s configurado; cargue "
+"ese IVA a mano."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_taxes.py:0
+msgid ""
+"No purchase tax \"VAT not applicable\" is set up; load the VAT of the lines "
+"by hand."
+msgstr ""
+"No hay un impuesto de compras \"IVA no corresponde\" configurado; cargue el "
+"IVA de las líneas a mano."
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python
@@ -920,6 +1045,12 @@ msgstr "Ninguno de los archivos se puede importar."
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_file_search
 msgid "Not an invoice"
 msgstr "No es una factura"
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+msgid "Not confirmed automatically: %s items require review."
+msgstr "No se confirmó automáticamente: %s puntos requieren revisión."
 
 #. module: account_vendor_bill_ai_import
 #: model:ir.model.fields.selection,name:account_vendor_bill_ai_import.selection__account_ai_import_file__state__not_processable
@@ -1194,6 +1325,12 @@ msgstr "Solicitado por"
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+msgid "Requires review:"
+msgstr "Requiere revisión:"
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
 #: code:addons/account_vendor_bill_ai_import/models/ai_import_batch.py:0
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_log__result
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_log_search
@@ -1265,13 +1402,23 @@ msgstr ""
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python
-#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_vendor.py:0
 msgid ""
 "Several contacts have the CUIT %(cuit)s (%(names)s); the vendor was left "
 "empty."
 msgstr ""
 "Varios contactos tienen el CUIT %(cuit)s (%(names)s); el proveedor quedó "
 "vacío."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_vendor.py:0
+msgid ""
+"Several contacts match the vendor name %(name)s (%(names)s); the vendor was "
+"left empty."
+msgstr ""
+"Varios contactos coinciden con el nombre del proveedor %(name)s (%(names)s);"
+" el proveedor quedó vacío."
 
 #. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_file__file_size
@@ -1311,7 +1458,7 @@ msgstr "Correcto"
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python
-#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_taxes.py:0
 msgid ""
 "Tax not loaded: %(label)s%(jurisdiction)s, amount %(amount)s, base %(base)s."
 " Load it %(location)s."
@@ -1349,6 +1496,12 @@ msgstr ""
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_taxes.py:0
+msgid "The VAT rate could not be read for: %s. Load it on those lines."
+msgstr "No se pudo leer la alícuota de IVA de: %s. Cárguela en esas líneas."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
 #: code:addons/account_vendor_bill_ai_import/wizard/ai_import_wizard.py:0
 msgid "The ZIP file expands to more than the allowed total size."
 msgstr "El archivo ZIP descomprimido supera el tamaño total permitido."
@@ -1364,6 +1517,22 @@ msgstr "El archivo ZIP tiene demasiados archivos."
 #: code:addons/account_vendor_bill_ai_import/wizard/ai_import_wizard.py:0
 msgid "The ZIP file is damaged."
 msgstr "El archivo ZIP está dañado."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_taxes.py:0
+msgid ""
+"The amount of %(group)s could not be set to %(amount)s; set it in the tax "
+"summary."
+msgstr ""
+"No se pudo fijar el importe de %(group)s en %(amount)s; cárguelo en el "
+"resumen de impuestos."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/res_config_settings.py:0
+msgid "The amount tolerance cannot be negative."
+msgstr "La tolerancia de importes no puede ser negativa."
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python
@@ -1459,14 +1628,16 @@ msgstr "Falta la fecha de la factura o es futura."
 #. module: account_vendor_bill_ai_import
 #. odoo-python
 #: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
-msgid "The invoice letter is not consistent with the vendor VAT condition."
+msgid ""
+"The invoice shows no exchange rate; the Odoo rate of the invoice date was "
+"used (%s)."
 msgstr ""
-"La letra de la factura no es coherente con la condición frente al IVA del "
-"proveedor."
+"El comprobante no muestra cotización; se usó la cotización de Odoo a la "
+"fecha de la factura (%s)."
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python
-#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_vendor.py:0
 msgid "The invoice shows no vendor CUIT (%s); set the vendor manually."
 msgstr ""
 "La factura no muestra el CUIT del proveedor (%s); cargue el proveedor a "
@@ -1477,6 +1648,16 @@ msgstr ""
 #: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
 msgid "The point of sale or number has an unexpected format."
 msgstr "El punto de venta o el número tienen un formato inesperado."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_taxes.py:0
+msgid ""
+"The province of %(label)s could not be read; %(tax)s was used, as on the "
+"vendor's previous bills. Check it."
+msgstr ""
+"No se pudo leer la provincia de %(label)s; se usó %(tax)s, como en las "
+"facturas anteriores del proveedor. Contrólelo."
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python
@@ -1523,6 +1704,48 @@ msgstr ""
 "No se puede leer la clave de API guardada del proveedor de IA (cambió el "
 "secreto de encriptación, por ejemplo en una base copiada). Vuelva a "
 "escribirla en los ajustes de contabilidad."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_vendor.py:0
+msgid ""
+"The vendor %(name)s (CUIT %(cuit)s) does not exist and you are not allowed "
+"to create contacts; create it and set it on the bill."
+msgstr ""
+"El proveedor %(name)s (CUIT %(cuit)s) no existe y usted no tiene permiso "
+"para crear contactos; créelo y asígnelo en la factura."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+msgid ""
+"The vendor %(vendor)s has no AFIP responsibility type, so no document type "
+"is available; set it on the vendor, then the document type and number "
+"(number %(number)s)."
+msgstr ""
+"El proveedor %(vendor)s no tiene tipo de responsabilidad AFIP, por eso no "
+"hay tipos de documento disponibles; cárguela en el proveedor y después el "
+"tipo de documento y el número (número %(number)s)."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_vendor.py:0
+msgid ""
+"The vendor %(vendor)s was found by its name (%(name)s), not by its CUIT; "
+"check it."
+msgstr ""
+"El proveedor %(vendor)s se encontró por su nombre (%(name)s), no por su "
+"CUIT; contrólelo."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_vendor.py:0
+msgid ""
+"The vendor CUIT %(cuit)s (%(name)s) is not valid and no contact matches its "
+"name; set the vendor manually."
+msgstr ""
+"El CUIT del proveedor %(cuit)s (%(name)s) no es válido y ningún contacto "
+"coincide con su nombre; cargue el proveedor a mano."
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python
@@ -1662,6 +1885,11 @@ msgid "Website communication history"
 msgstr "Historial de comunicación del sitio web"
 
 #. module: account_vendor_bill_ai_import
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.res_config_settings_view_form
+msgid "What to do with each bill created by the import"
+msgstr "Qué hacer con cada factura creada por la importación"
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,help:account_vendor_bill_ai_import.field_account_ai_import_file__reason
 msgid "Why the file is a duplicate, not an invoice or not processable."
 msgstr ""
@@ -1685,7 +1913,7 @@ msgstr "lotes."
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python
-#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_taxes.py:0
 msgid "in the tax summary at the bottom of the bill"
 msgstr "en el resumen de impuestos al pie de la factura"
 
@@ -1697,7 +1925,7 @@ msgstr "ninguna"
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python
-#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_taxes.py:0
 msgid "on the invoice lines"
 msgstr "en las líneas de la factura"
 
@@ -1712,6 +1940,6 @@ msgstr ""
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python
-#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_vendor.py:0
 msgid "unknown vendor"
 msgstr "proveedor desconocido"

@@ -76,6 +76,22 @@ class ResCompany(models.Model):
         "confirmation before they start.",
     )
 
+    ai_import_bill_state = fields.Selection(
+        [("draft", "Leave in draft"), ("post", "Confirm when nothing requires review")],
+        string="Imported bills",
+        default="draft",
+        required=True,
+        help="Leave in draft: every imported bill waits for a person to check and confirm it. "
+        "Confirm when nothing requires review: bills without any warning of the \"requires review\" "
+        "severity are confirmed automatically; the others, or any bill that fails to confirm, stay in draft.",
+    )
+    ai_import_total_tolerance = fields.Float(
+        string="Amount tolerance",
+        default=1.0,
+        help="Largest difference accepted between the amounts of the bill and those printed on the invoice "
+        "(total, VAT). Within it, the VAT is adjusted to the printed amount; beyond it, the bill requires review.",
+    )
+
     def _ai_import_model(self):
         self.ensure_one()
         return self[MODEL_FIELDS[self.ai_import_provider]] if self.ai_import_provider else False

@@ -29,12 +29,33 @@ What the module does in this version:
   with growing waits; an invalid key or exhausted credit pauses the batch.
   Batches can be paused, resumed, cancelled and their failed files retried.
 * Each invoice is created **as the user who requested the batch**, in the
-  batch company: vendor found by CUIT, document type, point of sale and
-  number, dates, currency, lines with description, quantity and price, and
-  the original file attached. The first chatter message tells it was
-  created by this import (batch, file, provider and model); a second one
-  lists everything to check, for example the taxes that were not loaded,
-  with their amount and base.
+  batch company, with the original file attached:
+
+  * **Vendor**: found by CUIT (normalized, valid check digit), else by its
+    normalized company name; an ambiguous match is never assigned. A new
+    vendor is created first (CUIT, AFIP responsibility, address), before the
+    bill, and completed with the ARCA tax registry when the
+    *account_vendor_bill_ai_import_adhoc* bridge is installed. Creating it
+    needs the user's *Contact creation* right.
+  * **Header**: document type, point of sale and number, invoice and
+    accounting date, due date, currency (with the exchange rate printed on
+    the invoice, or Odoo's rate of that date with a warning), CAE / CAEA /
+    CAI and their due date, service dates.
+  * **Lines** with description, quantity, price and discount, each with its
+    VAT tax: by rate or treatment (exempt, untaxed), or "VAT not applicable"
+    when the document type requires it (B and C invoices).
+  * **Perceptions and other taxes** (VAT, gross income by province, profits,
+    municipal, internal) are added to the bill and their amount set in the
+    tax summary, as printed on the invoice. The tax the vendor used on
+    previous bills is preferred. A VAT computed within the amount tolerance
+    is set to the printed amount.
+
+* The chatter of each bill starts with a message saying it was created by
+  this import (batch, file, provider and model), followed by a *Check before
+  confirming* message with every warning, sorted by severity.
+* **Imported bills** setting: leave every bill in draft, or confirm the bills
+  where nothing requires review. A bill that fails to confirm stays in draft
+  with the reason in its chatter.
 * **Duplicates**: a file already imported, or already attached to a vendor
   bill, is not sent to the AI again; an invoice with the same vendor, type
   and number is not created twice. In both cases the file is linked to the
@@ -46,6 +67,37 @@ What the module does in this version:
   tokens, cost, duration and result) without keys or document content, and
   the AI answer is kept on each file to rebuild the bill without paying a
   new call.
+
+Warning severities
+~~~~~~~~~~~~~~~~~~
+
+**Requires review** (the bill is never confirmed automatically): vendor not
+found, ambiguous, matched by name or created from the invoice data only;
+document type not available or not determined; unexpected number format;
+document not identified as an invoice or credit note; a tax that could not be
+loaded or whose amount could not be set; a VAT far from the printed amount;
+bill total different from the invoice total; lines plus taxes not adding up
+on the invoice itself; receiver CUIT different from the company; vendor CUIT
+invalid; invoice date missing or in the future; malformed CAE; low AI
+confidence; line without amount or no lines read; inactive currency; foreign
+currency without an exchange rate on the invoice; VAT included in the prices
+of an invoice that discriminates VAT; purchase order printed on the document
+(not linked yet); the confirmation itself failing.
+
+**For your information** (does not block the confirmation): vendor created
+and completed with the ARCA tax registry; exchange rate taken from the
+invoice; taxes included in the prices of B and C invoices; notes from the
+AI; references to other documents (delivery notes, the original invoice of a
+credit note).
+
+Known limitations
+~~~~~~~~~~~~~~~~~
+
+* No product is identified and no account is learned from the vendor's
+  history yet: the lines get the journal's default account.
+* Bills are not linked to purchase orders, and credit notes are not linked
+  to the original invoice.
+* One invoice per file: a PDF with several invoices is not split.
 
 The invoice content is treated as untrusted data: the AI receives no tools
 and no access to Odoo, the instructions ask it to ignore any instruction
@@ -74,6 +126,9 @@ Configuration
      *Remove key* deletes it.
    * **Gemini free tier**: shows costs as zero. Google uses the content sent
      on the free tier to improve its products.
+   * **Imported bills**: *Leave in draft* (default) or *Confirm when nothing
+     requires review*, and the **amount tolerance** accepted between the
+     bill and the printed invoice (total and VAT, default 1.00).
    * **Batch limits**: maximum files per batch, maximum file size and pages,
      files per scheduled run, parallel AI calls, and the cost above which a
      batch asks for confirmation (in US dollars).
@@ -108,8 +163,16 @@ optional):
   limits and temporary errors (default 4).
 * ``account_vendor_bill_ai_import.stale_minutes``: minutes after which a file
   left in process by an interrupted run is queued again (default 20).
+* ``account_vendor_bill_ai_import.apply_seconds``: seconds reserved per file
+  to build its bill (tax registry lookup, confirmation) when the scheduled
+  run plans its time (default 10).
 * ``account_vendor_bill_ai_import.zip_max_total_mb``: maximum uncompressed
   size of a ZIP file (default 1024).
+
+To complete new vendors with the ARCA tax registry, install
+``account_vendor_bill_ai_import_adhoc`` (it installs itself when ADHOC's
+``l10n_ar_edi_ux`` is present) and configure an ARCA certificate. Users who
+import bills need the *Contact creation* right for new vendors to be created.
 
 Usage
 =====
@@ -124,8 +187,10 @@ Usage
 #. The batch opens. It is processed in the background; the progress, the
    result of each file and its vendor bill are shown in the batch. When it
    ends you get a notification with the summary.
-#. Open each vendor bill, read the *Check before confirming* message in its
-   chatter, complete what is missing (taxes in this version) and confirm it.
+#. Open each draft vendor bill, read the *Check before confirming* message in
+   its chatter (items that require review first), fix what is listed and
+   confirm it. In *Confirm when nothing requires review* mode, the bills
+   without such items are already confirmed.
    The message also lists the references printed on the document (purchase
    orders, delivery notes, the original invoice of a credit note): they are
    not linked to anything in this version, so link them by hand if needed.

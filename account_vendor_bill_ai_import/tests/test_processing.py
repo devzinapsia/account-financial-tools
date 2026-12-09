@@ -20,7 +20,7 @@ class TestAiImportProcessing(AiImportCommon):
         file = batch.file_ids
         move = file.move_id
         self.assertEqual(batch.state, "done")
-        self.assertEqual(file.state, "warning")  # VAT not loaded yet (Fase 2)
+        self.assertEqual(file.state, "done")  # VAT loaded, totals match: nothing to review
         self.assertTrue(move)
         self.assertEqual(move.state, "draft")
         self.assertEqual(move.move_type, "in_invoice")
@@ -34,7 +34,9 @@ class TestAiImportProcessing(AiImportCommon):
         self.assertEqual(move.date, move.invoice_date)
         self.assertEqual(move.ai_import_file_id, file)
         self.assertEqual(move.amount_untaxed, 1000.0)
-        self.assertFalse(move.invoice_line_ids.tax_ids)
+        self.assertEqual(move.invoice_line_ids.tax_ids.tax_group_id.l10n_ar_vat_afip_code, "5")
+        self.assertEqual(move.amount_total, 1210.0)
+        self.assertEqual((move.l10n_ar_afip_auth_mode, move.l10n_ar_afip_auth_code), ("CAE", "76123456789012"))
 
         # Original file attached and first chatter message about the origin.
         attachments = self.env["ir.attachment"].search([("res_model", "=", "account.move"), ("res_id", "=", move.id)])
@@ -44,9 +46,7 @@ class TestAiImportProcessing(AiImportCommon):
         origin = next(body for body in bodies if "Created by the AI vendor bill import" in body)
         self.assertIn(batch.name, origin)
         self.assertIn("claude-haiku-5-5", origin)
-        warnings = next(body for body in bodies if "Check before confirming" in body)
-        self.assertIn("Tax not loaded: IVA 21%", warnings)
-        self.assertIn("differs from the invoice total", warnings)
+        self.assertFalse([body for body in bodies if "Check before confirming" in body])
 
         # Usage stored and logged.
         self.assertEqual((file.input_tokens, file.output_tokens), (5000, 1500))
@@ -121,7 +121,7 @@ class TestAiImportProcessing(AiImportCommon):
         calls = self.post.call_count
         file.with_user(self.ai_user).action_reprocess_saved_answer()
         self.assertEqual(self.post.call_count, calls)
-        self.assertEqual(file.state, "warning")
+        self.assertEqual(file.state, "done")
         self.assertEqual(file.move_id.create_uid, self.ai_user)
 
     def test_transient_error_retried_then_error(self):
@@ -141,7 +141,7 @@ class TestAiImportProcessing(AiImportCommon):
         batch.with_user(self.ai_user).action_retry_failed()
         self.assertEqual(batch.state, "queued")
         self.run_cron()
-        self.assertEqual(file.state, "warning")
+        self.assertEqual(file.state, "done")
 
     def test_invalid_key_pauses_batch_and_never_leaks(self):
         self.answers["key"] = lambda: fake_response(401, {"error": {"message": "invalid x-api-key %s" % FAKE_KEY}})
@@ -198,7 +198,9 @@ class TestAiImportProcessing(AiImportCommon):
         move = batch.file_ids.move_id
         self.assertFalse(move.partner_id)
         self.assertEqual(move.ref, "INV-0042")
-        self.assertIn("shows no vendor CUIT", batch.file_ids.warning_message)
+        # The batch user may not create contacts: the vendor is left for them to create.
+        self.assertIn("not allowed to create contacts", batch.file_ids.warning_message)
+        self.assertEqual(batch.file_ids.state, "warning")
 
     def test_claims_files_per_run_and_resumes(self):
         self.company.ai_import_files_per_cron = 2
@@ -218,7 +220,7 @@ class TestAiImportProcessing(AiImportCommon):
         batch.state = "processing"
         self.run_cron()
         self.assertEqual(file.stale_count, 1)
-        self.assertEqual(file.state, "warning")
+        self.assertEqual(file.state, "done")
 
     def test_pause_resume_cancel(self):
         batch = self.make_batch([("p.pdf", pdf_bytes("p"))])
@@ -244,7 +246,7 @@ class TestAiImportProcessing(AiImportCommon):
         self.answers["empty"] = lambda: anthropic_answer(data)
         batch = self.make_batch([("empty.pdf", pdf_bytes("empty"))])
         self.run_cron()
-        self.assertEqual(batch.file_ids.state, "warning")
+        self.assertEqual(batch.file_ids.state, "done")
 
     def test_time_limits_follow_the_server_limit(self):
         file_model = self.env["account.ai.import.file"]
@@ -266,12 +268,12 @@ class TestAiImportProcessing(AiImportCommon):
         self.answers.update({"w%s" % i: self.invoice_data(number="0000010%s" % i) for i in range(3)})
         file_model = type(self.env["account.ai.import.file"])
         clock = itertools.chain([0, 0], itertools.repeat(10))
-        with mock.patch.object(file_model, "_call_limits", lambda model, params: (30, 1, 0, 5)), mock.patch.object(
+        with mock.patch.object(file_model, "_call_limits", lambda model, params, wave_size=1: (30, 1, 0, 5)), mock.patch.object(
             file_model, "_monotonic", lambda model: next(clock)
         ):
             self.run_cron()
         self.assertEqual(self.post.call_count, 1, "only the first wave starts")
-        self.assertEqual(sorted(batch.file_ids.mapped("state")), ["pending", "pending", "warning"])
+        self.assertEqual(sorted(batch.file_ids.mapped("state")), ["done", "pending", "pending"])
         self.assertFalse(any(batch.file_ids.filtered(lambda f: f.state == "pending").mapped("processing_start")))
 
     def test_short_server_limit_retries_across_runs(self):

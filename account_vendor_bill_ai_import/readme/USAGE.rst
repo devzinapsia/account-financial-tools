@@ -8,8 +8,10 @@
 #. The batch opens. It is processed in the background; the progress, the
    result of each file and its vendor bill are shown in the batch. When it
    ends you get a notification with the summary.
-#. Open each vendor bill, read the *Check before confirming* message in its
-   chatter, complete what is missing (taxes in this version) and confirm it.
+#. Open each draft vendor bill, read the *Check before confirming* message in
+   its chatter (items that require review first), fix what is listed and
+   confirm it. In *Confirm when nothing requires review* mode, the bills
+   without such items are already confirmed.
    The message also lists the references printed on the document (purchase
    orders, delivery notes, the original invoice of a credit note): they are
    not linked to anything in this version, so link them by hand if needed.

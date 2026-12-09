@@ -24,15 +24,18 @@ DEFAULT_PARAMS = {
     "request_timeout": 180,  # seconds per HTTP call
     "max_attempts": 4,  # attempts per file on rate limits / transient errors
     "stale_minutes": 20,  # a claimed file older than this is considered interrupted
+    "apply_seconds": 10,  # time reserved per file to build its bill (registry lookup, confirmation)
 }
 MAX_STALE_RECLAIMS = 2
 RETRY_MAX_DELAY = 60  # longest wait between two attempts of one call
 MIN_REQUEST_TIMEOUT = 30
 RETRY_BASE_WAIT = 30  # seconds before retrying a file in a later run, times the attempts so far
 LOW_CONFIDENCE = 0.7
+# Severity of a warning on an imported bill: REVIEW blocks the automatic confirmation.
+REVIEW = "review"
+INFO = "info"
 MAX_REFERENCES = 10
 MAX_REFERENCE_LENGTH = 60
-TOTAL_TOLERANCE = 1.0
 MAX_ERROR_LENGTH = 300
 PAUSE_ERROR_KINDS = (providers.QUOTA, providers.AUTH)
 LOG_RESULTS = [
@@ -147,14 +150,15 @@ class AccountAiImportFile(models.Model):
         return max(limit or 0, 0)
 
     @api.model
-    def _call_limits(self, params):
+    def _call_limits(self, params, wave_size=1):
         """Timeout, attempts and longest retry wait per AI call, and the last moment to start calls.
 
         Returns ``(timeout, attempts, max_delay, deadline)``. ``deadline`` is the
         job time (seconds since it started) after which no new wave of calls
         starts. Without a server limit it is the configured time budget; with
         one, each call is shortened to fit in 60% of the limit and the last
-        wave must start early enough to end before 90% of it. Attempts that
+        wave (its calls, then building ``wave_size`` bills) must start early
+        enough to end before 90% of it. Attempts that
         don't fit in one call happen in later runs (see ``_apply_call``).
         """
         timeout, attempts, max_delay = params["request_timeout"], params["max_attempts"], RETRY_MAX_DELAY
@@ -169,7 +173,9 @@ class AccountAiImportFile(models.Model):
             while attempts > 1 and worst(timeout, attempts) > max_call:
                 attempts -= 1
             timeout = max(min(timeout, int(max_call)), MIN_REQUEST_TIMEOUT)
-            deadline = min(deadline, hard_limit * 0.9 - worst(timeout, attempts))
+            deadline = min(
+                deadline, hard_limit * 0.9 - worst(timeout, attempts) - wave_size * params["apply_seconds"]
+            )
         return timeout, attempts, max_delay, deadline
 
     @api.model
@@ -218,6 +224,8 @@ class AccountAiImportFile(models.Model):
             return
 
         company = pending[0].company_id
+        wave_size = max(company.ai_import_concurrency, 1)
+        timeout, attempts, max_delay, deadline = self._call_limits(params, wave_size)
         limit = max(company.ai_import_files_per_cron, 1)
         candidates = pending.filtered(lambda f: f.company_id == company)
         claimed = candidates[: limit * 2].try_lock_for_update(limit=limit)
@@ -244,7 +252,6 @@ class AccountAiImportFile(models.Model):
                 file._set_error(str(error))
             cron_model._commit_progress(1)
 
-        wave_size = max(company.ai_import_concurrency, 1)
         with concurrent.futures.ThreadPoolExecutor(max_workers=wave_size) as pool:
             for start in range(0, len(jobs), wave_size):
                 wave = jobs[start : start + wave_size]
@@ -396,25 +403,44 @@ class AccountAiImportFile(models.Model):
         self._process_data_safely(result.data)
 
     def _process_data_safely(self, data):
-        """Turn the extracted data into a bill; any failure leaves the file in error."""
+        """Turn the extracted data into a bill; any failure leaves the file in error.
+
+        Two steps, each in its own savepoint: first the vendor (found or created)
+        and the checks that need no bill, then the bill. A vendor created in the
+        first step stays when the bill fails, so a reprocess finds it instead of
+        creating it again. Confirmation, when enabled, is the very last change.
+        """
         try:
             with self.env.cr.savepoint():
-                self._process_data(data)
+                builder = self._prepare_bill(data)
         except Exception as exc:  # noqa: BLE001 - one bad file must not stop the batch
+            self.env.invalidate_all()
+            _logger.exception("AI import: file %s could not be prepared", self.id)
+            self._set_error(self.env._("The vendor bill could not be created: %s", exc))
+            return
+        if not builder:
+            return
+        try:
+            with self.env.cr.savepoint():
+                move, warnings = self._build_bill(data, builder)
+        except Exception as exc:  # noqa: BLE001
             self.env.invalidate_all()
             _logger.exception("AI import: file %s could not be turned into a vendor bill", self.id)
             self._set_error(self.env._("The vendor bill could not be created: %s", exc))
+            return
+        self._post_if_allowed(move, warnings)
 
     # -- from data to vendor bill --------------------------------------------------
 
-    def _process_data(self, data):
+    def _prepare_bill(self, data):
+        """Checks before the bill, and the vendor. Returns the builder, or None when the file is finished."""
         self.ensure_one()
         schema_errors = schema.validate(data)
         if schema_errors:
             self._set_error(
                 self.env._("The AI answer does not match the expected format: %s", "; ".join(schema_errors[:5]))
             )
-            return
+            return None
         if not data["is_invoice"]:
             self.write(
                 {
@@ -423,7 +449,7 @@ class AccountAiImportFile(models.Model):
                     "processing_start": False,
                 }
             )
-            return
+            return None
         if not data["processable"]:
             self.write(
                 {
@@ -432,27 +458,52 @@ class AccountAiImportFile(models.Model):
                     "processing_start": False,
                 }
             )
-            return
-
+            return None
         builder = self._invoice_values(data)
         duplicate = self._find_duplicate_by_number(builder)
         if duplicate:
             self._mark_duplicate(
                 duplicate, self.env._("A vendor bill with the same vendor, type and number already exists.")
             )
-            return
+            return None
+        return builder
+
+    def _build_bill(self, data, builder):
         move = self._create_move(data, builder)
-        warnings = builder["warnings"] + self._post_creation_warnings(data, move)
+        other_plan = self._other_taxes_plan(data, builder, builder["warnings"])
+        builder["warnings"] += self._load_tax_amounts(move, data, builder, other_plan)
+        warnings = self._sorted_warnings(builder["warnings"] + self._post_creation_warnings(data, builder, move))
         self._post_move_messages(move, warnings)
+        review = [text for severity, text in warnings if severity == REVIEW]
         self.write(
             {
-                "state": "warning" if warnings else "done",
+                "state": "warning" if review else "done",
                 "move_id": move.id,
-                "warning_message": "\n".join(warnings) or False,
+                "warning_message": self._warnings_text(warnings),
                 "error_message": False,
                 "processing_start": False,
             }
         )
+        return move, warnings
+
+    @api.model
+    def _sorted_warnings(self, warnings):
+        """Review items first, then information; each text once."""
+        result, seen = [], set()
+        for severity in (REVIEW, INFO):
+            for item_severity, text in warnings:
+                if item_severity == severity and text not in seen:
+                    seen.add(text)
+                    result.append((severity, text))
+        return result
+
+    def _warnings_text(self, warnings):
+        parts = []
+        for severity, title in ((REVIEW, self.env._("Requires review:")), (INFO, self.env._("For your information:"))):
+            texts = [text for item_severity, text in warnings if item_severity == severity]
+            if texts:
+                parts.append("\n".join([title] + ["- %s" % text for text in texts]))
+        return "\n".join(parts) or False
 
     def _not_processable_reason(self, data):
         labels = {
@@ -472,48 +523,17 @@ class AccountAiImportFile(models.Model):
         return self.env(user=batch.user_id, context=context, su=False)
 
     def _invoice_values(self, data):
-        """Header values and early warnings. Partner, document type and number are resolved here."""
+        """Vendor, document type and number, and the warnings found so far."""
         env = self._env_as_creator()
-        document, issuer = data["document"], data["issuer"]
+        document = data["document"]
         warnings = []
         move_type = "in_refund" if document["internal_type"] == "credit_note" else "in_invoice"
         if document["internal_type"] in ("receipt", "other", "unknown"):
             warnings.append(
-                self.env._("The document type could not be identified as an invoice or credit note; check it.")
+                (REVIEW, self.env._("The document type could not be identified as an invoice or credit note; check it."))
             )
 
-        partner = env["res.partner"]
-        cuit = checks.normalize_cuit(issuer.get("vat"))
-        if cuit:
-            formatted = "%s-%s-%s" % (cuit[:2], cuit[2:10], cuit[10:]) if len(cuit) == 11 else cuit
-            candidates = env["res.partner"].search(
-                [("vat", "in", [cuit, formatted, "AR" + cuit])]
-            ).commercial_partner_id
-            if len(candidates) == 1:
-                partner = candidates
-            elif len(candidates) > 1:
-                warnings.append(
-                    self.env._(
-                        "Several contacts have the CUIT %(cuit)s (%(names)s); the vendor was left empty.",
-                        cuit=cuit,
-                        names=", ".join(candidates.mapped("display_name")),
-                    )
-                )
-            else:
-                warnings.append(
-                    self.env._(
-                        "No contact has the CUIT %(cuit)s (%(name)s); set the vendor manually.",
-                        cuit=cuit,
-                        name=issuer.get("name") or "",
-                    )
-                )
-        else:
-            warnings.append(
-                self.env._(
-                    "The invoice shows no vendor CUIT (%s); set the vendor manually.",
-                    issuer.get("name") or self.env._("unknown vendor"),
-                )
-            )
+        partner = self._resolve_vendor(data, warnings)
 
         number = None
         if document.get("point_of_sale") and document.get("number"):
@@ -532,7 +552,7 @@ class AccountAiImportFile(models.Model):
                 formatted_number = doc_type._format_document_number(number)
             except UserError:
                 warnings.append(
-                    self.env._("The document number %s has an unexpected format; load it manually.", number)
+                    (REVIEW, self.env._("The document number %s has an unexpected format; load it manually.", number))
                 )
         return {
             "env": env,
@@ -542,6 +562,7 @@ class AccountAiImportFile(models.Model):
             "number": number,
             "formatted_number": formatted_number,
             "warnings": warnings,
+            "tax_history": self._vendor_tax_history(env, partner),
         }
 
     def _find_duplicate_by_number(self, builder):
@@ -608,16 +629,21 @@ class AccountAiImportFile(models.Model):
     def _create_move(self, data, builder):
         env = builder["env"]
         document = data["document"]
+        warnings = builder["warnings"]
+        company_currency = self.company_id.currency_id
         currency = env["res.currency"].search([("name", "=", document.get("currency") or "ARS")], limit=1)
         if not currency.active:
             if currency or document.get("currency"):
-                builder["warnings"].append(
-                    self.env._(
-                        "Currency %s is not active; the bill was created in the company currency.",
-                        document.get("currency"),
+                warnings.append(
+                    (
+                        REVIEW,
+                        self.env._(
+                            "Currency %s is not active; the bill was created in the company currency.",
+                            document.get("currency"),
+                        ),
                     )
                 )
-            currency = self.company_id.currency_id
+            currency = company_currency
 
         vals = {
             "move_type": builder["move_type"],
@@ -627,11 +653,39 @@ class AccountAiImportFile(models.Model):
             "date": document.get("issue_date"),
             "currency_id": currency.id,
             "ai_import_file_id": self.id,
-            "invoice_line_ids": self._line_commands(data, builder["warnings"]),
+            "invoice_line_ids": self._line_commands(data, builder),
         }
+        rate = document.get("exchange_rate")
+        if currency != company_currency and rate and rate > 0:
+            # invoice_currency_rate is document currency per company currency unit.
+            vals["invoice_currency_rate"] = 1 / rate
         if document.get("due_date"):
             vals.update(invoice_payment_term_id=False, invoice_date_due=document["due_date"])
+        auth_type, auth_code = document.get("auth_type"), (document.get("auth_code") or "").strip()
+        if auth_type in ("CAE", "CAEA", "CAI") and auth_code:
+            vals.update(l10n_ar_afip_auth_mode=auth_type, l10n_ar_afip_auth_code=auth_code[:24])
+            if document.get("auth_due_date"):
+                vals["l10n_ar_afip_auth_code_due"] = document["auth_due_date"]
+        if document.get("service_start") and document.get("service_end"):
+            vals.update(
+                l10n_ar_afip_service_start=document["service_start"],
+                l10n_ar_afip_service_end=document["service_end"],
+            )
         move = env["account.move"].with_context(default_move_type=builder["move_type"]).create(vals)
+
+        if currency != company_currency:
+            if rate and rate > 0:
+                warnings.append((INFO, self.env._("Exchange rate taken from the invoice: %s.", rate)))
+            else:
+                warnings.append(
+                    (
+                        REVIEW,
+                        self.env._(
+                            "The invoice shows no exchange rate; the Odoo rate of the invoice date was used (%s).",
+                            round(1 / move.invoice_currency_rate, 4) if move.invoice_currency_rate else "-",
+                        ),
+                    )
+                )
 
         doc_type, number = builder["doc_type"], builder["formatted_number"]
         if move.l10n_latam_use_documents and doc_type and number:
@@ -639,34 +693,58 @@ class AccountAiImportFile(models.Model):
                 move.write({"l10n_latam_document_type_id": doc_type.id, "l10n_latam_document_number": number})
             else:
                 move.ref = builder["number"]
-                builder["warnings"].append(
-                    self.env._(
+                partner = builder["partner"]
+                if partner and not partner.commercial_partner_id.l10n_ar_afip_responsibility_type_id:
+                    text = self.env._(
+                        "The vendor %(vendor)s has no AFIP responsibility type, so no document type is available; "
+                        "set it on the vendor, then the document type and number (number %(number)s).",
+                        vendor=partner.display_name,
+                        number=builder["number"],
+                    )
+                else:
+                    text = self.env._(
                         "Document type %(type)s is not available for this vendor and journal; "
                         "set the document type and number manually (number %(number)s).",
                         type=doc_type.display_name,
                         number=builder["number"],
                     )
-                )
+                warnings.append((REVIEW, text))
         elif builder["number"]:
             move.ref = builder["number"]
             if move.l10n_latam_use_documents:
-                builder["warnings"].append(
-                    self.env._(
-                        "The document type could not be determined; set it manually (number %s).",
-                        builder["number"],
+                warnings.append(
+                    (
+                        REVIEW,
+                        self.env._(
+                            "The document type could not be determined; set it manually (number %s).",
+                            builder["number"],
+                        ),
                     )
                 )
         return move
 
-    def _line_commands(self, data, warnings):
+    def _line_commands(self, data, builder):
+        warnings = builder["warnings"]
+        vat_taxes = self._line_vat_taxes(data, builder, warnings)
+        not_applicable_only = self._vat_not_applicable_only(data, builder)
         commands = []
-        for line in data["lines"]:
+        for line, vat_tax in zip(data["lines"], vat_taxes, strict=True):
             quantity = line.get("quantity") or 1.0
             price_unit = line.get("price_unit")
             if price_unit is None and line.get("subtotal") is not None:
                 price_unit = line["subtotal"] / quantity
             if price_unit is None:
-                warnings.append(self.env._("Line \"%s\" has no amount; complete it.", line.get("description") or ""))
+                warnings.append(
+                    (REVIEW, self.env._("Line \"%s\" has no amount; complete it.", line.get("description") or ""))
+                )
+            elif (
+                line.get("prices_include_vat")
+                and not not_applicable_only
+                and vat_tax.amount_type == "percent"
+                and vat_tax.amount
+            ):
+                # VAT will be added on top: load the price without it.
+                price_unit = price_unit / (1 + vat_tax.amount / 100)
             commands.append(
                 Command.create(
                     {
@@ -674,13 +752,15 @@ class AccountAiImportFile(models.Model):
                         "quantity": quantity,
                         "price_unit": price_unit or 0.0,
                         "discount": line.get("discount_percent") or 0.0,
-                        "tax_ids": [Command.clear()],
+                        "tax_ids": [Command.set(vat_tax.ids)],
                     }
                 )
             )
         if not commands:
             total = (data.get("totals") or {}).get("total") or 0.0
-            warnings.append(self.env._("No lines could be read; one line with the invoice total was added."))
+            warnings.append(
+                (REVIEW, self.env._("No lines could be read; one line with the invoice total was added."))
+            )
             commands.append(
                 Command.create(
                     {"name": self.env._("Invoice total"), "quantity": 1.0, "price_unit": total, "tax_ids": [Command.clear()]}
@@ -688,42 +768,28 @@ class AccountAiImportFile(models.Model):
             )
         return commands
 
-    def _post_creation_warnings(self, data, move):
+    def _post_creation_warnings(self, data, builder, move):
         warnings = []
+        tolerance = self.company_id.ai_import_total_tolerance
+        not_applicable_only = self._vat_not_applicable_only(data, builder)
         for tax in data["taxes"]:
-            if not tax.get("amount"):
-                continue
-            if tax.get("included_in_line_prices"):
-                warnings.append(
-                    self.env._(
-                        "%(label)s of %(amount)s is included in the line prices and was not split out.",
-                        label=tax.get("label") or tax.get("tax_kind"),
-                        amount=tax["amount"],
-                    )
-                )
-                continue
-            location = (
-                self.env._("on the invoice lines")
-                if tax.get("tax_kind") == "vat"
-                else self.env._("in the tax summary at the bottom of the bill")
-            )
-            warnings.append(
-                self.env._(
-                    "Tax not loaded: %(label)s%(jurisdiction)s, amount %(amount)s, base %(base)s. Load it %(location)s.",
+            if tax.get("tax_kind") == "vat" and tax.get("amount") and tax.get("included_in_line_prices"):
+                text = self.env._(
+                    "%(label)s of %(amount)s is included in the line prices and was not split out.",
                     label=tax.get("label") or tax.get("tax_kind"),
-                    jurisdiction=" (%s)" % tax["jurisdiction"] if tax.get("jurisdiction") else "",
                     amount=tax["amount"],
-                    base=tax.get("base") if tax.get("base") is not None else "-",
-                    location=location,
                 )
-            )
+                warnings.append((INFO if not_applicable_only else REVIEW, text))
         invoice_total = (data.get("totals") or {}).get("total")
-        if invoice_total is not None and abs(move.amount_total - invoice_total) > TOTAL_TOLERANCE:
+        if invoice_total is not None and abs(move.amount_total - invoice_total) > tolerance:
             warnings.append(
-                self.env._(
-                    "The bill total (%(bill)s) differs from the invoice total (%(invoice)s).",
-                    bill=move.amount_total,
-                    invoice=invoice_total,
+                (
+                    REVIEW,
+                    self.env._(
+                        "The bill total (%(bill)s) differs from the invoice total (%(invoice)s).",
+                        bill=move.amount_total,
+                        invoice=invoice_total,
+                    ),
                 )
             )
         company_cuit = checks.normalize_cuit(self.company_id.vat)
@@ -733,21 +799,20 @@ class AccountAiImportFile(models.Model):
                 "The receiver CUIT on the invoice is not the company CUIT; check the invoice is addressed to this company."
             ),
             "totals": self.env._("On the invoice itself, lines plus taxes do not add up to the total."),
-            "letter": self.env._("The invoice letter is not consistent with the vendor VAT condition."),
             "issue_date": self.env._("The invoice date is missing or in the future."),
             "document_number": self.env._("The point of sale or number has an unexpected format."),
             "auth_code": self.env._("The authorization code (CAE / CAEA) does not have 14 digits."),
         }
-        for check in checks.run_checks(data, tolerance=TOTAL_TOLERANCE, company_cuit=company_cuit):
+        for check in checks.run_checks(data, tolerance=tolerance, company_cuit=company_cuit):
             if check["ok"] is False and check["check"] in messages:
-                warnings.append("%s (%s)" % (messages[check["check"]], check["detail"]))
+                warnings.append((REVIEW, "%s (%s)" % (messages[check["check"]], check["detail"])))
         low = sorted(name for name, value in (data.get("confidence") or {}).items() if value < LOW_CONFIDENCE)
         if low:
             warnings.append(
-                self.env._("Low AI confidence in: %s. Check them against the original.", ", ".join(low))
+                (REVIEW, self.env._("Low AI confidence in: %s. Check them against the original.", ", ".join(low)))
             )
         for note in data.get("warnings") or []:
-            warnings.append(self.env._("Note from the AI: %s", note))
+            warnings.append((INFO, self.env._("Note from the AI: %s", note)))
         warnings += self._reference_warnings(data, move)
         return warnings
 
@@ -769,25 +834,31 @@ class AccountAiImportFile(models.Model):
         warnings = []
         if move.move_type == "in_refund":
             warnings.append(
-                self.env._(
-                    "Credit note: it is not linked to the original invoice; link it by hand if needed "
-                    "(references on the document: %s).",
-                    ", ".join(others) or self.env._("none"),
+                (
+                    INFO,
+                    self.env._(
+                        "Credit note: it is not linked to the original invoice; link it by hand if needed "
+                        "(references on the document: %s).",
+                        ", ".join(others) or self.env._("none"),
+                    ),
                 )
             )
         elif others:
-            warnings.append(self.env._("Other references on the document: %s.", ", ".join(others)))
+            warnings.append((INFO, self.env._("Other references on the document: %s.", ", ".join(others))))
         if orders:
             warnings.append(
-                self.env._(
-                    "Purchase order on the document: %s. The bill is not linked to it; check it by hand.",
-                    ", ".join(orders),
+                (
+                    REVIEW,
+                    self.env._(
+                        "Purchase order on the document: %s. The bill is not linked to it; check it by hand.",
+                        ", ".join(orders),
+                    ),
                 )
             )
         return warnings
 
     def _post_move_messages(self, move, warnings):
-        """First chatter message (origin + original file), then the warnings."""
+        """First chatter message (origin + original file), then the warnings by severity."""
         attachment = self.attachment_id.sudo().copy({"res_model": "account.move", "res_id": move.id})
         body = Markup("<p>%s</p><ul><li>%s %s</li><li>%s %s</li><li>%s %s / %s</li></ul>") % (
             self.env._("Created by the AI vendor bill import."),
@@ -800,11 +871,49 @@ class AccountAiImportFile(models.Model):
             self.model or "",
         )
         move.message_post(body=body, attachment_ids=attachment.ids, subtype_xmlid="mail.mt_note")
-        if warnings:
-            items = Markup("").join(Markup("<li>%s</li>") % warning for warning in warnings)
+        if not warnings:
+            return
+        body = Markup("<p>%s</p>") % self.env._("Check before confirming:")
+        for severity, title in ((REVIEW, self.env._("Requires review:")), (INFO, self.env._("For your information:"))):
+            texts = [text for item_severity, text in warnings if item_severity == severity]
+            if texts:
+                items = Markup("").join(Markup("<li>%s</li>") % text for text in texts)
+                body += Markup("<p><strong>%s</strong></p><ul>%s</ul>") % (title, items)
+        move.message_post(body=body, subtype_xmlid="mail.mt_note")
+
+    def _post_if_allowed(self, move, warnings):
+        """Confirm the bill when the company asks for it and nothing requires review.
+
+        Runs last, in its own savepoint: if confirming fails, the bill stays in
+        draft and the reason is posted on it.
+        """
+        if self.company_id.ai_import_bill_state != "post" or move.state != "draft":
+            return
+        review = [text for severity, text in warnings if severity == REVIEW]
+        if review:
             move.message_post(
-                body=Markup("<p>%s</p><ul>%s</ul>") % (self.env._("Check before confirming:"), items),
+                body=self.env._("Not confirmed automatically: %s items require review.", len(review)),
                 subtype_xmlid="mail.mt_note",
+            )
+            return
+        try:
+            with self.env.cr.savepoint():
+                move.action_post()
+        except Exception as exc:  # noqa: BLE001 - any failure leaves the bill in draft
+            self.env.invalidate_all()
+            _logger.info("AI import: bill %s could not be confirmed: %s", move.id, exc)
+            reason = str(exc)[:MAX_ERROR_LENGTH]
+            move.message_post(
+                body=self.env._("Could not be confirmed automatically; it stays in draft: %s", reason),
+                subtype_xmlid="mail.mt_note",
+            )
+            self.write(
+                {
+                    "state": "warning",
+                    "warning_message": "\n".join(
+                        filter(None, [self.warning_message, self.env._("Could not be confirmed: %s", reason)])
+                    ),
+                }
             )
 
     # -- buttons -----------------------------------------------------------------

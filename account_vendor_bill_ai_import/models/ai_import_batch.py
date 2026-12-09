@@ -233,13 +233,16 @@ class AccountAiImportBatch(models.Model):
     def _post_summary(self):
         self.ensure_one()
         state_labels = dict(self.env["account.ai.import.file"]._fields["state"]._description_selection(self.env))
+        move_states = dict(self.env["account.move"]._fields["state"]._description_selection(self.env))
         rows = Markup()
         for file in self.file_ids.sorted("id"):
             detail = file.error_message or file.reason or ""
+            move = file.move_id.sudo()
+            bill = Markup("%s (%s)") % (move._get_html_link(), move_states.get(move.state, move.state)) if move else ""
             rows += Markup("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>") % (
                 file.name,
                 state_labels.get(file.state, file.state),
-                file.move_id._get_html_link() if file.move_id else "",
+                bill,
                 detail,
             )
         counts = {}

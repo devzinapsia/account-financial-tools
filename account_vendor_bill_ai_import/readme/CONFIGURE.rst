@@ -12,6 +12,9 @@
      *Remove key* deletes it.
    * **Gemini free tier**: shows costs as zero. Google uses the content sent
      on the free tier to improve its products.
+   * **Imported bills**: *Leave in draft* (default) or *Confirm when nothing
+     requires review*, and the **amount tolerance** accepted between the
+     bill and the printed invoice (total and VAT, default 1.00).
    * **Batch limits**: maximum files per batch, maximum file size and pages,
      files per scheduled run, parallel AI calls, and the cost above which a
      batch asks for confirmation (in US dollars).
@@ -46,5 +49,13 @@ optional):
   limits and temporary errors (default 4).
 * ``account_vendor_bill_ai_import.stale_minutes``: minutes after which a file
   left in process by an interrupted run is queued again (default 20).
+* ``account_vendor_bill_ai_import.apply_seconds``: seconds reserved per file
+  to build its bill (tax registry lookup, confirmation) when the scheduled
+  run plans its time (default 10).
 * ``account_vendor_bill_ai_import.zip_max_total_mb``: maximum uncompressed
   size of a ZIP file (default 1024).
+
+To complete new vendors with the ARCA tax registry, install
+``account_vendor_bill_ai_import_adhoc`` (it installs itself when ADHOC's
+``l10n_ar_edi_ux`` is present) and configure an ARCA certificate. Users who
+import bills need the *Contact creation* right for new vendors to be created.

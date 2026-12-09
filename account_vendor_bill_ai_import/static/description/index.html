@@ -9,7 +9,7 @@
         <div class="oe_row oe_spaced">
             <div class="oe_span12">
                 <h2 class="oe_slogan" style="color: #714B67; font-weight: bold;">Importación de facturas de proveedor con IA</h2>
-                <h3 class="oe_slogan">Read vendor invoices from PDF or image files with AI and create the bills as drafts, in batches</h3>
+                <h3 class="oe_slogan">Read vendor invoices from PDF or image files with AI and create the vendor bills, in batches</h3>
             </div>
         </div>
     </section>
@@ -20,8 +20,9 @@
                 <p class="oe_mt32" style="font-size: 1.2em; text-align: justify;">
                     Upload vendor invoices (PDF, JPG, PNG or ZIP files) and an AI service
                     (Anthropic Claude, OpenAI or Google Gemini) reads them in the background:
-                    vendor, document type and number, dates, currency and lines, with the
-                    original file attached and everything to check listed in the chatter.
+                    vendor, document type and number, dates, currency, lines with their VAT,
+                    perceptions and other taxes, with the original file attached and everything
+                    to check listed in the chatter, sorted by severity.
                 </p>
                 <p style="font-size: 1.1em; text-align: justify;">
                     <strong>The invoice files are sent to the configured AI provider</strong>,
@@ -39,7 +40,9 @@
                     <li>Safe ZIP expansion and file type detection by content.</li>
                     <li>Background batches with pause, resume, cancel and retry; progress saved per file.</li>
                     <li>Duplicate detection by file content and by vendor, type and number.</li>
-                    <li>Bills created as the requesting user; API keys are write-only.</li>
+                    <li>Vendors found by CUIT or name, or created (and completed with ARCA through the ADHOC bridge).</li>
+                    <li>Bills left in draft, or confirmed when nothing requires review.</li>
+                    <li>Bills created as the requesting user; API keys are write-only and encrypted.</li>
                     <li>Log of every AI call with tokens and cost.</li>
                 </ul>
             </div>

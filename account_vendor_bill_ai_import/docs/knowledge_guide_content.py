@@ -27,14 +27,13 @@ antes de confirmarlas.</p>
 <li>Un proceso automático envía cada archivo a la IA, en segundo plano, y crea una factura en borrador por cada comprobante.</li>
 <li>Al terminar, el usuario recibe un resumen; cada factura indica en su chatter qué controlar.</li>
 </ol>
-<h2>Importante: qué no hace esta versión</h2>
+<h2>Importante</h2>
 <ul>
-<li><strong>Nunca confirma facturas</strong>: todas quedan en borrador hasta que una persona las revisa y confirma.</li>
-<li><strong>No carga impuestos</strong> (IVA, percepciones, otros tributos): los informa en el chatter con importe y base para cargarlos a mano.
-Por eso casi todas las facturas terminan como <em>Terminado con advertencias</em>.</li>
-<li><strong>No crea proveedores</strong>: si el CUIT no existe en los contactos, la factura queda sin proveedor.</li>
-<li><strong>No vincula</strong> notas de crédito con su factura original ni facturas con órdenes de compra:
-informa las referencias leídas para hacerlo a mano.</li>
+<li>Por defecto <strong>no confirma facturas</strong>: quedan en borrador hasta que una persona las revisa. Se puede configurar para que
+confirme solas las que no tienen nada que requiera revisión.</li>
+<li>Carga IVA, percepciones y otros tributos; da de alta los proveedores nuevos (con el padrón de ARCA si está el módulo de ADHOC).</li>
+<li>Todavía <strong>no identifica productos ni aprende cuentas</strong> de las facturas anteriores, y <strong>no vincula</strong> notas de
+crédito con su factura original ni facturas con órdenes de compra: informa las referencias leídas para hacerlo a mano.</li>
 </ul>
 <h2>Contenido de este instructivo</h2>
 <ul>
@@ -97,6 +96,17 @@ el asistente avisa <em>No se puede leer la clave de API guardada del proveedor d
 <strong>borran</strong> y los lotes en cola o en proceso quedan <strong>pausados</strong>. Así una copia nunca llama a la IA
 con la clave de producción ni gasta su crédito. Para probar en esa copia, cargar una clave de prueba.</p>
 
+<h2>Facturas importadas</h2>
+""" + rows(
+        ("Facturas importadas", "Dejar en borrador",
+         "<em>Dejar en borrador</em>: toda factura espera a que una persona la revise y confirme. "
+         "<em>Confirmar cuando nada requiere revisión</em>: se confirman solas las facturas sin avisos de severidad «Requiere revisión»; "
+         "las demás, o las que fallan al confirmar, quedan en borrador con el motivo."),
+        ("Tolerancia de importes", "1,00",
+         "Diferencia máxima aceptada entre la factura cargada y el comprobante (total e IVA). Dentro de ella el IVA se ajusta al impreso; "
+         "si se supera, la factura requiere revisión."),
+        header=("Campo", "Por defecto", "Para qué sirve"),
+    ) + """
 <h2>Límites de los lotes</h2>
 """ + rows(
         ("Máximo de archivos por lote", "1000", "Si se suben más, el asistente divide la carga en varios lotes."),
@@ -115,6 +125,7 @@ con la clave de producción ni gasta su crédito. Para probar en esa copia, carg
         ("<code>request_timeout</code>", "180", "Segundos máximos de espera de cada llamada a la IA."),
         ("<code>max_attempts</code>", "4", "Intentos ante errores temporales antes de marcar el archivo con error."),
         ("<code>stale_minutes</code>", "20", "Minutos tras los cuales un archivo «En proceso» interrumpido se vuelve a tomar."),
+        ("<code>apply_seconds</code>", "10", "Segundos reservados por archivo para armar su factura (padrón, confirmación) al planificar cada ejecución."),
         ("<code>zip_max_total_mb</code>", "1024", "Tamaño total máximo de un ZIP descomprimido."),
         header=("Parámetro", "Por defecto", "Para qué sirve"),
     ) + """
@@ -130,6 +141,13 @@ reintentos para no superarlo.</p>
         header=("Permiso", "Qué permite"),
     ) + """
 <p>Al instalar el módulo, el administrador de la base recibe el permiso Administrador.</p>
+<p>Para que se den de alta proveedores nuevos, el usuario que importa necesita además el permiso <strong>Creación de contactos</strong>.</p>
+
+<h2>Padrón de ARCA (módulos de ADHOC)</h2>
+<p>Si la base tiene el módulo <code>l10n_ar_edi_ux</code> de ADHOC, se instala solo el puente
+<strong>Importación de facturas de proveedor con IA - padrón de ARCA</strong>: los proveedores nuevos se completan con el padrón
+(razón social, domicilio, condición frente al IVA). Necesita un certificado de ARCA válido en la empresa. Si la consulta falla,
+el proveedor queda con los datos del comprobante y la factura lo avisa.</p>
 """,
 )
 
@@ -244,8 +262,8 @@ esperando cada vez más (campo <em>Reintentar después de</em>), hasta 4 intento
 """ + rows(
         ("Pendiente", "Todavía no se leyó (o espera un reintento)."),
         ("En proceso", "Se está leyendo."),
-        ("Terminado", "Factura creada sin nada para revisar."),
-        ("Terminado con advertencias", "Factura creada; el chatter de la factura indica qué revisar."),
+        ("Terminado", "Factura creada sin nada que requiera revisión (puede tener avisos informativos)."),
+        ("Terminado con advertencias", "Factura creada con puntos que requieren revisión; el chatter de la factura los indica."),
         ("Error", "No se pudo leer o no se pudo crear la factura; ver el motivo."),
         ("No es una factura", "La IA indicó que el documento no es un comprobante fiscal."),
         ("No procesable", "Varias facturas en un archivo, documento ilegible o incompleto."),
@@ -259,7 +277,8 @@ vuelve a intentar crear la factura <strong>sin llamar de nuevo a la IA</strong> 
 corregir un dato de configuración.</p>
 
 <h2>Al terminar</h2>
-<p>El lote publica en su chatter un resumen con el resultado de cada archivo, su factura y el costo total, y notifica al usuario que lo creó.</p>
+<p>El lote publica en su chatter un resumen con el resultado de cada archivo, su factura (con su estado: borrador o publicado)
+y el costo total, y notifica al usuario que lo creó.</p>
 
 <h2>Registro de llamadas a la IA</h2>
 <p><strong>Contabilidad › Proveedores › Registro de llamadas a la IA</strong> (solo Administrador): una línea por cada llamada,
@@ -271,26 +290,47 @@ INVOICE = (
     "📄",
     "Qué factura se crea",
     """
-<p>Por cada archivo leído como factura se crea <strong>una factura de proveedor en borrador</strong>. Nunca se confirma sola.</p>
+<p>Por cada archivo leído como factura se crea <strong>una factura de proveedor</strong>. Según el ajuste
+<strong>Facturas importadas</strong> queda siempre en borrador, o se confirma sola cuando no tiene nada que requiera revisión
+(ver «Cuándo revisar la factura»).</p>
 <ul>
 <li>Se crea <strong>en nombre del usuario que inició el lote</strong>, en la empresa del lote y en el diario elegido en el asistente:
 valen sus permisos y reglas.</li>
 <li>Se puede filtrar en la lista de facturas de proveedor con el filtro <strong>Importado con IA</strong>.</li>
 </ul>
 
-<h2>Qué datos se cargan</h2>
+<h2>Proveedor</h2>
+<ol>
+<li>Se busca por <strong>CUIT</strong> (con o sin guiones, con dígito verificador válido).</li>
+<li>Si el CUIT no se encuentra o no se pudo leer, se busca por <strong>razón social</strong>, sin tener en cuenta mayúsculas,
+acentos, puntuación ni la forma societaria («ACME S.A.» = «Acme SA»). Un contacto con otro CUIT nunca se toma por el nombre.
+Encontrado por nombre siempre requiere revisión.</li>
+<li>Si hay más de un contacto posible, <strong>no se asigna ninguno</strong> y se avisa.</li>
+<li>Si no existe, <strong>se da de alta</strong> antes de crear la factura: razón social, CUIT, condición frente al IVA y domicilio
+impresos en el comprobante. Con el módulo puente de ADHOC instalado (<em>padrón de ARCA</em>) se completa además con el padrón de ARCA.
+Solo se da de alta con un CUIT válido, o si es un proveedor del exterior con nombre. Hace falta que el usuario tenga el permiso
+<em>Creación de contactos</em>; si no lo tiene, la factura queda sin proveedor y se avisa.</li>
+</ol>
+
+<h2>Datos de la factura</h2>
 """ + rows(
         ("Tipo", "Nota de crédito → nota de crédito de proveedor. Factura o nota de débito → factura de proveedor."),
-        ("Proveedor", "Se busca por <strong>CUIT</strong> en los contactos (con o sin guiones). Si no hay ninguno o hay varios, queda vacío y se avisa. No se crean contactos."),
         ("Tipo de documento y número", "Por el código ARCA del comprobante (por ejemplo, Factura A) y el punto de venta y número. "
-         "Si el tipo no está disponible para ese proveedor y diario, o no se reconoce, el número se guarda en <em>Referencia</em> y se avisa."),
-        ("Fecha de factura", "La fecha de emisión del comprobante (también la fecha contable)."),
-        ("Vencimiento", "Si el comprobante lo indica, se carga y se quita el plazo de pago."),
-        ("Moneda", "La del comprobante, si está activa en Odoo. Si no, la de la empresa, con aviso. La cotización es la de Odoo."),
-        ("Líneas", "Descripción, cantidad, precio unitario y descuento de cada renglón, <strong>sin impuestos</strong> y sin producto. "
-         "Si no se pueden leer renglones, se agrega una línea con el total de la factura."),
-        ("Impuestos", "<strong>No se cargan</strong> en esta versión: cada IVA, percepción u otro tributo se informa en el chatter "
-         "con su importe y base para cargarlo a mano."),
+         "Si el tipo no está disponible para ese proveedor y diario (por ejemplo, el proveedor no tiene condición frente al IVA), "
+         "el número se guarda en <em>Referencia</em> y se avisa."),
+        ("Fechas", "Fecha de factura y contable = fecha de emisión. Vencimiento si el comprobante lo indica (se quita el plazo de pago). "
+         "Fechas de servicio si figuran."),
+        ("CAE / CAEA / CAI", "Modo, código y vencimiento de la autorización."),
+        ("Moneda y cotización", "La moneda del comprobante, si está activa. La cotización impresa en el comprobante; si no tiene, "
+         "la de Odoo a la fecha, con aviso."),
+        ("Líneas", "Descripción, cantidad, precio unitario y descuento de cada renglón, sin producto (todavía no se identifican productos). "
+         "Si no se pueden leer renglones, se agrega una línea con el total."),
+        ("IVA", "Uno por línea, según su alícuota (21, 10,5, 27…) o tratamiento (exento, no gravado). En facturas B y C, "
+         "<em>IVA no corresponde</em> en todas las líneas, como exige la localización. Si el IVA calculado difiere del impreso "
+         "dentro de la tolerancia, se ajusta al impreso."),
+        ("Percepciones y otros tributos", "Percepciones de IVA, de IIBB por provincia, de Ganancias, municipales e impuestos internos: "
+         "se agregan a la factura y su importe se fija en el <strong>resumen de impuestos al pie</strong>, igual al impreso. "
+         "Se prefiere el impuesto que usó el proveedor en facturas anteriores."),
         header=("Dato", "Cómo se completa"),
     ) + """
 <h2>Archivo y chatter</h2>
@@ -298,16 +338,16 @@ valen sus permisos y reglas.</li>
 <li>El <strong>archivo original</strong> queda adjunto a la factura y se ve en la vista previa al lado del formulario.</li>
 <li>Primer mensaje: <em>Creada por la importación de facturas de proveedor con IA.</em>, con el enlace al lote, el nombre del archivo
 y el servicio y modelo de IA usados.</li>
-<li>Segundo mensaje (si hay advertencias): <em>Revisar antes de confirmar:</em> con la lista de todo lo que hay que controlar
-(ver «Cuándo revisar la factura»).</li>
+<li>Segundo mensaje (si hay avisos): <em>Revisar antes de confirmar:</em>, primero lo que <strong>Requiere revisión</strong> y
+después lo que es <strong>Para su información</strong>.</li>
+<li>En modo confirmar: <em>No se confirmó automáticamente: N puntos requieren revisión.</em>, o el motivo si la confirmación falló.</li>
 </ul>
 
 <h2>Qué tiene que hacer el usuario</h2>
 <ol>
-<li>Abrir la factura (desde el lote o con el filtro <em>Importado con IA</em>).</li>
+<li>Abrir las facturas en borrador (desde el lote o con el filtro <em>Importado con IA</em>).</li>
 <li>Leer el mensaje <em>Revisar antes de confirmar</em> y comparar con el archivo adjunto.</li>
-<li>Completar proveedor, tipo de documento o número si faltan.</li>
-<li>Cargar los impuestos indicados (IVA en las líneas; percepciones y otros tributos en el resumen de impuestos al pie).</li>
+<li>Corregir lo que se indica (proveedor, tipo de documento, impuestos, importes).</li>
 <li>Asignar cuentas o productos si corresponde, verificar que el total coincida con el comprobante y confirmar.</li>
 </ol>
 """,
@@ -352,10 +392,12 @@ no se crea otra: el archivo queda <em>Duplicado</em> con el motivo
 <em>Revisar antes de confirmar:</em> de la factura (y completas en la <em>Respuesta de la IA</em> del archivo):</p>
 <ul>
 <li><strong>Nota de crédito</strong>: siempre se avisa <em>Nota de crédito: no está vinculada a la factura original; vincúlela a mano
-si hace falta (referencias en el comprobante: …).</em> El usuario busca la factura original y la vincula o concilia a mano.</li>
+si hace falta (referencias en el comprobante: …).</em> (Para su información.) El usuario busca la factura original y la vincula o
+concilia a mano.</li>
 <li><strong>Orden de compra</strong>: <em>Orden de compra en el comprobante: … La factura no está vinculada a ella; contrólela a mano.</em>
-La vinculación automática con órdenes de compra está prevista en una versión posterior.</li>
-<li><strong>Remitos y otras referencias</strong>: <em>Otras referencias en el comprobante: …</em>, a modo informativo.</li>
+<strong>Requiere revisión</strong>: una factura con orden de compra no se confirma sola. La vinculación automática con órdenes de compra
+está prevista en una versión posterior.</li>
+<li><strong>Remitos y otras referencias</strong>: <em>Otras referencias en el comprobante: …</em> (Para su información).</li>
 </ul>
 <p>Como cualquier dato leído por la IA, la referencia puede tener errores de lectura: controlarla contra el archivo adjunto.</p>
 """,
@@ -365,61 +407,64 @@ REVIEW = (
     "✅",
     "Cuándo revisar la factura",
     """
-<p>Toda factura importada debe revisarse antes de confirmarla. Cuando el módulo detecta algo puntual, lo escribe en el chatter de la
-factura bajo <em>Revisar antes de confirmar:</em> y el archivo queda como <em>Terminado con advertencias</em>.
-Estos son los avisos posibles y qué hacer con cada uno:</p>
+<p>Cada aviso tiene una <strong>severidad</strong>:</p>
+<ul>
+<li><strong>Requiere revisión</strong>: una persona tiene que controlarlo. La factura <strong>nunca se confirma sola</strong> y el
+archivo queda <em>Terminado con advertencias</em>.</li>
+<li><strong>Para su información</strong>: no impide confirmar. El archivo queda <em>Terminado</em>.</li>
+</ul>
 
-<h2>Proveedor</h2>
+<h2>Requiere revisión: proveedor</h2>
 """ + rows(
-        ("<em>Ningún contacto tiene el CUIT … ; cargue el proveedor a mano.</em>", "Crear el contacto (o corregir su CUIT) y elegirlo en la factura."),
-        ("<em>Varios contactos tienen el CUIT … ; el proveedor quedó vacío.</em>", "Elegir el correcto y revisar los contactos repetidos."),
-        ("<em>La factura no muestra el CUIT del proveedor (…); cargue el proveedor a mano.</em>", "Elegir el proveedor a mano (frecuente en facturas del exterior)."),
-        ("<em>Falta el CUIT del proveedor o su dígito verificador es inválido.</em>", "Verificar el CUIT contra el comprobante: puede ser un error de lectura."),
+        ("<em>Ningún contacto…</em> / <em>El CUIT del proveedor … no es válido y ningún contacto coincide con su nombre</em>", "Elegir o crear el proveedor."),
+        ("<em>Varios contactos tienen el CUIT …</em> / <em>Varios contactos coinciden con el nombre del proveedor …</em>", "Elegir el correcto y revisar los contactos repetidos."),
+        ("<em>El proveedor … se encontró por su nombre (…), no por su CUIT; contrólelo.</em>", "Confirmar que sea el proveedor correcto."),
+        ("<em>Proveedor nuevo … creado con los datos impresos en el comprobante…</em>", "Revisar razón social, domicilio y condición frente al IVA del contacto nuevo."),
+        ("<em>… no tiene permiso para crear contactos…</em>", "Crear el contacto y asignarlo en la factura."),
+        ("<em>Falló la consulta al padrón de ARCA: …</em>", "El contacto quedó con los datos del comprobante; revisar o reintentar la consulta desde el contacto."),
+        ("<em>Falta el CUIT del proveedor o su dígito verificador es inválido.</em>", "Verificar el CUIT contra el comprobante."),
         header=("Aviso", "Qué hacer"),
     ) + """
-<h2>Tipo de documento y número</h2>
+<h2>Requiere revisión: comprobante</h2>
 """ + rows(
-        ("<em>El tipo de documento … no está disponible para este proveedor y diario; cargue el tipo de documento y el número a mano.</em>",
-         "Revisar la condición frente al IVA del proveedor y el diario; cargar tipo y número (el número quedó en Referencia)."),
-        ("<em>No se pudo determinar el tipo de documento; cárguelo a mano.</em>", "Elegir el tipo de documento y pasar el número desde Referencia."),
-        ("<em>El número de documento … tiene un formato inesperado; cárguelo a mano.</em>", "Cargar punto de venta y número a mano."),
-        ("<em>No se pudo identificar el documento como factura o nota de crédito; revíselo.</em>", "Verificar si es factura, nota de crédito o de débito, y el tipo de la factura en Odoo."),
-        ("<em>La letra de la factura no es coherente con la condición frente al IVA del proveedor.</em>", "Verificar la letra (A, B, C…) y la condición frente al IVA del contacto."),
-        ("<em>El punto de venta o el número tienen un formato inesperado.</em>", "Comparar con el comprobante."),
-        ("<em>El código de autorización (CAE / CAEA) no tiene 14 dígitos.</em>", "Verificar el CAE impreso; puede ser un error de lectura o un comprobante dudoso."),
-        header=("Aviso", "Qué hacer"),
-    ) + """
-<h2>Importes, impuestos y moneda</h2>
-""" + rows(
-        ("<em>Impuesto no cargado: … importe …, base … Cárguelo en las líneas de la factura / en el resumen de impuestos al pie de la factura.</em>",
-         "<strong>Aparece en casi todas las facturas</strong>: cargar el IVA en las líneas y las percepciones u otros tributos al pie."),
-        ("<em>… está incluido en los precios de las líneas y no se discriminó.</em>", "Factura B o C con impuesto incluido: decidir cómo registrarlo."),
-        ("<em>El total de la factura cargada (…) difiere del total del comprobante (…).</em>", "Normal mientras falten los impuestos; después de cargarlos el total debe coincidir."),
-        ("<em>En la propia factura, las líneas más los impuestos no suman el total.</em>", "El comprobante (o su lectura) no cierra: controlar renglón por renglón."),
-        ("<em>La línea «…» no tiene importe; complétela.</em>", "Cargar el precio de esa línea."),
-        ("<em>No se pudieron leer las líneas; se agregó una línea con el total de la factura.</em>", "Separar en renglones si hace falta; la línea incluye impuestos."),
-        ("<em>La moneda … no está activa; la factura se creó en la moneda de la empresa.</em>", "Activar la moneda o corregir importes y moneda a mano."),
-        header=("Aviso", "Qué hacer"),
-    ) + """
-<h2>Otros controles</h2>
-""" + rows(
-        ("<em>El CUIT del receptor en la factura no es el CUIT de la empresa; verifique que la factura esté dirigida a esta empresa.</em>",
-         "Puede ser una factura de otra empresa del grupo o de un tercero: no confirmarla sin verificar."),
+        ("<em>El tipo de documento … no está disponible…</em> / <em>El proveedor … no tiene tipo de responsabilidad AFIP…</em>",
+         "Completar la condición frente al IVA del proveedor y cargar tipo y número (el número quedó en Referencia)."),
+        ("<em>No se pudo determinar el tipo de documento…</em> / <em>El número de documento … tiene un formato inesperado…</em>", "Cargar tipo, punto de venta y número a mano."),
+        ("<em>No se pudo identificar el documento como factura o nota de crédito; revíselo.</em>", "Verificar el tipo de comprobante."),
+        ("<em>El CUIT del receptor en la factura no es el CUIT de la empresa…</em>", "Puede ser de otra empresa: no confirmar sin verificar."),
         ("<em>Falta la fecha de la factura o es futura.</em>", "Cargar o corregir la fecha."),
-        ("<em>Confianza baja de la IA en: … Contrólelos contra el original.</em>", "La IA no estaba segura de esos datos (por ejemplo, una foto borrosa): compararlos con el archivo."),
-        ("<em>Nota de la IA: …</em>", "Observaciones de la IA sobre el comprobante (por ejemplo, una parte tapada o ilegible)."),
-        ("<em>Nota de crédito: no está vinculada a la factura original; vincúlela a mano si hace falta (referencias en el comprobante: …).</em>",
-         "Buscar la factura original indicada y vincularla o conciliarla con la nota de crédito."),
-        ("<em>Orden de compra en el comprobante: … La factura no está vinculada a ella; contrólela a mano.</em>",
-         "Controlar la factura contra esa orden de compra (cantidades y precios)."),
-        ("<em>Otras referencias en el comprobante: …</em>", "Informativo (remitos, referencia del cliente): usarlo para controlar la entrega."),
+        ("<em>El código de autorización (CAE / CAEA) no tiene 14 dígitos.</em>", "Verificar el CAE impreso."),
+        ("<em>Confianza baja de la IA en: …</em>", "Comparar esos datos con el archivo (por ejemplo, una foto borrosa)."),
+        ("<em>Orden de compra en el comprobante: … La factura no está vinculada a ella…</em>", "Controlar la factura contra esa orden de compra."),
+        header=("Aviso", "Qué hacer"),
+    ) + """
+<h2>Requiere revisión: importes e impuestos</h2>
+""" + rows(
+        ("<em>Impuesto no cargado: …, importe …, base … Cárguelo …</em>", "No se encontró un impuesto de compras para ese tributo o provincia: cargarlo a mano donde indica."),
+        ("<em>No se pudo leer la provincia de …; se usó …, como en las facturas anteriores del proveedor.</em>", "Confirmar la provincia de la percepción."),
+        ("<em>… la factura calcula … y el comprobante muestra …; revise las líneas y su IVA.</em>", "El IVA difiere más que la tolerancia: revisar alícuotas y precios."),
+        ("<em>No se pudo leer la alícuota de IVA de: …</em> / <em>No hay un impuesto de IVA de compras con código ARCA …</em>", "Cargar el IVA en esas líneas."),
+        ("<em>El total de la factura cargada (…) difiere del total del comprobante (…).</em>", "Buscar la diferencia antes de confirmar."),
+        ("<em>En la propia factura, las líneas más los impuestos no suman el total.</em>", "El comprobante (o su lectura) no cierra: controlar renglón por renglón."),
+        ("<em>La línea «…» no tiene importe…</em> / <em>No se pudieron leer las líneas…</em>", "Completar o separar las líneas."),
+        ("<em>La moneda … no está activa…</em> / <em>El comprobante no muestra cotización; se usó la cotización de Odoo…</em>", "Verificar moneda y cotización."),
+        ("<em>No se pudo confirmar: …</em>", "La confirmación automática falló (por ejemplo, período bloqueado): corregir y confirmar a mano."),
+        header=("Aviso", "Qué hacer"),
+    ) + """
+<h2>Para su información</h2>
+""" + rows(
+        ("<em>Proveedor nuevo … creado y completado con el padrón de ARCA.</em>", "Nada; conviene darle un vistazo al contacto nuevo."),
+        ("<em>Cotización tomada del comprobante: …</em>", "Nada."),
+        ("<em>… está incluido en los precios de las líneas y no se discriminó.</em> (facturas B y C)", "Nada: el IVA de una factura B o C no se discrimina."),
+        ("<em>Nota de la IA: …</em>", "Leerla: observaciones de la IA sobre el comprobante."),
+        ("<em>Nota de crédito: no está vinculada a la factura original…</em>", "Vincular o conciliar con la factura original si hace falta."),
+        ("<em>Otras referencias en el comprobante: …</em>", "Informativo (remitos, referencia del cliente)."),
         header=("Aviso", "Qué hacer"),
     ) + """
 <h2>Revisar siempre, aunque no haya avisos</h2>
 <ul>
 <li>Que el archivo adjunto sea el comprobante correcto y el proveedor el que corresponde.</li>
-<li>Las cuentas contables de las líneas (el módulo no elige productos ni cuentas específicas).</li>
-<li>Los impuestos y que el total coincida con el comprobante.</li>
+<li>Las cuentas contables de las líneas (el módulo todavía no elige productos ni cuentas).</li>
 <li>La imputación de período (fecha contable) según el cierre vigente.</li>
 </ul>
 <h2>Archivos que no generan factura</h2>
@@ -447,7 +492,7 @@ retención de datos de ese servicio. El nivel gratuito de Gemini usa el contenid
 <ul>
 <li>La IA <strong>no tiene acceso a Odoo</strong>: solo recibe el archivo y devuelve los datos leídos en un formato fijo.</li>
 <li>El contenido de una factura se trata como dato no confiable: un texto escrito en la factura no puede darle instrucciones al sistema.</li>
-<li>Las facturas se crean siempre en borrador y con los permisos del usuario que inició el lote.</li>
+<li>Las facturas y los proveedores nuevos se crean con los permisos del usuario que inició el lote; una factura solo se confirma sola si el ajuste lo permite y no tiene nada que requiera revisión.</li>
 </ul>
 
 <h2>Claves y registros</h2>

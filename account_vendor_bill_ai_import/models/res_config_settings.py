@@ -28,6 +28,8 @@ class ResConfigSettings(models.TransientModel):
     ai_import_files_per_cron = fields.Integer(related="company_id.ai_import_files_per_cron", readonly=False)
     ai_import_concurrency = fields.Integer(related="company_id.ai_import_concurrency", readonly=False)
     ai_import_cost_threshold = fields.Float(related="company_id.ai_import_cost_threshold", readonly=False)
+    ai_import_bill_state = fields.Selection(related="company_id.ai_import_bill_state", readonly=False)
+    ai_import_total_tolerance = fields.Float(related="company_id.ai_import_total_tolerance", readonly=False)
 
     # Write-only key inputs: always empty when the form opens; a value typed
     # here replaces the stored key on save. The stored keys are never sent
@@ -72,6 +74,8 @@ class ResConfigSettings(models.TransientModel):
                 raise ValidationError(self.env._("The AI import limits must be at least 1."))
             if settings.ai_import_cost_threshold < 0:
                 raise ValidationError(self.env._("The cost confirmation threshold cannot be negative."))
+            if settings.ai_import_total_tolerance < 0:
+                raise ValidationError(self.env._("The amount tolerance cannot be negative."))
         super().set_values()
 
     def _ai_import_clear_key(self, provider):

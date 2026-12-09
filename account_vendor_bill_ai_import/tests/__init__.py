@@ -1,2 +1,3 @@
 from . import test_processing
 from . import test_wizard_security
+from . import test_fiscal
