@@ -1,0 +1,12 @@
+Bridge between *AI vendor bill import* (``account_vendor_bill_ai_import``) and
+ADHOC's ``l10n_ar_edi_ux``: when the AI import creates a new vendor, it is
+completed with the ARCA tax registry (padrón): company name, address, AFIP
+responsibility and the other data ADHOC's lookup returns.
+
+* It installs itself when both modules are present.
+* The vendor is first created with the data printed on the invoice, then
+  updated from the registry, always before the bill is created.
+* A vendor completed from the registry is only *for your information* on the
+  bill. If the lookup fails (no ARCA certificate, CUIT not found, network),
+  the vendor keeps the invoice data and the bill shows a *requires review*
+  warning with the reason.

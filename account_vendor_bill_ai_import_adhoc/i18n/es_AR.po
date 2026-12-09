@@ -1,0 +1,38 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* account_vendor_bill_ai_import_adhoc
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 00:15+0000\n"
+"PO-Revision-Date: 2026-12-09 00:15+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es_AR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: account_vendor_bill_ai_import_adhoc
+#: model:ir.model,name:account_vendor_bill_ai_import_adhoc.model_res_partner
+msgid "Contact"
+msgstr "Contacto"
+
+#. module: account_vendor_bill_ai_import_adhoc
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import_adhoc.field_res_partner__display_name
+msgid "Display Name"
+msgstr "Nombre para mostrar"
+
+#. module: account_vendor_bill_ai_import_adhoc
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import_adhoc.field_res_partner__id
+msgid "ID"
+msgstr "ID"
+
+#. module: account_vendor_bill_ai_import_adhoc
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import_adhoc/models/res_partner.py:0
+msgid "The ARCA tax registry lookup failed: %s"
+msgstr "Falló la consulta al padrón de ARCA: %s"
