@@ -437,7 +437,7 @@ class AccountAiImportFile(models.Model):
                 "raw_json": json.dumps(result.data, ensure_ascii=False, indent=1),
             }
         )
-        schema_errors = schema.validate(result.data)
+        schema_errors = schema.validate(schema.upgrade(result.data))
         self.env["account.ai.import.log"].sudo().create(
             dict(
                 log_vals,
@@ -482,7 +482,7 @@ class AccountAiImportFile(models.Model):
     def _prepare_bill(self, data):
         """Checks before the bill, and the vendor. Returns the builder, or None when the file is finished."""
         self.ensure_one()
-        schema_errors = schema.validate(data)
+        schema_errors = schema.validate(schema.upgrade(data))
         if schema_errors:
             self._set_error(
                 self.env._("The AI answer does not match the expected format: %s", "; ".join(schema_errors[:5]))
@@ -516,6 +516,7 @@ class AccountAiImportFile(models.Model):
         return builder
 
     def _build_bill(self, data, builder):
+        self._apply_reference_series(data, builder)
         move = self._create_move(data, builder)
         other_plan = self._other_taxes_plan(data, builder, builder["warnings"])
         builder["warnings"] += self._load_tax_amounts(move, data, builder, other_plan)

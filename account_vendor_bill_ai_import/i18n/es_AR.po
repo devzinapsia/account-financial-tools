@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 22:28+0000\n"
-"PO-Revision-Date: 2026-12-09 22:28+0000\n"
+"POT-Creation-Date: 2026-12-10 13:38+0000\n"
+"PO-Revision-Date: 2026-12-10 13:38+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es_AR\n"
@@ -197,6 +197,26 @@ msgid ""
 msgstr ""
 "Cuenta %(account)s para la línea \"%(line)s\": tomada de una línea similar "
 "de una factura anterior (\"%(previous)s\")."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_history.py:0
+msgid ""
+"Account %(account)s for line \"%(line)s\": taken from a similar line on a "
+"previous bill of the same service (\"%(previous)s\")."
+msgstr ""
+"Cuenta %(account)s para la línea \"%(line)s\": tomada de una línea similar "
+"de una factura anterior del mismo servicio (\"%(previous)s\")."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_history.py:0
+msgid ""
+"Account %(account)s for line \"%(line)s\": the account used on the vendor's "
+"previous bills of the same service."
+msgstr ""
+"Cuenta %(account)s para la línea \"%(line)s\": la cuenta usada en las "
+"facturas anteriores del proveedor del mismo servicio."
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python
@@ -650,6 +670,12 @@ msgid "Exchange rate taken from the invoice: %s."
 msgstr "Cotización tomada del comprobante: %s."
 
 #. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_taxes.py:0
+msgid "Exempt amount"
+msgstr "Importe exento"
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_wizard_line__move_id
 msgid "Existing vendor bill"
 msgstr "Factura de proveedor existente"
@@ -948,6 +974,16 @@ msgstr "Última actualización por"
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_wizard_line__write_date
 msgid "Last Updated on"
 msgstr "Última actualización el"
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_history.py:0
+msgid ""
+"Learned from the vendor's previous bills of the same service "
+"(%(identifiers)s); the last one is %(bill)s."
+msgstr ""
+"Aprendido de las facturas anteriores del proveedor del mismo servicio "
+"(%(identifiers)s); la última es %(bill)s."
 
 #. module: account_vendor_bill_ai_import
 #: model:ir.model.fields.selection,name:account_vendor_bill_ai_import.selection__res_company__ai_import_bill_state__draft
@@ -1621,6 +1657,12 @@ msgstr ""
 "%(base)s. Cárguelo %(location)s."
 
 #. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_taxes.py:0
+msgid "Taxed amount at VAT %s%%"
+msgstr "Neto gravado IVA %s%%"
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields.selection,name:account_vendor_bill_ai_import.selection__account_ai_import_log__result__transient
 msgid "Temporary error"
 msgstr "Error temporal"
@@ -1807,6 +1849,17 @@ msgstr ""
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_taxes.py:0
+msgid ""
+"The invoice shows the taxed amount of each VAT rate but not the rate of each"
+" line: one line per VAT rate was loaded instead of the printed lines (%s)."
+msgstr ""
+"La factura muestra el neto gravado de cada alícuota de IVA pero no la "
+"alícuota de cada línea: se cargó una línea por alícuota en lugar de las "
+"líneas impresas (%s)."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
 #: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
 msgid "The point of sale or number has an unexpected format."
 msgstr "El punto de venta o el número tienen un formato inesperado."
@@ -1990,6 +2043,12 @@ msgstr "Respuesta ilegible"
 #: code:addons/account_vendor_bill_ai_import/wizard/ai_import_wizard.py:0
 msgid "Unsafe path inside the ZIP file."
 msgstr "Ruta insegura dentro del archivo ZIP."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_taxes.py:0
+msgid "Untaxed amount"
+msgstr "Importe no gravado"
 
 #. module: account_vendor_bill_ai_import
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_wizard_form

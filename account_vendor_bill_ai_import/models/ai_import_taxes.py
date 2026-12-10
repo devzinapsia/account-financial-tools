@@ -190,6 +190,86 @@ class AccountAiImportFile(models.Model):
             )
         return result
 
+    # -- one line per VAT rate --------------------------------------------------------
+
+    def _lines_by_vat_rate(self, data, builder):
+        """One line per VAT rate with its printed taxed amount, when the lines cannot carry the VAT.
+
+        Some invoices print several VAT rates with the taxed amount of each, but
+        lines (and discounts) without a rate, so the rates cannot be put on them.
+        The bill then gets one line per rate (plus the untaxed and exempt
+        amounts), as an accountant loads it by hand. The lines are named as on
+        the previous bill of the same service with that rate. Returns the new
+        extracted lines, or None to keep the printed ones.
+        """
+        if not self.company_id.l10n_ar_company_requires_vat or self._vat_not_applicable_only(data, builder):
+            return None
+        lines = data["lines"]
+        if not lines or any(
+            line.get("vat_rate") is not None or line.get("vat_treatment") not in ("taxed", "unknown", None)
+            for line in lines
+        ):
+            return None
+        bases = {}
+        for item in data["taxes"]:
+            if item.get("tax_kind") != "vat" or not item.get("amount") or item.get("included_in_line_prices"):
+                continue
+            rate = round(item["rate"], 2) if item.get("rate") is not None else None
+            if rate not in VAT_RATE_CODES or item.get("base") is None:
+                return None
+            bases[rate] = bases.get(rate, 0.0) + item["base"]
+        if len(bases) < 2:
+            return None
+        totals = data.get("totals") or {}
+        untaxed, exempt = totals.get("net_untaxed") or 0.0, totals.get("net_exempt") or 0.0
+        on_top = sum(item.get("amount") or 0.0 for item in data["taxes"] if not item.get("included_in_line_prices"))
+        if totals.get("total") is None or (
+            abs(sum(bases.values()) + untaxed + exempt + on_top - totals["total"]) > self.company_id.ai_import_total_tolerance
+        ):
+            return None
+
+        reference_lines = builder["history_lines"].filtered(
+            lambda line: line.move_id == builder.get("reference_move")
+        )
+        new_lines = []
+
+        def add(description, amount, rate, treatment):
+            new_lines.append(
+                {
+                    "description": description,
+                    "vendor_code": None,
+                    "quantity": 1.0,
+                    "uom": None,
+                    "price_unit": amount,
+                    "discount_percent": None,
+                    "subtotal": amount,
+                    "vat_rate": rate,
+                    "vat_treatment": treatment,
+                    "prices_include_vat": False,
+                }
+            )
+
+        for rate, base in sorted(bases.items()):
+            previous = reference_lines.filtered(
+                lambda line, code=VAT_RATE_CODES[rate]: code in line.tax_ids.tax_group_id.mapped("l10n_ar_vat_afip_code")
+            )[:1]
+            add(previous.name or self.env._("Taxed amount at VAT %s%%", "%g" % rate), round(base, 2), rate, "taxed")
+        if untaxed:
+            add(self.env._("Untaxed amount"), untaxed, None, "untaxed")
+        if exempt:
+            add(self.env._("Exempt amount"), exempt, None, "exempt")
+        builder["warnings"].append(
+            (
+                INFO,
+                self.env._(
+                    "The invoice shows the taxed amount of each VAT rate but not the rate of each line: one line per "
+                    "VAT rate was loaded instead of the printed lines (%s).",
+                    ", ".join('"%s"' % (line.get("description") or "-") for line in lines[:5]),
+                ),
+            )
+        )
+        return new_lines
+
     # -- perceptions and other taxes ---------------------------------------------------
 
     def _other_tax_candidates(self, item, builder):
@@ -281,7 +361,7 @@ class AccountAiImportFile(models.Model):
     def _load_tax_amounts(self, move, data, builder, other_plan):
         """Add the perceptions and make every tax group match the invoice. Last write on the bill.
 
-        Perceptions are added to the first line and their amount is set in the
+        Perceptions are added to every line and their amount is set in the
         tax summary (as a user does by hand). A VAT group computed within the
         tolerance of the printed amount is set to the printed amount, so the bill
         matches the vendor's invoice to the cent.
@@ -291,7 +371,7 @@ class AccountAiImportFile(models.Model):
         tolerance = self.company_id.ai_import_total_tolerance
         product_lines = move.invoice_line_ids.filtered(lambda line: line.display_type == "product")
         if other_plan and product_lines:
-            product_lines[0].tax_ids = [Command.link(tax.id) for tax, _amount in other_plan]
+            product_lines.tax_ids = [Command.link(tax.id) for tax, _amount in other_plan]
 
         targets = {}
         for tax, amount in other_plan:

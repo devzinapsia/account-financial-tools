@@ -67,6 +67,17 @@ def restore_nulls(data, schema=None):
     return data
 
 
+def upgrade(data):
+    """Add the fields introduced after an answer was saved, so older answers still validate.
+
+    ``references.customer_identifiers`` came with prompt version 3: an answer
+    saved before it is read as "no identifiers printed". Returns ``data``.
+    """
+    if isinstance(data, dict) and isinstance(data.get("references"), dict):
+        data["references"].setdefault("customer_identifiers", [])
+    return data
+
+
 def _type_matches(value, expected):
     if expected == "number":
         return isinstance(value, (int, float)) and not isinstance(value, bool)

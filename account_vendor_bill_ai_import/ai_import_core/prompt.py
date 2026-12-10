@@ -7,7 +7,7 @@ only returns data, which is then validated against the schema.
 
 import json
 
-PROMPT_VERSION = "2"
+PROMPT_VERSION = "3"
 
 SYSTEM_PROMPT = """\
 You extract data from vendor invoices received by an Argentine company, for \
@@ -54,6 +54,13 @@ only as information ("IVA contenido", Ley 27.743): mark those tax rows with \
 included_in_line_prices = true. Perceptions (percepciones de IVA, Ingresos \
 Brutos, Ganancias) are added on top of the lines: included_in_line_prices = \
 false, with the province of each gross income perception in jurisdiction.
+- Service invoices (telephone, internet, power, gas, water, software \
+subscriptions) print numbers that identify the customer or the contracted \
+service and repeat on every invoice of it ("Cliente", "Cuenta", "N° de \
+cuenta", "Contrato", "Suministro", "NIS", "Línea", "Servicio"): list them in \
+references.customer_identifiers with their label. Leave out CUITs, the \
+document number, the CAE, receipt or payment numbers, card numbers, dates \
+and amounts.
 - Foreign invoices (no CUIT, no letter): letter = "none", issuer.vat = null, \
 issuer.vat_condition = "foreign", and fill country_code / foreign_tax_id.
 """

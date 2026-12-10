@@ -34,7 +34,8 @@ Por cada comprobante se crea una factura en borrador.</li>
 confirme solas las que no tienen nada que requiera revisión.</li>
 <li>Carga IVA, percepciones y otros tributos; da de alta los proveedores nuevos (con el padrón de ARCA si está el módulo de ADHOC).</li>
 <li><strong>Aprende de las facturas anteriores del proveedor</strong>: producto, cuenta, término de pago, posición fiscal y analítica
-(esta última siempre como sugerencia a revisar). Nunca da de alta productos.</li>
+(esta última siempre como sugerencia a revisar). Nunca da de alta productos. Si el proveedor factura varios servicios por mes
+(por ejemplo telefonía e internet), los distingue por los números de cliente, cuenta o contrato impresos en el comprobante.</li>
 <li>Con el módulo de Compras, <strong>vincula la factura con la orden de compra</strong> que coincide en artículos y cantidades.
 No vincula notas de crédito con su factura original.</li>
 </ul>
@@ -359,12 +360,22 @@ Solo se da de alta con un CUIT válido, o si es un proveedor del exterior con no
         ("Moneda y cotización", "La moneda del comprobante, si está activa. La cotización impresa en el comprobante; si no tiene, "
          "la de Odoo a la fecha, con aviso."),
         ("Líneas", "Descripción, cantidad, precio unitario y descuento de cada renglón. "
-         "Si no se pueden leer renglones, se agrega una línea con el total."),
+         "Si no se pueden leer renglones, se agrega una línea con el total. "
+         "Si el comprobante muestra varias alícuotas de IVA con su neto gravado pero los renglones (y las bonificaciones) no dicen "
+         "qué alícuota llevan, como en las facturas de telefonía, se carga <strong>una línea por alícuota</strong> con su neto "
+         "gravado, con el nombre de la línea de esa alícuota en la factura anterior del mismo servicio."),
+        ("Mismo servicio", "La IA lee los números que identifican al cliente o al servicio (cliente, cuenta, contrato, suministro, "
+         "línea). Las facturas anteriores del proveedor que comparten más de esos números son las del <strong>mismo servicio</strong>: "
+         "se buscan en la respuesta guardada de las facturas importadas antes y en el texto del PDF adjunto a sus últimas 24 "
+         "facturas. Si se encuentran, producto, cuenta, analítica e impuestos se aprenden solo de ellas. Si los números son "
+         "los mismos en todas las facturas (por ejemplo, solo el número de cliente) y el proveedor carga sus facturas de "
+         "distintas formas, se aprende como antes: es el caso de un servicio nuevo."),
         ("Producto", "Por el <strong>código de producto del proveedor</strong> (pestaña Compra del producto, proveedores) o por una línea "
          "<strong>idéntica</strong> de una factura anterior del proveedor. Si no se identifica, la línea queda solo con la descripción: "
          "<strong>nunca se crean productos</strong>."),
         ("Cuenta contable", "Si la línea no tiene producto, en este orden: la <strong>cuenta de gastos por defecto del proveedor</strong> "
-         "(módulo de valores por defecto del contacto), la predicción de Odoo (con la app Contabilidad), la cuenta de una "
+         "(módulo de valores por defecto del contacto), la cuenta de las facturas anteriores del mismo servicio (si se "
+         "identificó), la predicción de Odoo (con la app Contabilidad), la cuenta de una "
          "línea similar de facturas anteriores del proveedor, la única cuenta que usó el proveedor y, si no hay nada, la cuenta por defecto "
          "del diario (<strong>requiere revisión</strong>). Para un proveedor sin facturas anteriores, la predicción de Odoo solo compara con "
          "los nombres de las cuentas y también <strong>requiere revisión</strong>."),
@@ -381,8 +392,9 @@ Solo se da de alta con un CUIT válido, o si es un proveedor del exterior con no
          "<em>IVA no corresponde</em> en todas las líneas, como exige la localización. Si el IVA calculado difiere del impreso "
          "dentro de la tolerancia, se ajusta al impreso."),
         ("Percepciones y otros tributos", "Percepciones de IVA, de IIBB por provincia, de Ganancias, municipales e impuestos internos: "
-         "se agregan a la factura y su importe se fija en el <strong>resumen de impuestos al pie</strong>, igual al impreso. "
-         "Se prefiere el impuesto que usó el proveedor en facturas anteriores."),
+         "se agregan a <strong>todas las líneas</strong> y su importe se fija en el <strong>resumen de impuestos al pie</strong>, "
+         "igual al impreso. Se prefiere el impuesto que usó el proveedor en las facturas anteriores del mismo servicio, y si no, "
+         "en cualquier factura anterior."),
         header=("Dato", "Cómo se completa"),
     ) + """
 <h2>Archivo y chatter</h2>
@@ -530,6 +542,10 @@ archivo queda <em>Terminado con advertencias</em>.</li>
         ("<em>Proveedor nuevo … creado y completado con el padrón de ARCA.</em>", "Nada; conviene darle un vistazo al contacto nuevo."),
         ("<em>Producto … identificado por …</em>", "Nada."),
         ("<em>Cuenta … para la línea …: predicha por Odoo / tomada de una línea similar / la única cuenta usada…</em>", "Nada; corregir si no corresponde."),
+        ("<em>Aprendido de las facturas anteriores del proveedor del mismo servicio (…); la última es ….</em>", "Nada; si la "
+         "factura de referencia no es del mismo servicio, corregir cuentas e impuestos."),
+        ("<em>… se cargó una línea por alícuota en lugar de las líneas impresas (…).</em>", "Nada: el detalle de los renglones "
+         "queda en el PDF adjunto."),
         ("<em>Término de pago … / Posición fiscal … tomado de la última factura del proveedor.</em>", "Nada."),
         ("<em>Vinculada a la orden de compra … (n líneas).</em>", "Nada."),
         ("<em>Cuenta … la cuenta de gastos por defecto del proveedor.</em> / <em>Diario …: el diario de compras por defecto del proveedor…</em> / "

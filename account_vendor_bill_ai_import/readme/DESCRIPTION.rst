@@ -42,13 +42,31 @@ What the module does in this version:
   * **Lines** with description, quantity, price and discount, each with its
     VAT tax: by rate or treatment (exempt, untaxed), or "VAT not applicable"
     when the document type requires it (B and C invoices).
+  * **One line per VAT rate** when the invoice prints several VAT rates with
+    the taxed amount of each but its lines (and discounts) carry no rate, as
+    on telephone bills: the bill gets one line per rate with that taxed
+    amount (plus the untaxed and exempt amounts), named as on the previous
+    bill of the same service with that rate. Lines that carry their own
+    rate are always kept.
   * **Perceptions and other taxes** (VAT, gross income by province, profits,
-    municipal, internal) are added to the bill and their amount set in the
-    tax summary, as printed on the invoice. The tax the vendor used on
-    previous bills is preferred. A VAT computed within the amount tolerance
+    municipal, internal) are added to every line of the bill and their amount
+    set in the tax summary, as printed on the invoice. The tax the vendor
+    used on previous bills of the same service, else on any previous bill,
+    is preferred. A VAT computed within the amount tolerance
     is set to the printed amount.
   * **Learned from the vendor's previous bills** (its last 300 posted lines),
-    always noted in the chatter:
+    always noted in the chatter. A vendor may bill several services every
+    month (e.g. telephone and internet), each loaded its own way: the AI
+    reads the identifiers of the customer or service printed on the invoice
+    (customer number, account, contract, supply point, line) and the bills
+    that share the most of them with the invoice are its **series**. They
+    are looked up in the AI answer kept for bills imported before, else in
+    the text of the PDF attached to the vendor's last 24 bills. When a series
+    is found, everything below is learned from it only, and its account
+    comes before Odoo's prediction, which mixes all the vendor's services.
+    Identifiers shared by every bill (e.g. only the customer number) do not
+    make a series when the vendor's bills are loaded in different ways: a
+    new service then learns as before;
 
     * the **product**, by the vendor's product code on the product (its
       vendors tab), or by an identical description on a previous line.
@@ -124,7 +142,8 @@ invoice; taxes included in the prices of B and C invoices; notes from the
 AI; references to other documents (delivery notes, the original invoice of a
 credit note); product identified; the vendor's default expense account,
 default VAT or default purchase journal used; account predicted by Odoo or
-learned from previous bills; payment term or fiscal position taken from the last bill;
+learned from previous bills; previous bills of the same service used; one
+line per VAT rate loaded instead of the printed lines; payment term or fiscal position taken from the last bill;
 bill linked to a purchase order by product or vendor code.
 
 Known limitations
@@ -136,6 +155,11 @@ Known limitations
 * The journal chosen in the wizard is used, unless the vendor has its own
   default purchase journal (with *Partner Financial Defaults*).
 * One invoice per file: a PDF with several invoices is not split.
+* The series of a service needs identifiers printed on the invoice and
+  previous bills whose identifiers can be read: imported with this module,
+  or with a PDF that has text (a scanned image without text is not read).
+  The PDF text comes from Odoo's attachment index when it is installed,
+  else from the first 3 pages of the file.
 
 Batch APIs: evaluated, not used
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

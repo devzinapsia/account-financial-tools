@@ -200,7 +200,7 @@ class AiImportCommon(TestArCommon):
                 }
             ],
             "totals": {"net_taxed": 1000.0, "net_untaxed": 0.0, "net_exempt": 0.0, "taxes_total": 210.0, "total": 1210.0},
-            "references": {"purchase_order_refs": [], "other_refs": []},
+            "references": {"purchase_order_refs": [], "other_refs": [], "customer_identifiers": []},
             "warnings": [],
             "confidence": {
                 key: 0.99

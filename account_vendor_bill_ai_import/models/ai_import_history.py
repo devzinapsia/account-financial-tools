@@ -5,15 +5,28 @@ line is written after creation, so the tax amounts set from the invoice stay
 as they are. Products are never created.
 """
 
+import io
+import json
+import logging
+import re
+
 from odoo import Command, models
 from odoo.exceptions import AccessError
+from odoo.tools.pdf import PdfFileReader
 
 from ..ai_import_core import checks
-from .ai_import_file import INFO, REVIEW
+from .ai_import_file import INFO, MAX_REFERENCE_LENGTH, MAX_REFERENCES, REVIEW
+
+_logger = logging.getLogger(__name__)
 
 HISTORY_LINES = 300
 SIMILARITY_THRESHOLD = 0.5
 MAX_LISTED_LINES = 5
+# Previous bills of the vendor searched for the identifiers of the new invoice.
+MAX_REFERENCE_BILLS = 24
+# Pages of a previous bill's PDF read when its text is not indexed.
+MAX_REFERENCE_PAGES = 3
+MIN_IDENTIFIER_LENGTH = 5
 # Line fields copied from a matching previous line, only when the installed
 # modules define them (analytic is core; vehicle comes with account_fleet).
 SUGGESTED_FIELDS = ("analytic_distribution", "vehicle_id", "project_id")
@@ -21,6 +34,19 @@ SUGGESTED_FIELDS = ("analytic_distribution", "vehicle_id", "project_id")
 
 def description_key(value):
     return checks.normalize_text(value)
+
+
+def identifier_key(value):
+    """Comparable form of a printed identifier or text: lowercase, single spaces, no spaces around separators."""
+    text = " ".join(str(value or "").split()).lower()
+    return re.sub(r" ?([/\\.:-]) ?", r"\1", text)
+
+
+def text_contains(text_key, key):
+    """Whether ``key`` appears in ``text_key`` as a whole value, not inside a longer number or word."""
+    before = r"(?<!\d)" if key[0].isdigit() else r"(?<![^\W\d_])" if key[0].isalpha() else ""
+    after = r"(?!\d)" if key[-1].isdigit() else r"(?![^\W\d_])" if key[-1].isalpha() else ""
+    return re.search(before + re.escape(key) + after, text_key) is not None
 
 
 def similarity(left, right):
@@ -95,6 +121,141 @@ class AccountAiImportFile(models.Model):
             )
         return values
 
+    # -- previous bills of the same service --------------------------------------------
+
+    def _customer_identifiers(self, data):
+        """Identifiers of the customer or service printed on the invoice: [(label, value, key)].
+
+        They come from the document (untrusted): short values, values without
+        digits and the invoice's own CUITs, number and CAE are left out.
+        """
+        document = data.get("document") or {}
+        excluded = {
+            re.sub(r"\D", "", str(value or "")).lstrip("0")
+            for value in (
+                (data.get("issuer") or {}).get("vat"),
+                (data.get("receiver") or {}).get("vat"),
+                self.company_id.vat,
+                document.get("auth_code"),
+                document.get("number"),
+                "%s%s" % (document.get("point_of_sale") or "", document.get("number") or ""),
+            )
+        } - {""}
+        result, keys = [], set()
+        for item in (data.get("references") or {}).get("customer_identifiers") or []:
+            if not isinstance(item, dict):
+                continue
+            value = " ".join(str(item.get("value") or "").split())[:MAX_REFERENCE_LENGTH]
+            key = identifier_key(value)
+            digits = re.sub(r"\D", "", key)
+            if len(key) < MIN_IDENTIFIER_LENGTH or not digits or digits.lstrip("0") in excluded or key in keys:
+                continue
+            keys.add(key)
+            label = " ".join(str(item.get("label") or "").split())[:MAX_REFERENCE_LENGTH]
+            result.append((label, value, key))
+        return result[:MAX_REFERENCES]
+
+    def _attachment_text(self, attachment):
+        """Text of a previous bill's PDF: the indexed content, else read from the file. Empty when unreadable."""
+        try:
+            text = attachment.index_content or ""
+            if not text.strip() and attachment.mimetype == "application/pdf":
+                reader = PdfFileReader(io.BytesIO(attachment.raw), strict=False)
+                text = "\n".join(page.extract_text() or "" for page in reader.pages[:MAX_REFERENCE_PAGES])
+        except AccessError:
+            return ""
+        except Exception:  # noqa: BLE001 - an unreadable PDF only means the bill is not compared
+            _logger.info("AI import: the text of attachment %s could not be read", attachment.id)
+            return ""
+        return identifier_key(text)
+
+    def _previous_bill_identifiers(self, moves, keys, builder):
+        """Per previous bill, the identifier keys found on it, as ``{move: set}``.
+
+        A bill this module created is read from its saved AI answer; any bill
+        also from the text of its PDF. Bills with nothing to read are left out.
+        """
+        found = {}
+        files = self.env["account.ai.import.file"].sudo().search(
+            [("move_id", "in", moves.ids), ("raw_json", "!=", False)]
+        )
+        for file in files:
+            try:
+                saved = json.loads(file.raw_json)
+                items = saved["references"]["customer_identifiers"]
+            except (ValueError, KeyError, TypeError):
+                continue
+            printed = {identifier_key(item.get("value")) for item in items if isinstance(item, dict)}
+            found.setdefault(file.move_id, set()).update(key for key in keys if key in printed)
+        attachments = builder["env"]["ir.attachment"].search(
+            [
+                ("res_model", "=", "account.move"),
+                ("res_id", "in", moves.ids),
+                ("mimetype", "in", ("application/pdf", "text/plain", "text/xml")),
+            ]
+        )
+        for attachment in attachments:
+            text = self._attachment_text(attachment)
+            if text:
+                move = moves.browse(attachment.res_id)
+                found.setdefault(move, set()).update(key for key in keys if text_contains(text, key))
+        return found
+
+    def _reference_series(self, data, builder):
+        """The vendor's previous bills of the same service as the invoice: (bills, matched identifiers) or None.
+
+        A vendor can bill several services each month (e.g. telephone and
+        internet). The bills that share the most printed identifiers with the
+        invoice (customer number, account, contract...) form its series, the
+        most recent first. When every readable bill shares the same ones (e.g.
+        only the customer number), they are a series only if they carry all the
+        invoice's identifiers and the vendor's bills are all loaded alike: a new
+        service, or a vendor with several, then learns as without identifiers.
+        """
+        identifiers = self._customer_identifiers(data)
+        history = builder["history_lines"]
+        if not identifiers or not history:
+            return None
+        moves = history.move_id[:MAX_REFERENCE_BILLS]
+        found = self._previous_bill_identifiers(moves, [key for _label, _value, key in identifiers], builder)
+        known = moves.filtered(lambda move: move in found)
+        best = max((len(found[move]) for move in known), default=0)
+        if not best:
+            return None
+        series = known.filtered(lambda move: len(found[move]) == best)
+        if series == known:
+            # Nothing told the bills apart: only a full match on a vendor whose bills are all alike is a series.
+            shapes = {frozenset(history.filtered(lambda line: line.move_id == move).account_id.ids) for move in known}
+            if best < len(identifiers) or len(shapes) > 1:
+                return None
+        matched = found[series[0]]
+        return series, [(label, value) for label, value, key in identifiers if key in matched]
+
+    def _apply_reference_series(self, data, builder):
+        """Learn only from the previous bills of the same service, when they can be told apart."""
+        reference = self._reference_series(data, builder)
+        if not reference:
+            return
+        series, matched = reference
+        history = builder["history_lines"]
+        lines = history.filtered(lambda line: line.move_id in series)
+        builder.update(
+            history_lines=lines,
+            reference_move=series[0],
+            tax_history=lines.tax_ids | builder["tax_history"],
+        )
+        builder["warnings"].append(
+            (
+                INFO,
+                self.env._(
+                    "Learned from the vendor's previous bills of the same service (%(identifiers)s); the last one "
+                    "is %(bill)s.",
+                    identifiers=", ".join(" ".join(part for part in pair if part) for pair in matched),
+                    bill=series[0].display_name,
+                ),
+            )
+        )
+
     # -- products ----------------------------------------------------------------------
 
     def _identify_product(self, line, builder):
@@ -162,8 +323,10 @@ class AccountAiImportFile(models.Model):
         """The account of the matching previous line, or the vendor's only account."""
         if match and match.account_id.active:
             return match.account_id
-        accounts = builder["history_lines"].account_id
-        if len(accounts) == 1 and len(builder["history_lines"]) >= 2 and accounts.active:
+        lines = builder["history_lines"]
+        accounts = lines.account_id
+        # Without a series, one previous line is too little to call it the vendor's account.
+        if len(accounts) == 1 and accounts.active and (builder.get("reference_move") or len(lines) >= 2):
             return accounts
         return builder["env"]["account.account"]
 
@@ -211,26 +374,31 @@ class AccountAiImportFile(models.Model):
     def _learn_from_history(self, data, builder, line_vals):
         """Products, accounts and suggestions for the line values, with their warnings."""
         warnings = builder["warnings"]
+        reference = builder.get("reference_move")
         products_by, learned, defaults, suggestions = [], [], [], []
         for vals, info in zip(line_vals, builder["line_info"], strict=True):
             if vals.get("purchase_line_id"):
                 continue
             match = info["history_match"]
-            if not vals.get("product_id"):
+            if info.get("product_how"):
+                products_by.append((vals["name"], info["product"], info["product_how"]))
+            # With a series, a product found on it keeps the account the series used with it.
+            if not vals.get("product_id") or (reference and info.get("product_how") == "history"):
                 account, source = self._configured_account(builder), "configured"
+                if not account and reference:
+                    # The series comes first: Odoo's prediction mixes all the vendor's services.
+                    account, source = self._history_account(match, builder), "series"
                 if not account:
                     account = self._predicted_account(vals["name"], builder)
                     # Without previous bills, Odoo can only match the description to account names.
                     source = "odoo" if builder["history_lines"] else "odoo_names"
-                if not account:
+                if not account and not reference:
                     account, source = self._history_account(match, builder), "history"
                 if account:
                     vals["account_id"] = account.id
                     learned.append((vals["name"], account, source, match))
-                else:
+                elif not vals.get("product_id"):
                     defaults.append(vals["name"])
-            elif info.get("product_how"):
-                products_by.append((vals["name"], info["product"], info["product_how"]))
             values, labels = self._suggested_values(vals, match, builder)
             if values:
                 vals.update(values)
@@ -271,7 +439,19 @@ class AccountAiImportFile(models.Model):
                     )
                 )
                 continue
-            if source == "odoo":
+            if source == "series" and match:
+                text = self.env._(
+                    "Account %(account)s for line \"%(line)s\": taken from a similar line on a previous bill of the "
+                    "same service (\"%(previous)s\").",
+                    account=account.display_name, line=name, previous=match.name,
+                )
+            elif source == "series":
+                text = self.env._(
+                    "Account %(account)s for line \"%(line)s\": the account used on the vendor's previous bills of "
+                    "the same service.",
+                    account=account.display_name, line=name,
+                )
+            elif source == "odoo":
                 text = self.env._("Account %(account)s for line \"%(line)s\": predicted by Odoo from previous bills.",
                                   account=account.display_name, line=name)
             elif match:
@@ -328,6 +508,9 @@ class AccountAiImportFile(models.Model):
 
     def _line_commands(self, data, builder):
         """Line values from the invoice, completed with the history and the purchase order."""
+        lines_by_rate = self._lines_by_vat_rate(data, builder)
+        if lines_by_rate:
+            data = dict(data, lines=lines_by_rate)
         line_vals = self._line_values(data, builder)
         for vals, info in zip(line_vals, builder["line_info"], strict=True):
             product, how = self._identify_product(info["line"], builder)

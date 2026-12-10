@@ -106,7 +106,7 @@ def valid_invoice(**overrides):
             },
         ],
         "totals": {"net_taxed": 1000.0, "net_untaxed": 0.0, "net_exempt": 0.0, "taxes_total": 240.0, "total": 1240.0},
-        "references": {"purchase_order_refs": ["OC-0001"], "other_refs": []},
+        "references": {"purchase_order_refs": ["OC-0001"], "other_refs": [], "customer_identifiers": []},
         "warnings": [],
         "confidence": {
             "issuer_vat": 0.99,

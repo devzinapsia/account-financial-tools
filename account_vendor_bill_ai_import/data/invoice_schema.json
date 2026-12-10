@@ -331,7 +331,7 @@
     "references": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["purchase_order_refs", "other_refs"],
+      "required": ["purchase_order_refs", "other_refs", "customer_identifiers"],
       "properties": {
         "purchase_order_refs": {
           "type": "array",
@@ -341,7 +341,23 @@
         "other_refs": {
           "type": "array",
           "items": {"type": "string"},
-          "description": "Other references: delivery notes (remitos), customer reference, related invoice of a credit note."
+          "description": "Other references: delivery notes (remitos), related invoice of a credit note. Customer or service numbers go in customer_identifiers."
+        },
+        "customer_identifiers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "value"],
+            "properties": {
+              "label": {
+                "type": ["string", "null"],
+                "description": "Label as printed (\"Cliente\", \"Cuenta\", \"Contrato\", \"Suministro\", \"NIS\", \"Línea\")."
+              },
+              "value": {"type": "string", "description": "Value exactly as printed."}
+            }
+          },
+          "description": "Numbers the vendor gives this customer or contracted service and prints on every invoice of it: customer number, account, contract, supply point, service or line number. Not CUITs, document numbers, CAE, receipt or payment numbers, card numbers, dates or amounts."
         }
       }
     },
