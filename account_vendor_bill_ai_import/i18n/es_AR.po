@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 13:38+0000\n"
-"PO-Revision-Date: 2026-12-10 13:38+0000\n"
+"POT-Creation-Date: 2026-12-10 23:20+0000\n"
+"PO-Revision-Date: 2026-12-10 23:20+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es_AR\n"
@@ -613,6 +613,22 @@ msgid ""
 msgstr ""
 "El tipo de documento %(type)s no está disponible para este proveedor y "
 "diario; cargue el tipo de documento y el número a mano (número %(number)s)."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+msgid "Document type %s taken from the vendor's previous bills."
+msgstr "Tipo de documento %s tomado de las facturas anteriores del proveedor."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+msgid ""
+"Document type %s: the one most used on the vendor's previous bills; check "
+"it."
+msgstr ""
+"Tipo de documento %s: el más usado en las facturas anteriores del proveedor;"
+" contrólelo."
 
 #. module: account_vendor_bill_ai_import
 #: model:ir.model.fields.selection,name:account_vendor_bill_ai_import.selection__account_ai_import_batch__state__done
@@ -1444,6 +1460,17 @@ msgstr ""
 "contrólela a mano."
 
 #. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+msgid ""
+"Quantity times unit price does not give the printed subtotal of: %s. The "
+"printed subtotal was loaded, as it adds up to the invoice totals."
+msgstr ""
+"La cantidad por el precio unitario no da el subtotal impreso de: %s. Se "
+"cargó el subtotal impreso, que es el que cuadra con los totales del "
+"comprobante."
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields.selection,name:account_vendor_bill_ai_import.selection__account_ai_import_batch__state__queued
 msgid "Queued"
 msgstr "En cola"
@@ -1796,6 +1823,16 @@ msgid ""
 msgstr ""
 "No se pudo identificar el documento como factura o nota de crédito; "
 "revíselo."
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
+msgid ""
+"The document type takes no VAT: the VAT printed on the invoice (%s) was "
+"added to the line amounts."
+msgstr ""
+"El tipo de documento no discrimina IVA: el IVA impreso en el comprobante "
+"(%s) se sumó a los importes de las líneas."
 
 #. module: account_vendor_bill_ai_import
 #. odoo-python

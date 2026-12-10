@@ -27,6 +27,8 @@ MAX_REFERENCE_BILLS = 24
 # Pages of a previous bill's PDF read when its text is not indexed.
 MAX_REFERENCE_PAGES = 3
 MIN_IDENTIFIER_LENGTH = 5
+# Letters of Argentine documents: a document type learned from history must have the printed one.
+LETTERS = ("A", "B", "C", "E", "M")
 # Line fields copied from a matching previous line, only when the installed
 # modules define them (analytic is core; vehicle comes with account_fleet).
 SUGGESTED_FIELDS = ("analytic_distribution", "vehicle_id", "project_id")
@@ -62,21 +64,47 @@ class AccountAiImportFile(models.Model):
 
     # -- history -----------------------------------------------------------------------
 
-    def _vendor_history_lines(self, env, partner):
-        """Product lines of the vendor's posted bills in the batch company, most recent first."""
+    def _vendor_history_lines(self, env, partner, until=None):
+        """Product lines of the vendor's posted bills in the batch company, most recent first.
+
+        With ``until`` (the invoice date), only the bills dated up to that day:
+        an invoice loaded late does not learn from the bills that came after it.
+        """
         if not partner:
             return env["account.move.line"]
-        return env["account.move.line"].search(
-            [
-                ("company_id", "=", self.company_id.id),
-                ("move_id.commercial_partner_id", "=", partner.commercial_partner_id.id),
-                ("move_id.move_type", "in", ("in_invoice", "in_refund")),
-                ("move_id.state", "=", "posted"),
-                ("display_type", "=", "product"),
-            ],
-            order="date desc, id desc",
-            limit=HISTORY_LINES,
-        )
+        domain = [
+            ("company_id", "=", self.company_id.id),
+            ("move_id.commercial_partner_id", "=", partner.commercial_partner_id.id),
+            ("move_id.move_type", "in", ("in_invoice", "in_refund")),
+            ("move_id.state", "=", "posted"),
+            ("display_type", "=", "product"),
+        ]
+        if until:
+            domain.append(("move_id.invoice_date", "<=", until))
+        return env["account.move.line"].search(domain, order="date desc, id desc", limit=HISTORY_LINES)
+
+    def _history_document_type(self, document, move_type, builder):
+        """The document type of the vendor's previous bills, when the invoice does not show one.
+
+        Returns (document type, sure): sure when every previous bill of that
+        kind used it; otherwise the most used one. Empty when there is none.
+        """
+        empty = builder["env"]["l10n_latam.document.type"]
+        internal_type = "credit_note" if move_type == "in_refund" else "invoice"
+        letter = document.get("letter")
+        counts = {}
+        for move in builder["history_lines"].move_id:
+            doc_type = move.l10n_latam_document_type_id
+            if move.move_type != move_type or not doc_type.active or doc_type.internal_type != internal_type:
+                continue
+            if letter in LETTERS and doc_type.l10n_ar_letter != letter:
+                continue
+            counts[doc_type] = counts.get(doc_type, 0) + 1
+        if not counts:
+            return empty, False
+        # Most used first; on a tie, the one of the most recent bill (dict keeps that order).
+        best = max(counts, key=counts.get)
+        return best, len(counts) == 1
 
     def _history_match(self, description, builder):
         """The previous line closest to a description: (line, exact) or (empty, False)."""
@@ -332,18 +360,34 @@ class AccountAiImportFile(models.Model):
 
     # -- analytics, vehicle, project ------------------------------------------------------
 
+    def _usual_line(self, lines):
+        """The most recent of the lines whose analytic is the one most bills used (none counts too).
+
+        Each bill counts once per analytic, so a bill with many lines does not
+        outweigh the others; on a tie the most recent bill wins.
+        """
+        votes = {}
+        for line in lines:
+            key = json.dumps(line.analytic_distribution or {}, sort_keys=True)
+            entry = votes.setdefault(key, {"moves": set(), "line": line})
+            entry["moves"].add(line.move_id.id)
+        best = max(votes.values(), key=lambda entry: len(entry["moves"]))
+        return best["line"]
+
     def _suggested_values(self, line_vals, match, builder):
-        """Analytic, vehicle and project of a previous line that matches this one."""
+        """Analytic, vehicle and project of the previous lines that match this one, as most bills had them."""
         history = builder["history_lines"]
         previous = history.browse()
         if line_vals.get("product_id"):
-            previous = history.filtered(lambda h: h.product_id.id == line_vals["product_id"])[:1]
+            previous = history.filtered(lambda h: h.product_id.id == line_vals["product_id"])
         if not previous and match and description_key(match.name) == description_key(line_vals.get("name")):
-            previous = match
+            key = description_key(match.name)
+            previous = history.filtered(lambda h: description_key(h.name) == key)
         if not previous and line_vals.get("account_id"):
-            previous = history.filtered(lambda h: h.account_id.id == line_vals["account_id"])[:1]
+            previous = history.filtered(lambda h: h.account_id.id == line_vals["account_id"])
         if not previous:
             return {}, []
+        previous = self._usual_line(previous)
         fields_ = previous._fields
         values, labels = {}, []
         # A value the batch user cannot read (no analytic or fleet rights) is simply not suggested.

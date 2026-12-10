@@ -584,7 +584,7 @@ class AccountAiImportFile(models.Model):
             )
 
         partner = self._resolve_vendor(data, warnings)
-        history_lines = self._vendor_history_lines(env, partner)
+        history_lines = self._vendor_history_lines(env, partner, until=document.get("issue_date"))
 
         number = None
         if document.get("point_of_sale") and document.get("number"):
@@ -597,6 +597,21 @@ class AccountAiImportFile(models.Model):
             doc_type = doc_type.search(
                 [("code", "=", document["doc_type_code"]), ("country_id.code", "=", "AR")], limit=1
             )
+        elif number and document["internal_type"] in ("invoice", "credit_note"):
+            # No code printed (e.g. a foreign invoice): the type the vendor's bills were loaded with.
+            doc_type, sure = self._history_document_type(
+                document, move_type, {"env": env, "history_lines": history_lines}
+            )
+            if doc_type:
+                text = (
+                    self.env._("Document type %s taken from the vendor's previous bills.", doc_type.display_name)
+                    if sure
+                    else self.env._(
+                        "Document type %s: the one most used on the vendor's previous bills; check it.",
+                        doc_type.display_name,
+                    )
+                )
+                warnings.append((INFO if sure else REVIEW, text))
         formatted_number = None
         if doc_type and number:
             try:
@@ -791,6 +806,74 @@ class AccountAiImportFile(models.Model):
                 )
         return move
 
+    @api.model
+    def _line_amount(self, line, use_subtotal=False):
+        """Amount of an extracted line: the printed subtotal, or quantity times price less the discount."""
+        if line.get("price_unit") is None or (use_subtotal and line.get("subtotal") is not None):
+            return line.get("subtotal") or 0.0
+        discount = line.get("discount_percent") or 0.0
+        return (line.get("quantity") or 1.0) * line["price_unit"] * (1 - discount / 100)
+
+    @api.model
+    def _line_differs(self, line):
+        """Whether quantity times price (less the discount) is not the printed subtotal."""
+        if line.get("price_unit") is None or line.get("subtotal") is None:
+            return False
+        return round(self._line_amount(line), 2) != round(line["subtotal"], 2)
+
+    def _use_printed_subtotals(self, data):
+        """Whether the printed line subtotals, not quantity times price, add up to the invoice totals.
+
+        A line can print a unit price with taxes (fuel tickets) or round its
+        subtotal differently from its price. The subtotals win only when their
+        sum is the invoice's net (or the total less the taxes outside VAT) and is
+        closer to it than quantity times price.
+        """
+        lines = data["lines"]
+        total = (data.get("totals") or {}).get("total")
+        if total is None or not any(self._line_differs(line) for line in lines):
+            return False
+        on_top = [item for item in data["taxes"] if item.get("amount") and not item.get("included_in_line_prices")]
+        net = total - sum(item["amount"] for item in on_top)
+        gross = total - sum(item["amount"] for item in on_top if item.get("tax_kind") != "vat")
+
+        def distance(amount):
+            return min(abs(amount - net), abs(amount - gross))
+
+        by_subtotal = distance(sum(self._line_amount(line, use_subtotal=True) for line in lines))
+        by_price = distance(sum(self._line_amount(line) for line in lines))
+        return by_subtotal <= self.company_id.ai_import_total_tolerance and by_subtotal < by_price
+
+    def _add_vat_to_lines(self, data, values, warnings):
+        """On a document type that takes no VAT, the VAT printed apart from the lines becomes part of them.
+
+        Only when the lines plus that VAT (and the other taxes on top) are the
+        invoice total: the VAT cannot be credited, so it is part of the cost,
+        as it is on a bill loaded by hand.
+        """
+        total = (data.get("totals") or {}).get("total")
+        on_top = [item for item in data["taxes"] if item.get("amount") and not item.get("included_in_line_prices")]
+        vat = sum(item["amount"] for item in on_top if item.get("tax_kind") == "vat")
+        others = sum(item["amount"] for item in on_top if item.get("tax_kind") != "vat")
+        lines_total = sum(v["quantity"] * v["price_unit"] * (1 - v["discount"] / 100) for v in values)
+        if not vat or total is None or not lines_total:
+            return
+        if abs(lines_total + vat + others - total) > self.company_id.ai_import_total_tolerance:
+            return
+        factor = (lines_total + vat) / lines_total
+        for vals in values:
+            vals["price_unit"] *= factor
+        warnings.append(
+            (
+                INFO,
+                self.env._(
+                    "The document type takes no VAT: the VAT printed on the invoice (%s) was added to the line "
+                    "amounts.",
+                    vat,
+                ),
+            )
+        )
+
     def _line_values(self, data, builder):
         """One dict of values per invoice line (name, quantity, price, VAT).
 
@@ -804,12 +887,21 @@ class AccountAiImportFile(models.Model):
         ]
         vat_taxes = self._line_vat_taxes(data, builder, warnings)
         not_applicable_only = self._vat_not_applicable_only(data, builder)
-        values = []
+        use_subtotals = self._use_printed_subtotals(data)
+        price_digits = self.env["decimal.precision"].precision_get("Product Price")
+        values, from_subtotal = [], []
         for line, vat_tax in zip(data["lines"], vat_taxes, strict=True):
             quantity = line.get("quantity") or 1.0
             price_unit = line.get("price_unit")
-            if price_unit is None and line.get("subtotal") is not None:
-                price_unit = line["subtotal"] / quantity
+            discount = line.get("discount_percent") or 0.0
+            subtotal = line.get("subtotal")
+            if subtotal is not None and (price_unit is None or (use_subtotals and self._line_differs(line))):
+                if price_unit is not None:
+                    from_subtotal.append(line.get("description") or "-")
+                price_unit, discount = subtotal / quantity, 0.0
+                if round(round(price_unit, price_digits) * quantity, 2) != round(subtotal, 2):
+                    # The price would be rounded off the printed subtotal: one unit at the subtotal.
+                    quantity, price_unit = 1.0, subtotal
             if price_unit is None:
                 warnings.append(
                     (REVIEW, self.env._("Line \"%s\" has no amount; complete it.", line.get("description") or ""))
@@ -827,10 +919,23 @@ class AccountAiImportFile(models.Model):
                     "name": line.get("description") or self.env._("Line without description"),
                     "quantity": quantity,
                     "price_unit": price_unit or 0.0,
-                    "discount": line.get("discount_percent") or 0.0,
+                    "discount": discount,
                     "tax_ids": [Command.set(vat_tax.ids)],
                 }
             )
+        if from_subtotal:
+            warnings.append(
+                (
+                    INFO,
+                    self.env._(
+                        "Quantity times unit price does not give the printed subtotal of: %s. The printed subtotal "
+                        "was loaded, as it adds up to the invoice totals.",
+                        ", ".join('"%s"' % name for name in from_subtotal[:5]),
+                    ),
+                )
+            )
+        if not_applicable_only:
+            self._add_vat_to_lines(data, values, warnings)
         if not values:
             total = (data.get("totals") or {}).get("total") or 0.0
             warnings.append(

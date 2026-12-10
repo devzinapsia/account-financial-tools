@@ -41,7 +41,15 @@ What the module does in this version:
     CAI and their due date, service dates.
   * **Lines** with description, quantity, price and discount, each with its
     VAT tax: by rate or treatment (exempt, untaxed), or "VAT not applicable"
-    when the document type requires it (B and C invoices).
+    when the document type requires it (B and C invoices, or a document type
+    of the company for foreign invoices). On such a document type, a VAT
+    printed apart from the lines is added to the line amounts when lines plus
+    VAT are the invoice total, as it cannot be credited. When quantity times
+    unit price does not give the printed subtotal of a line (a fuel ticket
+    prints the price with taxes; some invoices round the subtotal), the
+    printed subtotal is loaded if the subtotals, and not quantity times
+    price, add up to the invoice totals (one unit at the subtotal when the
+    price cannot be rounded to give it).
   * **One line per VAT rate** when the invoice prints several VAT rates with
     the taxed amount of each but its lines (and discounts) carry no rate, as
     on telephone bills: the bill gets one line per rate with that taxed
@@ -54,8 +62,9 @@ What the module does in this version:
     used on previous bills of the same service, else on any previous bill,
     is preferred. A VAT computed within the amount tolerance
     is set to the printed amount.
-  * **Learned from the vendor's previous bills** (its last 300 posted lines),
-    always noted in the chatter. A vendor may bill several services every
+  * **Learned from the vendor's previous bills** (its last 300 posted lines
+    dated up to the invoice date: an invoice loaded late does not learn from
+    the bills after it), always noted in the chatter. A vendor may bill several services every
     month (e.g. telephone and internet), each loaded its own way: the AI
     reads the identifiers of the customer or service printed on the invoice
     (customer number, account, contract, supply point, line) and the bills
@@ -81,12 +90,17 @@ What the module does in this version:
       For a vendor without previous bills, Odoo can only compare the line with
       the account names: that suggestion also requires review;
     * the VAT of a line whose rate could not be read, from a similar line;
+    * the **document type** when the invoice prints no ARCA code (e.g. a
+      foreign invoice): the one the vendor's previous bills of that kind were
+      loaded with, for information when they all used it, else the most used
+      one, to review;
     * the **payment term** and **fiscal position** of the last bill, when the
       invoice shows no due date and the vendor has none of its own;
     * the **analytic distribution**, and the **vehicle** or **project** when
-      those fields exist in the database, of a previous line with the same
-      product, description or account: suggested, always to review (values
-      archived or that the user cannot see are not suggested).
+      those fields exist in the database, as most previous bills had them on
+      the lines with the same product, description or account (no analytic
+      counts too; on a tie, the most recent bill): suggested, always to review
+      (values archived or that the user cannot see are not suggested).
 
   * **Vendor defaults**, with the ``account_vendor_bill_ai_import_partner_defaults``
     bridge (installed automatically with *Partner Financial Defaults*): the
@@ -121,7 +135,8 @@ Warning severities
 
 **Requires review** (the bill is never confirmed automatically): vendor not
 found, ambiguous, matched by name or created from the invoice data only;
-document type not available or not determined; unexpected number format;
+document type not available or not determined, or taken as the most used of
+several on the vendor's previous bills; unexpected number format;
 document not identified as an invoice or credit note; a tax that could not be
 loaded or whose amount could not be set; a VAT far from the printed amount;
 bill total different from the invoice total; lines plus taxes not adding up
@@ -143,7 +158,9 @@ AI; references to other documents (delivery notes, the original invoice of a
 credit note); product identified; the vendor's default expense account,
 default VAT or default purchase journal used; account predicted by Odoo or
 learned from previous bills; previous bills of the same service used; one
-line per VAT rate loaded instead of the printed lines; payment term or fiscal position taken from the last bill;
+line per VAT rate loaded instead of the printed lines; document type taken
+from the vendor's previous bills; printed line subtotals loaded instead of
+quantity times price; VAT added to the lines of a document type without VAT; payment term or fiscal position taken from the last bill;
 bill linked to a purchase order by product or vendor code.
 
 Known limitations

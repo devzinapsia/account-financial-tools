@@ -33,8 +33,8 @@ Por cada comprobante se crea una factura en borrador.</li>
 <li>Por defecto <strong>no confirma facturas</strong>: quedan en borrador hasta que una persona las revisa. Se puede configurar para que
 confirme solas las que no tienen nada que requiera revisión.</li>
 <li>Carga IVA, percepciones y otros tributos; da de alta los proveedores nuevos (con el padrón de ARCA si está el módulo de ADHOC).</li>
-<li><strong>Aprende de las facturas anteriores del proveedor</strong>: producto, cuenta, término de pago, posición fiscal y analítica
-(esta última siempre como sugerencia a revisar). Nunca da de alta productos. Si el proveedor factura varios servicios por mes
+<li><strong>Aprende de las facturas anteriores del proveedor</strong> (solo de las de fecha igual o anterior a la del comprobante):
+producto, cuenta, tipo de documento, término de pago, posición fiscal y analítica (esta última siempre como sugerencia a revisar). Nunca da de alta productos. Si el proveedor factura varios servicios por mes
 (por ejemplo telefonía e internet), los distingue por los números de cliente, cuenta o contrato impresos en el comprobante.</li>
 <li>Con el módulo de Compras, <strong>vincula la factura con la orden de compra</strong> que coincide en artículos y cantidades.
 No vincula notas de crédito con su factura original.</li>
@@ -352,6 +352,8 @@ Solo se da de alta con un CUIT válido, o si es un proveedor del exterior con no
 """ + rows(
         ("Tipo", "Nota de crédito → nota de crédito de proveedor. Factura o nota de débito → factura de proveedor."),
         ("Tipo de documento y número", "Por el código ARCA del comprobante (por ejemplo, Factura A) y el punto de venta y número. "
+         "Si el comprobante no trae código ARCA (por ejemplo, una factura del exterior), el tipo con el que se cargaron las "
+         "facturas anteriores del proveedor: informativo si siempre fue el mismo, a revisar si se toma el más usado de varios. "
          "Si el tipo no está disponible para ese proveedor y diario (por ejemplo, el proveedor no tiene condición frente al IVA), "
          "el número se guarda en <em>Referencia</em> y se avisa."),
         ("Fechas", "Fecha de factura y contable = fecha de emisión. Vencimiento si el comprobante lo indica (se quita el plazo de pago). "
@@ -360,6 +362,9 @@ Solo se da de alta con un CUIT válido, o si es un proveedor del exterior con no
         ("Moneda y cotización", "La moneda del comprobante, si está activa. La cotización impresa en el comprobante; si no tiene, "
          "la de Odoo a la fecha, con aviso."),
         ("Líneas", "Descripción, cantidad, precio unitario y descuento de cada renglón. "
+         "Si la cantidad por el precio no da el subtotal impreso (un ticket de combustible imprime el precio con impuestos; "
+         "algunas facturas redondean el subtotal), se carga el <strong>subtotal impreso</strong> cuando es el que cuadra con los "
+         "totales del comprobante (una unidad al subtotal si el precio no se puede redondear para darlo). "
          "Si no se pueden leer renglones, se agrega una línea con el total. "
          "Si el comprobante muestra varias alícuotas de IVA con su neto gravado pero los renglones (y las bonificaciones) no dicen "
          "qué alícuota llevan, como en las facturas de telefonía, se carga <strong>una línea por alícuota</strong> con su neto "
@@ -381,15 +386,18 @@ Solo se da de alta con un CUIT válido, o si es un proveedor del exterior con no
          "los nombres de las cuentas y también <strong>requiere revisión</strong>."),
         ("Término de pago y posición fiscal", "Si el comprobante no trae vencimiento y el proveedor no tiene término de pago propio, el de su "
          "última factura. Si no le corresponde una posición fiscal propia, la de su última factura."),
-        ("Analítica, vehículo y proyecto", "Si esos campos existen en la base: los de una línea anterior con el mismo producto, descripción "
-         "o cuenta, como <strong>sugerencia que requiere revisión</strong>. Nunca se copian cuentas analíticas ni vehículos archivados."),
+        ("Analítica, vehículo y proyecto", "Si esos campos existen en la base: los que tuvo la <strong>mayoría</strong> de las facturas "
+         "anteriores en las líneas con el mismo producto, descripción o cuenta (no tener analítica también cuenta; si empatan, la "
+         "factura más reciente), como <strong>sugerencia que requiere revisión</strong>. Así, una factura cargada sin analítica no "
+         "cambia lo que enseñan las demás. Nunca se copian cuentas analíticas ni vehículos archivados."),
         ("Orden de compra", "Con el módulo puente de Compras: ver «Duplicados y referencias a otros comprobantes»."),
         ("Valores por defecto del proveedor", "Con el módulo <em>Partner Financial Defaults</em> (<code>account_partner_defaults</code>): "
          "su cuenta de gastos va primero; sus impuestos de compra se prefieren cuando el comprobante trae un impuesto de ese tipo "
          "(y su IVA se usa si no se pudo leer la alícuota); su diario de compras reemplaza al elegido en el asistente. "
          "Nunca se agrega un impuesto por defecto que el comprobante no muestra."),
         ("IVA", "Uno por línea, según su alícuota (21, 10,5, 27…) o tratamiento (exento, no gravado). En facturas B y C, "
-         "<em>IVA no corresponde</em> en todas las líneas, como exige la localización. Si el IVA calculado difiere del impreso "
+         "<em>IVA no corresponde</em> en todas las líneas, como exige la localización; lo mismo en los tipos de documento sin IVA "
+         "(por ejemplo, el de facturas del exterior), donde el IVA impreso aparte se suma a los renglones si así cuadra el total. Si el IVA calculado difiere del impreso "
          "dentro de la tolerancia, se ajusta al impreso."),
         ("Percepciones y otros tributos", "Percepciones de IVA, de IIBB por provincia, de Ganancias, municipales e impuestos internos: "
          "se agregan a <strong>todas las líneas</strong> y su importe se fija en el <strong>resumen de impuestos al pie</strong>, "
@@ -518,6 +526,7 @@ archivo queda <em>Terminado con advertencias</em>.</li>
         ("<em>No se pudo leer la provincia de …; se usó …, como en las facturas anteriores del proveedor.</em>", "Confirmar la provincia de la percepción."),
         ("<em>… la factura calcula … y el comprobante muestra …; revise las líneas y su IVA.</em>", "El IVA difiere más que la tolerancia: revisar alícuotas y precios."),
         ("<em>No se pudo leer la alícuota de IVA de: …</em> / <em>No hay un impuesto de IVA de compras con código ARCA …</em>", "Cargar el IVA en esas líneas."),
+        ("<em>Tipo de documento …: el más usado en las facturas anteriores del proveedor; contrólelo.</em>", "Verificar el tipo de documento."),
         ("<em>El total de la factura cargada (…) difiere del total del comprobante (…).</em>", "Buscar la diferencia antes de confirmar."),
         ("<em>En la propia factura, las líneas más los impuestos no suman el total.</em>", "El comprobante (o su lectura) no cierra: controlar renglón por renglón."),
         ("<em>La línea «…» no tiene importe…</em> / <em>No se pudieron leer las líneas…</em>", "Completar o separar las líneas."),
@@ -547,6 +556,11 @@ archivo queda <em>Terminado con advertencias</em>.</li>
         ("<em>… se cargó una línea por alícuota en lugar de las líneas impresas (…).</em>", "Nada: el detalle de los renglones "
          "queda en el PDF adjunto."),
         ("<em>Término de pago … / Posición fiscal … tomado de la última factura del proveedor.</em>", "Nada."),
+        ("<em>Tipo de documento … tomado de las facturas anteriores del proveedor.</em>", "Nada; corregir si no corresponde."),
+        ("<em>La cantidad por el precio unitario no da el subtotal impreso de: …</em>", "Nada: se cargó el subtotal impreso, "
+         "que es el que cuadra con los totales."),
+        ("<em>El tipo de documento no discrimina IVA: el IVA impreso en el comprobante (…) se sumó a los importes de las líneas.</em>",
+         "Nada: ese IVA no se computa como crédito fiscal y forma parte del costo."),
         ("<em>Vinculada a la orden de compra … (n líneas).</em>", "Nada."),
         ("<em>Cuenta … la cuenta de gastos por defecto del proveedor.</em> / <em>Diario …: el diario de compras por defecto del proveedor…</em> / "
          "<em>Se usó el IVA por defecto del proveedor…</em>", "Nada: es la configuración del contacto."),
