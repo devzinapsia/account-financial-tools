@@ -74,6 +74,11 @@ class ResCompany(models.Model):
         "Confirm when nothing requires review: bills without any warning of the \"requires review\" "
         "severity are confirmed automatically; the others, or any bill that fails to confirm, stay in draft.",
     )
+    ai_import_review_analytic = fields.Boolean(
+        string="Review the analytic learned from previous bills",
+        help="When set, a bill whose analytic was taken from the vendor's previous bills requires review and is "
+        "never confirmed automatically. When not set, it is only noted for information.",
+    )
     ai_import_total_tolerance = fields.Float(
         string="Amount tolerance",
         default=1.0,

@@ -155,7 +155,7 @@ class TestAiImportHistory(AiImportCommon):
 
     # -- analytics ------------------------------------------------------------------------
 
-    def test_analytic_is_suggested_and_requires_review(self):
+    def test_analytic_is_taken_for_information(self):
         self.company.ai_import_bill_state = "post"
         plan = self.env["account.analytic.plan"].create({"name": "Cost centers"})
         plant = self.env["account.analytic.account"].create({"name": "Plant", "plan_id": plan.id})
@@ -175,8 +175,29 @@ class TestAiImportHistory(AiImportCommon):
         file = self._run("analytic", self._data_for(vendor, "00000210", "Electricity"))
         move = file.move_id
         self.assertEqual(move.invoice_line_ids.analytic_distribution, {str(plant.id): 100})
-        self.assertIn('Suggested from the vendor\'s previous bills for line "Electricity": analytic Plant', file.warning_message)
-        self.assertEqual(move.state, "draft", "a suggested analytic always waits for a person")
+        self.assertIn(
+            'Analytic Plant for line "Electricity": as on most of the vendor\'s previous bills.', file.warning_message
+        )
+        self.assertEqual(self.review_items(file), [])
+        self.assertEqual(move.state, "posted", "the analytic of the previous bills does not hold the bill")
+
+    def test_analytic_requires_review_when_the_company_asks_for_it(self):
+        self.company.write({"ai_import_bill_state": "post", "ai_import_review_analytic": True})
+        plan = self.env["account.analytic.plan"].create({"name": "Reviewed centers"})
+        office = self.env["account.analytic.account"].create({"name": "Office", "plan_id": plan.id})
+        vendor = self._new_vendor("3077777778", "Revisada SA")
+        self.make_posted_bill(
+            vendor,
+            "0009-00000010",
+            [{"name": "Water", "price_unit": 100.0, "account_id": self.maintenance_account.id,
+              "analytic_distribution": {str(office.id): 100}}],
+        )  # fmt: skip
+        file = self._run("analytic-review", self._data_for(vendor, "00000217", "Water"))
+        self.assertEqual(file.move_id.invoice_line_ids.analytic_distribution, {str(office.id): 100})
+        self.assertIn(
+            'Analytic Office for line "Water": as on most of the vendor\'s previous bills.', self.review_items(file)
+        )
+        self.assertEqual(file.move_id.state, "draft")
 
     def test_archived_analytic_is_not_suggested(self):
         plan = self.env["account.analytic.plan"].create({"name": "Old centers"})

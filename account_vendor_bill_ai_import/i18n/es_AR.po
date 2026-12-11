@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 23:20+0000\n"
-"PO-Revision-Date: 2026-12-10 23:20+0000\n"
+"POT-Creation-Date: 2026-12-10 23:53+0000\n"
+"PO-Revision-Date: 2026-12-10 23:53+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es_AR\n"
@@ -302,6 +302,16 @@ msgstr "Ya importado"
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_config_settings__ai_import_total_tolerance
 msgid "Amount tolerance"
 msgstr "Tolerancia de importes"
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_history.py:0
+msgid ""
+"Analytic %(analytic)s for line \"%(line)s\": as on most of the vendor's "
+"previous bills."
+msgstr ""
+"Analítica %(analytic)s para la línea \"%(line)s\": como en la mayoría de las"
+" facturas anteriores del proveedor."
 
 #. module: account_vendor_bill_ai_import
 #: model:ir.model.fields.selection,name:account_vendor_bill_ai_import.selection__account_ai_import_batch__provider__anthropic
@@ -1565,6 +1575,12 @@ msgid "Review"
 msgstr "Revisión"
 
 #. module: account_vendor_bill_ai_import
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_company__ai_import_review_analytic
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_config_settings__ai_import_review_analytic
+msgid "Review the analytic learned from previous bills"
+msgstr "Revisar la analítica aprendida de facturas anteriores"
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_file__sha1
 msgid "SHA-1"
 msgstr "SHA-1"
@@ -2180,6 +2196,18 @@ msgid "What to do with each bill created by the import"
 msgstr "Qué hacer con cada factura creada por la importación"
 
 #. module: account_vendor_bill_ai_import
+#: model:ir.model.fields,help:account_vendor_bill_ai_import.field_res_company__ai_import_review_analytic
+#: model:ir.model.fields,help:account_vendor_bill_ai_import.field_res_config_settings__ai_import_review_analytic
+msgid ""
+"When set, a bill whose analytic was taken from the vendor's previous bills "
+"requires review and is never confirmed automatically. When not set, it is "
+"only noted for information."
+msgstr ""
+"Si está marcado, una factura cuya analítica se tomó de las facturas "
+"anteriores del proveedor requiere revisión y nunca se confirma "
+"automáticamente. Si no está marcado, solo se informa."
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,help:account_vendor_bill_ai_import.field_account_ai_import_file__reason
 msgid "Why the file is a duplicate, not an invoice or not processable."
 msgstr ""
@@ -2200,12 +2228,6 @@ msgstr "Asistente"
 #: code:addons/account_vendor_bill_ai_import/wizard/ai_import_wizard.py:0
 msgid "ZIP files inside a ZIP file are not supported."
 msgstr "No se admiten archivos ZIP dentro de un archivo ZIP."
-
-#. module: account_vendor_bill_ai_import
-#. odoo-python
-#: code:addons/account_vendor_bill_ai_import/models/ai_import_history.py:0
-msgid "analytic %s"
-msgstr "analítica %s"
 
 #. module: account_vendor_bill_ai_import
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_wizard_form

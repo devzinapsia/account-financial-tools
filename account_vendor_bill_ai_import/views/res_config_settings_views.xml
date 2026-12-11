@@ -66,6 +66,10 @@
                                 <label for="ai_import_total_tolerance" class="col-lg-6 o_light_label"/>
                                 <field name="ai_import_total_tolerance"/>
                             </div>
+                            <div class="mt8">
+                                <field name="ai_import_review_analytic"/>
+                                <label for="ai_import_review_analytic" class="fw-normal me-1"/>
+                            </div>
                         </div>
                     </setting>
                     <setting id="ai_import_limits_setting" string="Batch limits"

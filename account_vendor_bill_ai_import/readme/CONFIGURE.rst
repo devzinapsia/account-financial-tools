@@ -15,7 +15,10 @@
      invoices.
    * **Imported bills**: *Leave in draft* (default) or *Confirm when nothing
      requires review*, and the **amount tolerance** accepted between the
-     bill and the printed invoice (total and VAT, default 1.00).
+     bill and the printed invoice (total and VAT, default 1.00). **Review the
+     analytic learned from previous bills** (off by default): when set, a bill
+     whose analytic comes from the vendor's previous bills requires review;
+     otherwise it is only noted for information.
    * **Batch limits**: maximum files per batch, maximum file size and pages,
      files per scheduled run and parallel AI calls.
 

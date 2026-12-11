@@ -34,7 +34,7 @@ Por cada comprobante se crea una factura en borrador.</li>
 confirme solas las que no tienen nada que requiera revisión.</li>
 <li>Carga IVA, percepciones y otros tributos; da de alta los proveedores nuevos (con el padrón de ARCA si está el módulo de ADHOC).</li>
 <li><strong>Aprende de las facturas anteriores del proveedor</strong> (solo de las de fecha igual o anterior a la del comprobante):
-producto, cuenta, tipo de documento, término de pago, posición fiscal y analítica (esta última siempre como sugerencia a revisar). Nunca da de alta productos. Si el proveedor factura varios servicios por mes
+producto, cuenta, tipo de documento, término de pago, posición fiscal y analítica (informativa, o a revisar si así se configura). Nunca da de alta productos. Si el proveedor factura varios servicios por mes
 (por ejemplo telefonía e internet), los distingue por los números de cliente, cuenta o contrato impresos en el comprobante.</li>
 <li>Con el módulo de Compras, <strong>vincula la factura con la orden de compra</strong> que coincide en artículos y cantidades.
 No vincula notas de crédito con su factura original.</li>
@@ -109,6 +109,9 @@ con la clave de producción ni gasta su crédito. Para probar en esa copia, carg
         ("Tolerancia de importes", "1,00",
          "Diferencia máxima aceptada entre la factura cargada y el comprobante (total e IVA). Dentro de ella el IVA se ajusta al impreso; "
          "si se supera, la factura requiere revisión."),
+        ("Revisar la analítica aprendida de facturas anteriores", "No",
+         "Si se marca, una factura cuya analítica se tomó de las facturas anteriores del proveedor requiere revisión y no se "
+         "confirma sola. Si no, solo se informa."),
         header=("Campo", "Por defecto", "Para qué sirve"),
     ) + """
 <h2>Límites de los lotes</h2>
@@ -388,7 +391,9 @@ Solo se da de alta con un CUIT válido, o si es un proveedor del exterior con no
          "última factura. Si no le corresponde una posición fiscal propia, la de su última factura."),
         ("Analítica, vehículo y proyecto", "Si esos campos existen en la base: los que tuvo la <strong>mayoría</strong> de las facturas "
          "anteriores en las líneas con el mismo producto, descripción o cuenta (no tener analítica también cuenta; si empatan, la "
-         "factura más reciente), como <strong>sugerencia que requiere revisión</strong>. Así, una factura cargada sin analítica no "
+         "factura más reciente). La analítica es <strong>informativa</strong>, salvo que en los ajustes se marque <em>Revisar la "
+         "analítica aprendida de facturas anteriores</em>; vehículo y proyecto siempre <strong>requieren revisión</strong>. "
+         "Así, una factura cargada sin analítica no "
          "cambia lo que enseñan las demás. Nunca se copian cuentas analíticas ni vehículos archivados."),
         ("Orden de compra", "Con el módulo puente de Compras: ver «Duplicados y referencias a otros comprobantes»."),
         ("Valores por defecto del proveedor", "Con el módulo <em>Partner Financial Defaults</em> (<code>account_partner_defaults</code>): "
@@ -539,7 +544,9 @@ archivo queda <em>Terminado con advertencias</em>.</li>
         ("<em>No se pudo aprender la cuenta de: …. Se usó la cuenta por defecto del diario…</em>", "Elegir la cuenta (o el producto) de esas líneas."),
         ("<em>Cuenta … sugerida por Odoo a partir de los nombres de las cuentas, porque el proveedor no tiene facturas anteriores…</em>", "Confirmar la cuenta: solo se comparó la descripción con los nombres de las cuentas."),
         ("<em>… Se usó el IVA de una línea similar de una factura anterior…</em>", "Verificar la alícuota contra el comprobante."),
-        ("<em>Sugerido a partir de las facturas anteriores del proveedor para la línea …: analítica …</em>", "Confirmar o cambiar la analítica, vehículo o proyecto."),
+        ("<em>Sugerido a partir de las facturas anteriores del proveedor para la línea …: vehículo … / proyecto …</em>", "Confirmar o cambiar el vehículo o proyecto."),
+        ("<em>Analítica … para la línea …: como en la mayoría de las facturas anteriores del proveedor.</em> (si se marcó "
+         "<em>Revisar la analítica aprendida</em>)", "Confirmar o cambiar la analítica."),
         ("<em>Ninguna orden de compra del proveedor coincide…</em> / <em>Varias órdenes de compra del proveedor coinciden…</em>", "Vincular a mano desde el campo de orden de compra de la factura, si corresponde."),
         ("<em>Vinculada a la orden de compra …, pero algunas líneas coincidieron solo por su descripción…</em>", "Controlar las líneas contra la orden."),
         ("<em>Vinculada a la orden de compra …, que no es la orden de compra impresa en el comprobante…</em>", "Verificar cuál es la orden correcta."),
@@ -557,6 +564,8 @@ archivo queda <em>Terminado con advertencias</em>.</li>
          "queda en el PDF adjunto."),
         ("<em>Término de pago … / Posición fiscal … tomado de la última factura del proveedor.</em>", "Nada."),
         ("<em>Tipo de documento … tomado de las facturas anteriores del proveedor.</em>", "Nada; corregir si no corresponde."),
+        ("<em>Analítica … para la línea …: como en la mayoría de las facturas anteriores del proveedor.</em>", "Nada; corregir si "
+         "no corresponde."),
         ("<em>La cantidad por el precio unitario no da el subtotal impreso de: …</em>", "Nada: se cargó el subtotal impreso, "
          "que es el que cuadra con los totales."),
         ("<em>El tipo de documento no discrimina IVA: el IVA impreso en el comprobante (…) se sumó a los importes de las líneas.</em>",

@@ -103,8 +103,10 @@ What the module does in this version:
     * the **analytic distribution**, and the **vehicle** or **project** when
       those fields exist in the database, as most previous bills had them on
       the lines with the same product, description or account (no analytic
-      counts too; on a tie, the most recent bill): suggested, always to review
-      (values archived or that the user cannot see are not suggested).
+      counts too; on a tie, the most recent bill). The analytic is noted for
+      information, or requires review when the company setting asks for it;
+      a vehicle or project always requires review (values archived or that
+      the user cannot see are not suggested).
 
   * **Vendor defaults**, with the ``account_vendor_bill_ai_import_partner_defaults``
     bridge (installed automatically with *Partner Financial Defaults*): the
@@ -150,7 +152,8 @@ confidence; line without amount or no lines read; inactive currency; foreign
 currency without an exchange rate on the invoice; VAT included in the prices
 of an invoice that discriminates VAT; no account learned (journal default
 used), or an account Odoo suggested only from the account names because the
-vendor has no previous bills; VAT taken from a previous line; analytic, vehicle or project suggested
+vendor has no previous bills; VAT taken from a previous line; vehicle or project suggested, or analytic
+when the company setting asks for it,
 from previous bills; purchase order printed or pending but not linked (none
 or several matching, or the user cannot see orders), or linked with lines
 matched only by description or to another order than the one printed; the confirmation itself failing.
@@ -161,7 +164,7 @@ invoice; taxes included in the prices of B and C invoices; notes from the
 AI; references to other documents (delivery notes, the original invoice of a
 credit note); product identified; the vendor's default expense account,
 default VAT or default purchase journal used; account predicted by Odoo or
-learned from previous bills; previous bills of the same service used; one
+learned from previous bills; analytic learned from previous bills; previous bills of the same service used; one
 line per VAT rate loaded instead of the printed lines; document type taken
 from the vendor's previous bills; printed line subtotals loaded instead of
 quantity times price; VAT added to the lines of a document type without VAT; payment term or fiscal position taken from the last bill;
@@ -234,7 +237,10 @@ Configuration
      invoices.
    * **Imported bills**: *Leave in draft* (default) or *Confirm when nothing
      requires review*, and the **amount tolerance** accepted between the
-     bill and the printed invoice (total and VAT, default 1.00).
+     bill and the printed invoice (total and VAT, default 1.00). **Review the
+     analytic learned from previous bills** (off by default): when set, a bill
+     whose analytic comes from the vendor's previous bills requires review;
+     otherwise it is only noted for information.
    * **Batch limits**: maximum files per batch, maximum file size and pages,
      files per scheduled run and parallel AI calls.
 

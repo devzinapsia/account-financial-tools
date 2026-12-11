@@ -137,6 +137,7 @@ class TestAiImportLearning(AiImportCommon):
         data["lines"][0]["description"] = "Phone services"
         file = self._run("analytic-majority", data)
         self.assertEqual(file.move_id.invoice_line_ids.analytic_distribution, {str(self.analytic.id): 100})
+        self.assertNotIn("analytic", "\n".join(self.review_items(file)).lower())
 
     def test_no_analytic_when_most_bills_had_none(self):
         vendor = self._new_vendor("3072222222", "Cloud SA")
@@ -157,7 +158,7 @@ class TestAiImportLearning(AiImportCommon):
         data["lines"][0]["description"] = "Cloud workspace"
         file = self._run("analytic-none", data)
         self.assertFalse(file.move_id.invoice_line_ids.analytic_distribution)
-        self.assertNotIn("analytic", file.warning_message)
+        self.assertNotIn("analytic", file.warning_message.lower())
 
     # -- document type of the previous bills ----------------------------------------------------
 

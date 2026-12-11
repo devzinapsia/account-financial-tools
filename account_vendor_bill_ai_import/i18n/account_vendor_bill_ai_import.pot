@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 23:20+0000\n"
-"PO-Revision-Date: 2026-12-10 23:20+0000\n"
+"POT-Creation-Date: 2026-12-10 23:53+0000\n"
+"PO-Revision-Date: 2026-12-10 23:53+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -275,6 +275,14 @@ msgstr ""
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_company__ai_import_total_tolerance
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_config_settings__ai_import_total_tolerance
 msgid "Amount tolerance"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
+#. odoo-python
+#: code:addons/account_vendor_bill_ai_import/models/ai_import_history.py:0
+msgid ""
+"Analytic %(analytic)s for line \"%(line)s\": as on most of the vendor's "
+"previous bills."
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
@@ -1481,6 +1489,12 @@ msgid "Review"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_company__ai_import_review_analytic
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_res_config_settings__ai_import_review_analytic
+msgid "Review the analytic learned from previous bills"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_file__sha1
 msgid "SHA-1"
 msgstr ""
@@ -2033,6 +2047,15 @@ msgid "What to do with each bill created by the import"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
+#: model:ir.model.fields,help:account_vendor_bill_ai_import.field_res_company__ai_import_review_analytic
+#: model:ir.model.fields,help:account_vendor_bill_ai_import.field_res_config_settings__ai_import_review_analytic
+msgid ""
+"When set, a bill whose analytic was taken from the vendor's previous bills "
+"requires review and is never confirmed automatically. When not set, it is "
+"only noted for information."
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,help:account_vendor_bill_ai_import.field_account_ai_import_file__reason
 msgid "Why the file is a duplicate, not an invoice or not processable."
 msgstr ""
@@ -2051,12 +2074,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_vendor_bill_ai_import/wizard/ai_import_wizard.py:0
 msgid "ZIP files inside a ZIP file are not supported."
-msgstr ""
-
-#. module: account_vendor_bill_ai_import
-#. odoo-python
-#: code:addons/account_vendor_bill_ai_import/models/ai_import_history.py:0
-msgid "analytic %s"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import

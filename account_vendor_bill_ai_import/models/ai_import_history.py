@@ -389,6 +389,7 @@ class AccountAiImportFile(models.Model):
             return {}, []
         previous = self._usual_line(previous)
         fields_ = previous._fields
+        # labels: (field name, text); a vehicle or project requires review, the analytic as the company set it.
         values, labels = {}, []
         # A value the batch user cannot read (no analytic or fleet rights) is simply not suggested.
         if "analytic_distribution" in fields_ and previous.analytic_distribution:
@@ -396,7 +397,7 @@ class AccountAiImportFile(models.Model):
             try:
                 accounts = builder["env"]["account.analytic.account"].browse(ids).exists()
                 if accounts and len(accounts) == len(ids) and all(accounts.mapped("active")):
-                    labels.append(self.env._("analytic %s", ", ".join(accounts.mapped("display_name"))))
+                    labels.append(("analytic_distribution", ", ".join(accounts.mapped("display_name"))))
                     values["analytic_distribution"] = dict(previous.analytic_distribution)
             except AccessError:
                 pass
@@ -408,7 +409,7 @@ class AccountAiImportFile(models.Model):
                 if record and ("active" not in record._fields or record.active):
                     label = "%s %s" % (fields_[name].get_description(self.env)["string"].lower(), record.display_name)
                     values[name] = record.id
-                    labels.append(label)
+                    labels.append((name, label))
             except AccessError:
                 continue
         return values, labels
@@ -520,16 +521,30 @@ class AccountAiImportFile(models.Model):
                 )
             )
         for name, labels in suggestions:
-            warnings.append(
-                (
-                    REVIEW,
-                    self.env._(
-                        "Suggested from the vendor's previous bills for line \"%(line)s\": %(values)s. Check it.",
-                        line=name,
-                        values="; ".join(labels),
-                    ),
+            analytic = [text for field, text in labels if field == "analytic_distribution"]
+            others = [text for field, text in labels if field != "analytic_distribution"]
+            if analytic:
+                warnings.append(
+                    (
+                        REVIEW if self.company_id.ai_import_review_analytic else INFO,
+                        self.env._(
+                            "Analytic %(analytic)s for line \"%(line)s\": as on most of the vendor's previous bills.",
+                            analytic=analytic[0],
+                            line=name,
+                        ),
+                    )
                 )
-            )
+            if others:
+                warnings.append(
+                    (
+                        REVIEW,
+                        self.env._(
+                            "Suggested from the vendor's previous bills for line \"%(line)s\": %(values)s. Check it.",
+                            line=name,
+                            values="; ".join(others),
+                        ),
+                    )
+                )
 
     def _match_purchase_order(self, data, builder, line_vals):
         """Hook for the purchase bridge: bill values and warnings for the printed purchase orders.

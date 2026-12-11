@@ -28,6 +28,7 @@ class ResConfigSettings(models.TransientModel):
     ai_import_concurrency = fields.Integer(related="company_id.ai_import_concurrency", readonly=False)
     ai_import_bill_state = fields.Selection(related="company_id.ai_import_bill_state", readonly=False)
     ai_import_total_tolerance = fields.Float(related="company_id.ai_import_total_tolerance", readonly=False)
+    ai_import_review_analytic = fields.Boolean(related="company_id.ai_import_review_analytic", readonly=False)
 
     # Write-only key inputs: always empty when the form opens; a value typed
     # here replaces the stored key on save. The stored keys are never sent
