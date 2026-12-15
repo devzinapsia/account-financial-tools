@@ -181,6 +181,28 @@ class TestAiImportHistory(AiImportCommon):
         self.assertEqual(self.review_items(file), [])
         self.assertEqual(move.state, "posted", "the analytic of the previous bills does not hold the bill")
 
+    def test_automatic_confirmation_does_not_commit(self):
+        """l10n_ar_edi commits after asking ARCA, unless told not to: that would end the import's savepoint."""
+        self.company.ai_import_bill_state = "post"
+        vendor = self._new_vendor("3077777778", "Confirma SA")
+        self.make_posted_bill(
+            vendor,
+            "0009-00000006",
+            [{"name": "Electricity", "price_unit": 100.0, "account_id": self.maintenance_account.id}],
+        )
+        move_model = type(self.env["account.move"])
+        original_post = move_model._post
+
+        def post(moves, soft=True):
+            if not moves.env.context.get("l10n_ar_invoice_skip_commit"):
+                moves.env.cr.commit()  # what l10n_ar_edi does after asking ARCA
+            return original_post(moves, soft=soft)
+
+        self.patch(move_model, "_post", post)
+        file = self._run("post-no-commit", self._data_for(vendor, "00000218", "Electricity"))
+        self.assertEqual(file.move_id.state, "posted", file.warning_message)
+        self.assertTrue(file.auto_posted)
+
     def test_analytic_requires_review_when_the_company_asks_for_it(self):
         self.company.write({"ai_import_bill_state": "post", "ai_import_review_analytic": True})
         plan = self.env["account.analytic.plan"].create({"name": "Reviewed centers"})

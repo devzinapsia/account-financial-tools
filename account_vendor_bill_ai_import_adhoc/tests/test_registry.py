@@ -45,6 +45,63 @@ class TestAiImportRegistry(AiImportCommon):
         self.assertEqual(len(review), 1, file.warning_message)
         self.assertIn("No account could be learned", review[0], "the vendor itself is information only")
 
+    def test_registry_lookup_does_not_commit(self):
+        """A new ARCA token makes l10n_ar_edi commit, unless the lookup tells it not to."""
+
+        def padron(partner):
+            if not partner.env.context.get("l10n_ar_invoice_skip_commit"):
+                partner.env.cr.commit()  # what l10n_ar_edi does after logging in to ARCA again
+            return {"name": "PROVEEDOR CON TOKEN NUEVO SA"}
+
+        self.patch(type(self.env["res.partner"]), "get_data_from_padron_afip", padron)
+        file = self._import_new_vendor("padron_token", valid_cuit("3070000014"), "Proveedor Token")
+        self.assertEqual(file.move_id.partner_id.name, "PROVEEDOR CON TOKEN NUEVO SA")
+        self.assertNotIn("lookup failed", file.warning_message)
+
+    def _record_arca_logins(self, error=None):
+        logins = []
+
+        def get_connection(company, service):
+            logins.append((service, bool(company.env.context.get("l10n_ar_invoice_skip_commit"))))
+            if error:
+                raise error
+            return company.env["l10n_ar.afipws.connection"]
+
+        self.patch(type(self.env["res.company"]), "_l10n_ar_get_connection", get_connection)
+        self.patch(type(self.env["res.partner"]), "get_data_from_padron_afip", lambda partner: {})
+        return logins
+
+    def test_arca_login_for_a_new_vendor_happens_before_the_import(self):
+        """The token is renewed (and committed by l10n_ar_edi) before the import's savepoints."""
+        logins = self._record_arca_logins()
+        file = self._import_new_vendor("login_new", valid_cuit("3070000015"), "Login Nuevo SA")
+        self.assertTrue(file.move_id)
+        self.assertEqual(logins, [("ws_sr_constancia_inscripcion", False)])
+
+    def test_no_arca_login_for_a_known_vendor(self):
+        logins = self._record_arca_logins()
+        cuit = valid_cuit("3070000016")
+        self._import_new_vendor("login_first", cuit, "Login Conocido SA")
+        logins.clear()
+        self._import_new_vendor("login_second", cuit, "Login Conocido SA")
+        self.assertEqual(logins, [])
+
+    def test_arca_login_for_the_required_verification(self):
+        self.company.write({"ai_import_bill_state": "post", "l10n_ar_afip_verification_type": "required"})
+        logins = self._record_arca_logins()
+        cuit = valid_cuit("3070000016")
+        self._import_new_vendor("verify_first", cuit, "Verifica SA")
+        logins.clear()
+        self._import_new_vendor("verify_second", cuit, "Verifica SA")
+        self.assertEqual(logins[0], ("wscdc", False), "renewed before the import, without the skip")
+        self.assertNotIn(("ws_sr_constancia_inscripcion", False), logins, "the vendor is known")
+
+    def test_failed_arca_login_does_not_stop_the_import(self):
+        self._record_arca_logins(error=UserError("The ARCA certificate is expired"))
+        file = self._import_new_vendor("login_ko", valid_cuit("3070000017"), "Login Fallido SA")
+        self.assertTrue(file.move_id)
+        self.assertEqual(file.move_id.partner_id.name, "Login Fallido SA")
+
     def test_registry_failure_keeps_the_vendor_from_the_invoice(self):
         def padron(partner):
             raise UserError("Please configure an ARCA Certificate in order to continue")

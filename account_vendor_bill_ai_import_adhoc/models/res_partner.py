@@ -16,11 +16,16 @@ class ResPartner(models.Model):
         Uses ``get_data_from_padron_afip`` of l10n_ar_edi_ux and writes the values it
         returns. Any failure (no ARCA certificate, CUIT not found, no rights, network)
         leaves the vendor as created from the invoice and is reported as a short text.
+
+        Runs inside the import's savepoints, where a commit would abort the import:
+        the access token was already saved by ``_prepare_external_services``, and
+        ``l10n_ar_invoice_skip_commit`` stops l10n_ar_edi from committing if it
+        still has to log in to ARCA.
         """
         self.ensure_one()
         try:
             with self.env.cr.savepoint():
-                values = self.get_data_from_padron_afip() or {}
+                values = self.with_context(l10n_ar_invoice_skip_commit=True).get_data_from_padron_afip() or {}
                 vals = {}
                 for name, value in values.items():
                     field = self._fields.get(name)

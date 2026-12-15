@@ -457,6 +457,7 @@ class AccountAiImportFile(models.Model):
         first step stays when the bill fails, so a reprocess finds it instead of
         creating it again. Confirmation, when enabled, is the very last change.
         """
+        self._prepare_external_services(data)
         try:
             with self.env.cr.savepoint():
                 builder = self._prepare_bill(data)
@@ -476,6 +477,14 @@ class AccountAiImportFile(models.Model):
             self._set_error(self.env._("The vendor bill could not be created: %s", exc))
             return
         self._post_if_allowed(move, warnings)
+
+    def _prepare_external_services(self, data):
+        """Hook for bridge modules, run before the savepoints that turn the data into a bill.
+
+        A service that commits the transaction (e.g. l10n_ar_edi when it saves a new
+        ARCA access token) must be called here: a commit inside those savepoints
+        ends them and aborts the rest of the import. Does nothing here.
+        """
 
     # -- from data to vendor bill --------------------------------------------------
 
@@ -1067,7 +1076,9 @@ class AccountAiImportFile(models.Model):
             return
         try:
             with self.env.cr.savepoint():
-                move.action_post()
+                # l10n_ar_edi commits after asking ARCA, which would end this savepoint; the
+                # access token it may need was already saved by _prepare_external_services.
+                move.with_context(l10n_ar_invoice_skip_commit=True).action_post()
             self.auto_posted = True
         except Exception as exc:  # noqa: BLE001 - any failure leaves the bill in draft
             self.env.invalidate_all()
