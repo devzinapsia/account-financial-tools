@@ -65,6 +65,9 @@ class TestAiImportFiscal(AiImportCommon):
         self.assertEqual(province_suffix("Pcia. de Buenos Aires"), "ba")
         self.assertEqual(province_suffix("ARBA"), "ba")
         self.assertEqual(province_suffix("901"), "caba")
+        self.assertEqual(province_suffix("Percep.IIBB CF RG 155/2010"), "caba")
+        self.assertEqual(province_suffix("C.A.B.A."), "caba")
+        self.assertIsNone(province_suffix("Percepción IVA RG 2408"), "no province in the label")
         self.assertEqual(province_suffix("Santa Fe"), "sf")
         self.assertIsNone(province_suffix("Atlantis"))
 
@@ -96,6 +99,36 @@ class TestAiImportFiscal(AiImportCommon):
         self.assertAlmostEqual(amounts[self._company_group("percepcion_iva").id], 30.0)
         for line in move.invoice_line_ids:
             self.assertEqual(len(line.tax_ids.filtered(lambda t: t.tax_group_id.l10n_ar_vat_afip_code)), 1)
+
+    def test_perceptions_of_each_province_on_its_own_base(self):
+        """Telephone bill: the gross income base is split between provinces; "CF" is the city of Buenos Aires."""
+        data = self.invoice_data(number="00000103")
+        line = data["lines"][0]
+        data["lines"] = [
+            dict(line, description="Control Empresas 6 GB F", quantity=5.0, price_unit=44370.0, subtotal=221850.0,
+                 vat_rate=27.0),
+            # The bonus is a row of its own, not a discount column: a negative line.
+            dict(line, description="Bonificacion Plan Control 50% x 6M", quantity=1.0, price_unit=-110925.0,
+                 subtotal=-110925.0, vat_rate=27.0),
+        ]
+        data["taxes"] = [
+            perception("gross_income_perception", "Percep.IIBB CF RG 155/2010", None, 88740.0, 2662.20),
+            perception("gross_income_perception", "Percepción Ingresos Brutos Rio Negro", None, 22185.0, 1109.25),
+            vat("IVA 27,00%", 27.0, 110925.0, 29949.75),
+            perception("vat_perception", "Percepción I.V.A.", None, 110925.0, 3327.75),
+        ]
+        data["totals"].update(net_taxed=110925.0, taxes_total=37048.95, total=147973.95)
+        file = self._run("two_provinces", data)
+        move = file.move_id
+
+        amounts = self._group_amounts(move)
+        self.assertAlmostEqual(amounts[self._company_group("percepcion_iibb_caba").id], 2662.20)
+        self.assertAlmostEqual(amounts[self._company_group("percepcion_iibb_rn").id], 1109.25)
+        self.assertAlmostEqual(amounts[self._company_group("percepcion_iva").id], 3327.75)
+        self.assertAlmostEqual(move.amount_total, 147973.95)
+        self.assertEqual(move.invoice_line_ids.mapped("discount"), [0.0, 0.0])
+        self.assertEqual(move.invoice_line_ids.mapped("price_subtotal"), [221850.0, -110925.0])
+        self.assertNotIn("Tax not loaded", file.warning_message or "")
 
     def test_tax_that_cannot_be_loaded_is_explained(self):
         data = self.invoice_data(number="00000102")

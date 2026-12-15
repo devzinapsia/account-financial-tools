@@ -44,7 +44,9 @@ What the module does in this version:
     the invoice, or Odoo's rate of that date with a warning), CAE / CAEA /
     CAI and their due date, service dates.
   * **Lines** with description, quantity, price and discount, each with its
-    VAT tax: by rate or treatment (exempt, untaxed), or "VAT not applicable"
+    VAT tax (the discount only from a discount column of the lines; a
+    discount named in a description or printed as a row of its own is loaded
+    as a line with a negative amount): by rate or treatment (exempt, untaxed), or "VAT not applicable"
     when the document type requires it (B and C invoices, or a document type
     of the company for foreign invoices). On such a document type, a VAT
     printed apart from the lines is added to the line amounts when lines plus
@@ -64,7 +66,9 @@ What the module does in this version:
     municipal, internal) are added to every line of the bill and their amount
     set in the tax summary, as printed on the invoice. The tax the vendor
     used on previous bills of the same service, else on any previous bill,
-    is preferred. A VAT computed within the amount tolerance
+    is preferred. The province of a gross income perception is read from its
+    name or Convenio Multilateral code ("CF", "Capital Federal" and "AGIP" are
+    the city of Buenos Aires), each with the amount printed for it. A VAT computed within the amount tolerance
     is set to the printed amount.
   * **Learned from the vendor's previous bills** (its last 300 posted lines
     dated up to the invoice date: an invoice loaded late does not learn from

@@ -231,7 +231,7 @@
           },
           "discount_percent": {
             "type": ["number", "null"],
-            "description": "Line discount in percent (10 means 10%). Null if none."
+            "description": "Line discount in percent (10 means 10%), only from a discount column of the lines table. Null if none, and null for a discount only named in a description."
           },
           "subtotal": {
             "type": ["number", "null"],

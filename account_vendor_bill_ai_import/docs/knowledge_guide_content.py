@@ -364,7 +364,9 @@ Solo se da de alta con un CUIT válido, o si es un proveedor del exterior con no
         ("CAE / CAEA / CAI", "Modo, código y vencimiento de la autorización."),
         ("Moneda y cotización", "La moneda del comprobante, si está activa. La cotización impresa en el comprobante; si no tiene, "
          "la de Odoo a la fecha, con aviso."),
-        ("Líneas", "Descripción, cantidad, precio unitario y descuento de cada renglón. "
+        ("Líneas", "Descripción, cantidad, precio unitario y descuento de cada renglón. El descuento se toma solo de una "
+         "columna de descuento de los renglones: una bonificación nombrada en una descripción o impresa en un renglón aparte "
+         "se carga como una línea con importe negativo. "
          "Si la cantidad por el precio no da el subtotal impreso (un ticket de combustible imprime el precio con impuestos; "
          "algunas facturas redondean el subtotal), se carga el <strong>subtotal impreso</strong> cuando es el que cuadra con los "
          "totales del comprobante (una unidad al subtotal si el precio no se puede redondear para darlo). "
@@ -407,7 +409,8 @@ Solo se da de alta con un CUIT válido, o si es un proveedor del exterior con no
         ("Percepciones y otros tributos", "Percepciones de IVA, de IIBB por provincia, de Ganancias, municipales e impuestos internos: "
          "se agregan a <strong>todas las líneas</strong> y su importe se fija en el <strong>resumen de impuestos al pie</strong>, "
          "igual al impreso. Se prefiere el impuesto que usó el proveedor en las facturas anteriores del mismo servicio, y si no, "
-         "en cualquier factura anterior."),
+         "en cualquier factura anterior. La provincia de cada percepción de IIBB se lee de su nombre o código de Convenio "
+         "Multilateral (\"CF\", \"Capital Federal\" y \"AGIP\" son CABA), con el importe impreso para cada una."),
         header=("Dato", "Cómo se completa"),
     ) + """
 <h2>Archivo y chatter</h2>

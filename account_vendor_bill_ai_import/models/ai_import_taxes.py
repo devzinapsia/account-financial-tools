@@ -21,7 +21,11 @@ TRIBUTE_CODES = {
 # (account.<company id>_tax_group_percepcion_iibb_<suffix>), with the names and
 # Convenio Multilateral codes an invoice may print. Longest names first.
 PROVINCES = [
-    ("caba", ("ciudad autonoma de buenos aires", "ciudad de buenos aires", "capital federal", "caba", "agip", "901")),
+    (
+        "caba",
+        ("ciudad autonoma de buenos aires", "ciudad de buenos aires", "capital federal", "caba", "c a b a", "cf",
+         "agip", "901"),
+    ),
     ("se", ("santiago del estero", "922")),
     ("tf", ("tierra del fuego", "923")),
     ("ba", ("provincia de buenos aires", "buenos aires", "arba", "pba", "902")),

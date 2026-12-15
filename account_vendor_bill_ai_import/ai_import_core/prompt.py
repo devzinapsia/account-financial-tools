@@ -7,7 +7,7 @@ only returns data, which is then validated against the schema.
 
 import json
 
-PROMPT_VERSION = "3"
+PROMPT_VERSION = "4"
 
 SYSTEM_PROMPT = """\
 You extract data from vendor invoices received by an Argentine company, for \
@@ -53,7 +53,13 @@ plain numbers (1234567.89). Never round.
 only as information ("IVA contenido", Ley 27.743): mark those tax rows with \
 included_in_line_prices = true. Perceptions (percepciones de IVA, Ingresos \
 Brutos, Ganancias) are added on top of the lines: included_in_line_prices = \
-false, with the province of each gross income perception in jurisdiction.
+false, with the province of each gross income perception in jurisdiction \
+("CF", "Capital Federal" and "AGIP" mean Ciudad Autónoma de Buenos Aires).
+- discount_percent comes only from a discount column of the lines table \
+("% Desc.", "Bonif. %"). A discount named in a description ("Bonificación \
+Plan 50% x 6M") or printed as a row of its own is not a line discount: \
+leave discount_percent null, do not merge it into another line, and report \
+that row as its own line with a negative price and subtotal.
 - Service invoices (telephone, internet, power, gas, water, software \
 subscriptions) print numbers that identify the customer or the contracted \
 service and repeat on every invoice of it ("Cliente", "Cuenta", "N° de \
