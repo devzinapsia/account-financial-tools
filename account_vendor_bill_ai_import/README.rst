@@ -165,7 +165,8 @@ matched only by description or to another order than the one printed; the confir
 **For your information** (does not block the confirmation): vendor created
 and completed with the ARCA tax registry; exchange rate taken from the
 invoice; taxes included in the prices of B and C invoices; notes from the
-AI; references to other documents (delivery notes, the original invoice of a
+AI, written in the language of the user who imports (the values read from
+the invoice stay as printed); references to other documents (delivery notes, the original invoice of a
 credit note); product identified; the vendor's default expense account,
 default VAT or default purchase journal used; account predicted by Odoo or
 learned from previous bills; analytic learned from previous bills; previous bills of the same service used; one
@@ -317,7 +318,8 @@ Usage
    every file already exists, the wizard says so and there is nothing to
    import.
 #. Up to 3 files to read (technical parameter ``direct_max_files``) are read
-   right away: a notification shows the result (bills created, invoices that
+   right away, with an estimated progress bar in the wizard while they are
+   read: a notification shows the result (bills created, invoices that
    already existed, errors) and the bill opens, or the batch when there are
    several files. Larger uploads are processed in the background: the batch
    opens with the progress, the result of each file and its vendor bill, and

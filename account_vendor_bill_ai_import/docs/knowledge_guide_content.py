@@ -199,7 +199,7 @@ por defecto, el primero. Todas las facturas del lote se crean en ese diario.</li
 </ul>
 <p><strong>Volver</strong> permite cambiar los archivos; <strong>Iniciar importación</strong> crea el lote (o los lotes).</p>
 <ul>
-<li><strong>Hasta 3 archivos a leer</strong>: se leen en el momento (puede tardar un minuto). Al terminar, una notificación
+<li><strong>Hasta 3 archivos a leer</strong>: se leen en el momento (puede tardar un minuto); mientras tanto, el asistente muestra una barra de progreso estimada. Al terminar, una notificación
 muestra el resultado (facturas creadas, comprobantes que ya existían, errores) y se abre la factura, o el lote si eran varios
 archivos. Si la IA da un error temporal, ese archivo se reintenta en segundo plano.</li>
 <li><strong>Más archivos</strong>: el lote queda en cola y se procesa en segundo plano; al terminar llega una notificación.
@@ -578,7 +578,7 @@ archivo queda <em>Terminado con advertencias</em>.</li>
          "<em>Se usó el IVA por defecto del proveedor…</em>", "Nada: es la configuración del contacto."),
         ("<em>Cotización tomada del comprobante: …</em>", "Nada."),
         ("<em>… está incluido en los precios de las líneas y no se discriminó.</em> (facturas B y C)", "Nada: el IVA de una factura B o C no se discrimina."),
-        ("<em>Nota de la IA: …</em>", "Leerla: observaciones de la IA sobre el comprobante."),
+        ("<em>Nota de la IA: …</em>", "Leerla: observaciones de la IA sobre el comprobante, en el idioma del usuario que importó (los datos leídos del comprobante quedan como están impresos)."),
         ("<em>Nota de crédito: no está vinculada a la factura original…</em>", "Vincular o conciliar con la factura original si hace falta."),
         ("<em>Otras referencias en el comprobante: …</em>", "Informativo (remitos, referencia del cliente)."),
         header=("Aviso", "Qué hacer"),

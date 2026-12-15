@@ -690,6 +690,21 @@ msgid "Estimated time (minutes)"
 msgstr "Tiempo estimado (minutos)"
 
 #. module: account_vendor_bill_ai_import
+#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_wizard__estimated_seconds
+msgid "Estimated time (seconds)"
+msgstr "Tiempo estimado (segundos)"
+
+#. module: account_vendor_bill_ai_import
+#: model:ir.model.fields,help:account_vendor_bill_ai_import.field_account_ai_import_wizard__estimated_seconds
+msgid "Time the progress bar takes when the files are read right away."
+msgstr "Tiempo que tarda la barra de progreso cuando los archivos se leen en el momento."
+
+#. module: account_vendor_bill_ai_import
+#: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.view_ai_import_wizard_form
+msgid "Reading the files with the AI: it can take a minute."
+msgstr "Leyendo los archivos con la IA: puede tardar un minuto."
+
+#. module: account_vendor_bill_ai_import
 #. odoo-python
 #: code:addons/account_vendor_bill_ai_import/models/ai_import_file.py:0
 msgid "Exchange rate taken from the invoice: %s."

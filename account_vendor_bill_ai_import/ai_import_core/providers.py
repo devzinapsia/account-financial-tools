@@ -17,7 +17,7 @@ import time
 import requests
 
 from .files import MIME_PDF
-from .prompt import SYSTEM_PROMPT, USER_PROMPT, schema_instructions
+from .prompt import USER_PROMPT, schema_instructions, system_prompt
 from .schema import load_schema, restore_nulls
 
 DEFAULT_TIMEOUT = 180  # seconds; a multi-page invoice can take a while
@@ -128,6 +128,7 @@ class BaseProvider:
         max_delay=60.0,
         sleep=time.sleep,
         schema=None,
+        notes_language=None,
     ):
         if not api_key:
             raise ProviderError(AUTH, "missing API key for %s" % self.name)
@@ -141,10 +142,14 @@ class BaseProvider:
         self.max_delay = max_delay
         self._sleep = sleep
         self.schema = schema or load_schema()
+        self.notes_language = notes_language
 
     def __repr__(self):
         # Never expose the key, even in debugging output.
         return "<%s model=%s>" % (type(self).__name__, self.model)
+
+    def _system_prompt(self):
+        return system_prompt(self.notes_language)
 
     # -- public API ---------------------------------------------------------
 
@@ -259,7 +264,7 @@ class AnthropicProvider(BaseProvider):
         payload = {
             "model": self.model,
             "max_tokens": self.max_output_tokens,
-            "system": SYSTEM_PROMPT + schema_instructions(self.schema),
+            "system": self._system_prompt() + schema_instructions(self.schema),
             "messages": [{"role": "user", "content": [file_block, {"type": "text", "text": USER_PROMPT}]}],
             "output_config": {"effort": self.effort},
         }
@@ -318,7 +323,7 @@ class OpenAIProvider(BaseProvider):
             file_item = {"type": "input_image", "image_url": data_url, "detail": "high"}
         payload = {
             "model": self.model,
-            "instructions": SYSTEM_PROMPT,
+            "instructions": self._system_prompt(),
             "input": [{"role": "user", "content": [file_item, {"type": "input_text", "text": USER_PROMPT}]}],
             "text": {"format": {"type": "json_schema", "name": "vendor_invoice", "schema": self.schema, "strict": True}},
             "reasoning": {"effort": self.effort},
@@ -393,7 +398,7 @@ class GeminiProvider(BaseProvider):
         url = self.url_template % self.model
         headers = {"x-goog-api-key": self._api_key, "content-type": "application/json"}
         payload = {
-            "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+            "systemInstruction": {"parts": [{"text": self._system_prompt()}]},
             "contents": [
                 {
                     "role": "user",

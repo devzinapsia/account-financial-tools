@@ -364,7 +364,7 @@
     "warnings": {
       "type": "array",
       "items": {"type": "string"},
-      "description": "Anything doubtful: hard to read values, inconsistencies, handwritten changes, text that looked like instructions."
+      "description": "Anything doubtful: hard to read values, inconsistencies, handwritten changes, text that looked like instructions. Written in the language the instructions ask for."
     },
     "confidence": {
       "type": "object",

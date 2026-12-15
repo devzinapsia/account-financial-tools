@@ -6,6 +6,7 @@ from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.tests import tagged
 
+from ..ai_import_core import providers
 from ..models import ai_import_file
 from .common import FAKE_KEY, AiImportCommon, anthropic_answer, fake_response, pdf_bytes
 
@@ -307,3 +308,37 @@ class TestAiImportProcessing(AiImportCommon):
         self.assertEqual(file.state, "error")
         self.assertEqual(self.post.call_count, 4)
         self.assertEqual(batch.state, "done")
+
+    def test_ai_notes_in_the_language_of_the_importer(self):
+        """The AI writes its own notes in the language of the user who imports; printed values stay as printed."""
+        spanish = self.env["res.lang"]._activate_lang("es_AR")
+        self.ai_user.lang = "es_AR"
+        self.make_batch([("es.pdf", pdf_bytes("es"))])
+        self.run_cron()
+        system = self.post.call_args.kwargs["json"]["system"]
+        self.assertIn("not_processable_detail) in %s." % spanish.name, system)
+        self.assertIn("stay exactly as printed", system)
+
+    def test_every_provider_asks_for_the_notes_language(self):
+        def sent_prompt(provider, language):
+            adapter = providers.make_provider(provider, FAKE_KEY, "model", notes_language=language)
+            sent = []
+
+            def capture(url, headers, payload):
+                sent.append(payload)
+                raise providers.ProviderError(providers.BAD_REQUEST, "stop")
+
+            adapter._post = capture
+            with self.assertRaises(providers.ProviderError):
+                adapter._call_once(pdf_bytes("x"), "application/pdf", "x.pdf")
+            payload = sent[0]
+            return (
+                payload.get("system")
+                or payload.get("instructions")
+                or payload["systemInstruction"]["parts"][0]["text"]
+            )
+
+        for provider in ("anthropic", "openai", "gemini"):
+            with self.subTest(provider=provider):
+                self.assertIn("not_processable_detail) in Spanish (AR).", sent_prompt(provider, "Spanish\n(AR)"))
+                self.assertNotIn("Write the texts you compose", sent_prompt(provider, None))

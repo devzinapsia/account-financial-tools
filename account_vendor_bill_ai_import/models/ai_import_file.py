@@ -55,12 +55,20 @@ LOG_RESULTS = [
 ]
 
 
-def _call_provider(provider, api_key, model, data, mime_type, filename, timeout, max_attempts, max_delay):
+def _call_provider(
+    provider, api_key, model, data, mime_type, filename, timeout, max_attempts, max_delay, notes_language=None
+):
     """Worker-thread body: network only, never touches the database or the ORM."""
     start = time.monotonic()
     try:
         adapter = providers.make_provider(
-            provider, api_key, model, timeout=timeout, max_attempts=max_attempts, max_delay=max_delay
+            provider,
+            api_key,
+            model,
+            timeout=timeout,
+            max_attempts=max_attempts,
+            max_delay=max_delay,
+            notes_language=notes_language,
         )
         return adapter.extract(data, mime_type, filename), None, time.monotonic() - start
     except providers.ProviderError as error:
@@ -307,6 +315,7 @@ class AccountAiImportFile(models.Model):
                 timeout,
                 attempts,
                 max_delay,
+                config.get("notes_language"),
             ): (file, config)
             for file, config, data in wave
         }
@@ -379,7 +388,14 @@ class AccountAiImportFile(models.Model):
             "provider": provider,
             "model": company._ai_import_model(),
             "key": key,
+            "notes_language": self._notes_language(),
         }
+
+    def _notes_language(self):
+        """Name of the language the AI writes its notes in: the one of the user who imports the file."""
+        self.ensure_one()
+        code = self.user_id.lang or self.company_id.partner_id.lang
+        return self.env["res.lang"]._lang_get(code).name if code else False
 
     def _set_error(self, message):
         self.write(

@@ -7,7 +7,7 @@ only returns data, which is then validated against the schema.
 
 import json
 
-PROMPT_VERSION = "4"
+PROMPT_VERSION = "5"
 
 SYSTEM_PROMPT = """\
 You extract data from vendor invoices received by an Argentine company, for \
@@ -72,6 +72,22 @@ issuer.vat_condition = "foreign", and fill country_code / foreign_tax_id.
 """
 
 USER_PROMPT = "Extract the data of the attached document according to the schema."
+
+LANGUAGE_RULE = """\
+- Write the texts you compose yourself (warnings, not_invoice_reason, \
+not_processable_detail) in %s. Values read from the document (names, \
+addresses, line descriptions, references) stay exactly as printed: never \
+translate them.
+"""
+MAX_LANGUAGE_LENGTH = 60
+
+
+def system_prompt(notes_language=None):
+    """The system prompt, asking for the model's own texts in ``notes_language`` (a language name)."""
+    language = " ".join(str(notes_language or "").split())[:MAX_LANGUAGE_LENGTH]
+    if not language:
+        return SYSTEM_PROMPT
+    return SYSTEM_PROMPT + LANGUAGE_RULE % language
 
 
 def schema_instructions(schema):

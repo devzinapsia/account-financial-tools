@@ -161,7 +161,8 @@ matched only by description or to another order than the one printed; the confir
 **For your information** (does not block the confirmation): vendor created
 and completed with the ARCA tax registry; exchange rate taken from the
 invoice; taxes included in the prices of B and C invoices; notes from the
-AI; references to other documents (delivery notes, the original invoice of a
+AI, written in the language of the user who imports (the values read from
+the invoice stay as printed); references to other documents (delivery notes, the original invoice of a
 credit note); product identified; the vendor's default expense account,
 default VAT or default purchase journal used; account predicted by Odoo or
 learned from previous bills; analytic learned from previous bills; previous bills of the same service used; one

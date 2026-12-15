@@ -35,6 +35,11 @@ class AccountAiImportWizard(models.TransientModel):
     skipped_count = fields.Integer(string="Ignored", compute="_compute_summary")
     page_count = fields.Integer(string="Pages", compute="_compute_summary")
     estimated_minutes = fields.Integer(string="Estimated time (minutes)", readonly=True)
+    estimated_seconds = fields.Integer(
+        string="Estimated time (seconds)",
+        readonly=True,
+        help="Time the progress bar takes when the files are read right away.",
+    )
     batch_count = fields.Integer(string="Batches", compute="_compute_summary")
     over_limit = fields.Boolean(string="Over the batch limit", compute="_compute_summary")
     direct_max_files = fields.Integer(string="Files read right away", compute="_compute_summary")
@@ -196,6 +201,7 @@ class AccountAiImportWizard(models.TransientModel):
             {
                 "state": "review",
                 "estimated_minutes": -(-estimate.estimate_seconds(len(ok_pages), company.ai_import_concurrency) // 60),
+                "estimated_seconds": estimate.direct_seconds(ok_pages),
             }
         )
         return self._reopen()

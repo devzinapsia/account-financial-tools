@@ -6,3 +6,4 @@ from . import test_reports
 from . import test_direct
 from . import test_series
 from . import test_learning
+from . import test_js
