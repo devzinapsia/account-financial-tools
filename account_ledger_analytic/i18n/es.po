@@ -1,0 +1,57 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* account_ledger_analytic
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 00:00+0000\n"
+"PO-Revision-Date: 2026-12-16 00:00+0000\n"
+"Last-Translator: Zinapsia\n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: account_ledger_analytic
+#: model:ir.model.fields,help:account_ledger_analytic.field_account_move_line__ledger_other_analytic
+msgid "Analytic accounts of the other plans (for example cost centers) used on the lines of this document, with the share of each one when there is more than one in the same plan. Only set on receivable and payable lines."
+msgstr "Cuentas analíticas de los demás planes (por ejemplo centros de costo) usadas en las líneas de este comprobante, con la participación de cada una cuando hay más de una en el mismo plan. Solo se completa en las líneas a cobrar y a pagar."
+
+#. module: account_ledger_analytic
+#: model:ir.model.fields,help:account_ledger_analytic.field_account_move_line__ledger_project_analytic
+msgid "Analytic accounts of the project plan used on the lines of this document, with the share of each one when there is more than one. Only set on receivable and payable lines, so it shows in the customers and vendors ledgers."
+msgstr "Cuentas analíticas del plan de proyectos usadas en las líneas de este comprobante, con la participación de cada una cuando hay más de una. Solo se completa en las líneas a cobrar y a pagar, para que se vea en los mayores de clientes y proveedores."
+
+#. module: account_ledger_analytic
+#: model:ir.model.fields,field_description:account_ledger_analytic.field_account_move_line__ledger_other_analytic_ids
+msgid "Document analytic account"
+msgstr "Cuenta analítica del comprobante"
+
+#. module: account_ledger_analytic
+#: model:ir.model.fields,field_description:account_ledger_analytic.field_account_move_line__ledger_project_ids
+msgid "Document project"
+msgstr "Proyecto del comprobante"
+
+#. module: account_ledger_analytic
+#: model:ir.model.fields,field_description:account_ledger_analytic.field_account_move_line__ledger_other_analytic
+msgid "Other analytics"
+msgstr "Otras analíticas"
+
+#. module: account_ledger_analytic
+#: model:ir.model.fields,field_description:account_ledger_analytic.field_account_move_line__ledger_project_analytic
+msgid "Projects"
+msgstr "Proyectos"
+
+#. module: account_ledger_analytic
+#: model:ir.model.fields,help:account_ledger_analytic.field_account_move_line__ledger_other_analytic_ids
+msgid "Search the journal items whose document uses this analytic account of a plan other than the project one (for example a cost center)."
+msgstr "Busca los apuntes cuyo comprobante usa esta cuenta analítica de un plan distinto al de proyectos (por ejemplo un centro de costo)."
+
+#. module: account_ledger_analytic
+#: model:ir.model.fields,help:account_ledger_analytic.field_account_move_line__ledger_project_ids
+msgid "Search the journal items whose document uses this project."
+msgstr "Busca los apuntes cuyo comprobante usa este proyecto."

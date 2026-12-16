@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Customers / vendors ledger list (account_ux actions and the core
+         "payment items" action share this view) -->
+    <record id="view_move_line_payment_tree" model="ir.ui.view">
+        <field name="name">account.move.line.payment.list.account_ledger_analytic</field>
+        <field name="model">account.move.line</field>
+        <field name="inherit_id" ref="account.view_move_line_payment_tree"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="ledger_project_analytic" optional="hide" groups="analytic.group_analytic_accounting"/>
+                <field name="ledger_other_analytic" optional="hide" groups="analytic.group_analytic_accounting"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Journal items search view, also the base of account_ux's ledger search -->
+    <record id="view_account_move_line_filter" model="ir.ui.view">
+        <field name="name">account.move.line.search.account_ledger_analytic</field>
+        <field name="model">account.move.line</field>
+        <field name="inherit_id" ref="account.view_account_move_line_filter"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="ledger_project_ids" groups="analytic.group_analytic_accounting"/>
+                <field name="ledger_other_analytic_ids" groups="analytic.group_analytic_accounting"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>

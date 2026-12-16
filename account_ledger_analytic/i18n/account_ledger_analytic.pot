@@ -1,0 +1,55 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* account_ledger_analytic
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 00:00+0000\n"
+"PO-Revision-Date: 2026-12-16 00:00+0000\n"
+"Last-Translator: Zinapsia\n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+
+#. module: account_ledger_analytic
+#: model:ir.model.fields,help:account_ledger_analytic.field_account_move_line__ledger_other_analytic
+msgid "Analytic accounts of the other plans (for example cost centers) used on the lines of this document, with the share of each one when there is more than one in the same plan. Only set on receivable and payable lines."
+msgstr ""
+
+#. module: account_ledger_analytic
+#: model:ir.model.fields,help:account_ledger_analytic.field_account_move_line__ledger_project_analytic
+msgid "Analytic accounts of the project plan used on the lines of this document, with the share of each one when there is more than one. Only set on receivable and payable lines, so it shows in the customers and vendors ledgers."
+msgstr ""
+
+#. module: account_ledger_analytic
+#: model:ir.model.fields,field_description:account_ledger_analytic.field_account_move_line__ledger_other_analytic_ids
+msgid "Document analytic account"
+msgstr ""
+
+#. module: account_ledger_analytic
+#: model:ir.model.fields,field_description:account_ledger_analytic.field_account_move_line__ledger_project_ids
+msgid "Document project"
+msgstr ""
+
+#. module: account_ledger_analytic
+#: model:ir.model.fields,field_description:account_ledger_analytic.field_account_move_line__ledger_other_analytic
+msgid "Other analytics"
+msgstr ""
+
+#. module: account_ledger_analytic
+#: model:ir.model.fields,field_description:account_ledger_analytic.field_account_move_line__ledger_project_analytic
+msgid "Projects"
+msgstr ""
+
+#. module: account_ledger_analytic
+#: model:ir.model.fields,help:account_ledger_analytic.field_account_move_line__ledger_other_analytic_ids
+msgid "Search the journal items whose document uses this analytic account of a plan other than the project one (for example a cost center)."
+msgstr ""
+
+#. module: account_ledger_analytic
+#: model:ir.model.fields,help:account_ledger_analytic.field_account_move_line__ledger_project_ids
+msgid "Search the journal items whose document uses this project."
+msgstr ""
