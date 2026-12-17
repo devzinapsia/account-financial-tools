@@ -11,7 +11,7 @@ bank journal, **Upload**), with these differences:
   instead: it keeps the column's text as the line's label and resolves
   the contact from it at the same time.
 - If a row looks like a movement you already imported for this journal
-  (same date, contact and amount), it is skipped automatically and
+  (same date and amount), it is skipped automatically and
   reported in the import result - check the warning message if the
   number of imported lines looks lower than expected.
 - Reimporting the exact same file for the same journal is rejected

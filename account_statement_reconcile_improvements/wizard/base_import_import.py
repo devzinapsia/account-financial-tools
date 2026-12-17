@@ -1,4 +1,7 @@
+import collections
 import hashlib
+import os
+import re
 import unicodedata
 
 from markupsafe import Markup
@@ -78,6 +81,24 @@ _HEADER_OTHER_KEYWORDS = (
 )
 _HEADER_DETECTION_MAX_LOOKAHEAD = 20
 
+# Some banks' "Excel" download is really plain text with a spreadsheet name
+# (e.g. Santander Río's "descargaUltimosMovimientos.xls": tab-separated,
+# Windows-1252 text). base_import trusts the extension/mimetype and fails
+# with "Unable to read file ... as 'xls'".
+_SPREADSHEET_EXTENSIONS = ('.xls', '.xlsx', '.ods')
+_SPREADSHEET_MIMETYPES = (
+    'application/vnd.ms-excel',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.oasis.opendocument.spreadsheet',
+)
+_TEXT_STATEMENT_SEPARATOR_CANDIDATES = ('\t', ';', ',', '|')
+# OLE2 compound file (real .xls) and ZIP container (.xlsx/.ods).
+_BINARY_SPREADSHEET_SIGNATURES = (b'\xd0\xcf\x11\xe0', b'PK\x03\x04')
+
+# A separator followed by exactly one or two digits at the end of an amount
+# can only be a decimal separator: digit grouping always comes in threes.
+_TRAILING_DECIMALS_RE = re.compile(r'^[^.,]*\d([.,])\d{1,2}\)?$')
+
 # Format options worth remembering per journal - the ones base_import.mapping
 # itself never persists at all (it only remembers column->field pairs, and
 # only globally by res_model, not per journal - see docstring on
@@ -94,6 +115,55 @@ def _normalize_header_cell(value):
     text = str(value or '')
     text = unicodedata.normalize('NFKD', text).encode('ascii', 'ignore').decode('ascii')
     return text.strip().lower()
+
+
+def _is_blank_cell(cell):
+    return cell is None or (isinstance(cell, str) and not cell.strip())
+
+
+def _count_filled_cells(row):
+    return sum(1 for cell in row if not _is_blank_cell(cell))
+
+
+def _amount_separator_chars(value):
+    """Non-numeric characters of an amount, ignoring signs, parentheses,
+    currency symbols and spaces (e.g. '$ -30.026,71' -> ['.', ','])."""
+    return [
+        char for char in value
+        if char not in '()-+' and not char.isspace()
+        and unicodedata.category(char) not in ('Nd', 'Sc')
+    ]
+
+
+def _infer_column_float_separators(values):
+    """Return (thousand_separator, decimal_separator) for a whole column, or
+    None when its values give no evidence.
+
+    base_import only infers separators value by value, and only when a
+    single value carries both of them ('108.249,07'); every other value
+    falls back to the import screen's options (',' thousands, '.' decimal by
+    default). On an Argentine export ('$ -1,42', '(640,67)') that silently
+    turns 1,42 into 142. A bank statement column always uses one format, so
+    any value that proves it settles it for the whole column.
+    """
+    trailing_decimal = set()
+    for value in values:
+        value = (value or '').strip()
+        if not value:
+            continue
+        separators = _amount_separator_chars(value)
+        counts = collections.Counter(separators)
+        if len(counts) == 2 and counts[separators[-1]] == 1:
+            decimal = separators[-1]
+            thousand = next(char for char in counts if char != decimal)
+            return thousand, decimal
+        match = _TRAILING_DECIMALS_RE.match(value.replace(' ', ''))
+        if len(counts) == 1 and counts[separators[0]] == 1 and match:
+            trailing_decimal.add(match.group(1))
+    if len(trailing_decimal) == 1:
+        decimal = trailing_decimal.pop()
+        return ('.' if decimal == ',' else ','), decimal
+    return None
 
 
 def _normalize_mapping_key(value):
@@ -196,15 +266,59 @@ class Base_ImportImport(models.TransientModel):
     # 3.9 - detect and drop leading junk rows / blank rows before the header
     # -------------------------------------------------------------------
     def _read_file(self, options):
-        file_length, data_rows = super()._read_file(options)
+        if self.res_model == 'account.bank.statement.line' and self._is_text_file_with_spreadsheet_name():
+            file_length, data_rows = self._read_text_statement_file(options)
+        else:
+            file_length, data_rows = super()._read_file(options)
         if self.res_model != 'account.bank.statement.line' or not options.get('has_headers'):
             return file_length, data_rows
 
-        data_rows = [row for row in data_rows if any(cell not in (None, '') for cell in row)]
+        data_rows = [row for row in data_rows if any(not _is_blank_cell(cell) for cell in row)]
         header_row_index = self._detect_bank_statement_header_row(data_rows)
         if header_row_index:
             data_rows = data_rows[header_row_index:]
+        # Rows below the header with a single filled cell are never a
+        # movement (that needs at least a date and an amount): they are the
+        # bank's own footer, e.g. the download timestamp Santander Río adds
+        # in the date column ("07/09/2026 14:33:08"), which otherwise breaks
+        # account_bank_statement_import_csv's "rows must be sorted by date"
+        # check, or gets imported as an empty movement.
+        if data_rows:
+            data_rows = data_rows[:1] + [row for row in data_rows[1:] if _count_filled_cells(row) > 1]
         return len(data_rows), data_rows
+
+    def _is_text_file_with_spreadsheet_name(self):
+        """True for a plain-text file that claims to be a spreadsheet by its
+        name or mimetype (see _SPREADSHEET_EXTENSIONS)."""
+        if not self.file:
+            return False
+        extension = os.path.splitext(self.file_name or '')[1].lower()
+        if extension not in _SPREADSHEET_EXTENSIONS and self.file_type not in _SPREADSHEET_MIMETYPES:
+            return False
+        # By signature, not guess_mimetype(): that one answers
+        # 'application/octet-stream' for Windows-1252 text like Santander's.
+        if self.file.startswith(_BINARY_SPREADSHEET_SIGNATURES):
+            return False
+        return b'\x00' not in self.file[:4096]
+
+    def _read_text_statement_file(self, options):
+        """Read a text file disguised as a spreadsheet as CSV. base_import's
+        own separator guess needs every line to have the same number of
+        columns, which a bank export with title lines above the header never
+        has - so the separator is picked here from the line with the most
+        occurrences of each candidate instead. Not left to the import
+        screen's own separator option either: it isn't even shown for a
+        file named .xls, so whatever value it carries was never chosen by
+        the user for this file."""
+        text = self.file.decode('latin-1')
+        best_count, separator = 0, ','
+        for candidate in _TEXT_STATEMENT_SEPARATOR_CANDIDATES:
+            count = max((line.count(candidate) for line in text.splitlines()), default=0)
+            if count > best_count:
+                best_count, separator = count, candidate
+        options['separator'] = separator
+        options.setdefault('quoting', '"')
+        return self._read_csv(options)
 
     def _detect_bank_statement_header_row(self, data_rows):
         """Return the index of the first row that looks like the real
@@ -225,6 +339,25 @@ class Base_ImportImport(models.TransientModel):
             if has_date_kw and has_other_kw:
                 return index
         return 0
+
+    # -------------------------------------------------------------------
+    # Bug fix: '1,42' read as 142 (see _infer_column_float_separators)
+    # -------------------------------------------------------------------
+    def _parse_float_from_data(self, data, index, name, options):
+        # EXTENDS base_import
+        if self.res_model == 'account.bank.statement.line' and options.get('bank_stmt_import'):
+            separators = _infer_column_float_separators(
+                line[index] for line in data if isinstance(line[index], str)
+            )
+            if separators:
+                # A copy: the inferred format is this column's own, not a
+                # file-wide choice to remember for the next column/import.
+                options = dict(
+                    options,
+                    float_thousand_separator=separators[0],
+                    float_decimal_separator=separators[1],
+                )
+        return super()._parse_float_from_data(data, index, name, options)
 
     # -------------------------------------------------------------------
     # Bug fix: day/month swapped when auto-detecting an ambiguous date
@@ -451,14 +584,31 @@ class Base_ImportImport(models.TransientModel):
 
     def _filter_out_duplicate_lines(self, data, import_fields, options):
         """3.4: skip (by default) rows that look like a movement already
-        present for this journal - same date, partner and amount, per the
-        section 2 "same movement" heuristic - regardless of which statement
-        or reconciliation state that existing line has. This intentionally
-        does not offer a per-row checkbox in the preview grid (that would
-        require rebuilding base_import's preview table component); instead
-        duplicates are excluded automatically and reported as a warning.
-        Pass options['bank_stmt_force_duplicate_lines'] = True to disable
-        this check entirely for one import.
+        present for this journal - same date and amount - regardless of
+        which statement or reconciliation state that existing line has. This
+        intentionally does not offer a per-row checkbox in the preview grid
+        (that would require rebuilding base_import's preview table
+        component); instead duplicates are excluded automatically and
+        reported as a warning. Pass options['bank_stmt_force_duplicate_lines']
+        = True to disable this check entirely for one import.
+
+        Each existing line can only account for ONE row of the file: two
+        identical bank fees on the same day in the file against a single one
+        already imported means one of them is new. That is also what makes a
+        file that starts in the middle of an already-imported day work: the
+        rows already there are skipped, the rest of the day comes in.
+
+        The contact is NOT part of the match, only a tie-breaker when the
+        same date+amount has several candidates (same contact first, then
+        lines with no contact, then any other). It used to be a hard
+        condition whenever the row had resolved one from its CUIT, and that
+        let real duplicates through in bulk: the contact of an existing line
+        is whatever the user left on it while reconciling (often set, or
+        changed, long after the import), and the CUIT found in a bank legend
+        is not always the counterpart's either (a bank fee row can carry the
+        CUIT of the transfer it charges for). Re-importing an already loaded
+        month of a real Galicia export let 15 of its 285 rows through as new
+        lines that way.
 
         Deliberately excludes lines from an earlier BATCH of this very same
         import (see import_batch_group_hash) from the "existing" side of the
@@ -473,12 +623,9 @@ class Base_ImportImport(models.TransientModel):
         they're the same file's own data, split only by Odoo's import
         mechanics, not a second, separate import of an overlapping period.
 
-        Fetches every candidate existing line in a single query (grouped by
-        date in Python afterwards), instead of one ``search()`` per row -
-        for a large file, that used to mean one query per row of the
-        import (thousands, for a large statement), all against the exact
-        same journal and differing only by date/partner. One query scoped
-        to every date actually present in this batch does the same job.
+        Fetches every candidate existing line in a single query, scoped to
+        the dates actually present in this batch, instead of one
+        ``search()`` per row.
         """
         if options.get('bank_stmt_force_duplicate_lines'):
             return data
@@ -489,41 +636,18 @@ class Base_ImportImport(models.TransientModel):
 
         date_index = import_fields.index('date')
         amount_index = import_fields.index('amount')
-        # Only trust a partner value we resolved ourselves (a real database
-        # id from the CUIT match): a plainly-mapped 'partner_id' column is
-        # still raw text/external-id at this pipeline stage (many2one
-        # resolution happens later, in model.load()), so it can't be
-        # compared against the field directly here. When the user maps the
-        # contact column some other way (directly to Partner, or an older
-        # statement imported before this module existed at all), we don't
-        # know its resolved partner - matching on date+amount only, instead
-        # of assuming partner_id=False, is what actually catches those
-        # duplicates instead of silently missing them.
-        #
-        # This applies per row, not just per import: even with the CUIT
-        # column mapped, extraction can fail for a specific row (no CUIT
-        # found in its legend, or no unique partner match) while the
-        # existing line it duplicates DOES have a partner (from an older
-        # import, or a row where extraction did work). Requiring
-        # partner_id=False on the existing line for a row whose own
-        # resolution simply failed missed exactly that case - a genuine
-        # duplicate with no partner data to compare got imported as new.
         partner_index = import_fields.index('partner_id/.id') if 'partner_id/.id' in import_fields else None
         payment_ref_index = import_fields.index('payment_ref') if 'payment_ref' in import_fields else None
 
         StatementLine = self.env['account.bank.statement.line']
         Partner = self.env['res.partner']
-        precision = journal.currency_id.decimal_places
+        precision = journal.currency_id.decimal_places if journal.currency_id else journal.company_id.currency_id.decimal_places
 
-        # First pass: parse every row's date/amount up front (same
-        # try/except behavior as before - a row with an unparseable value
-        # just never matches, it never blocks the import) and collect the
-        # set of distinct dates actually present, to scope the one query
-        # below instead of fetching the journal's entire history. Keyed by
-        # a real date object (date_key), not the raw string straight out
-        # of the row (date_value, kept only for the duplicate_details
-        # report below) - line.date from the ORM is already a date object,
-        # and comparing that against a string key would never match.
+        # Parse every row's date/amount up front (a row with an unparseable
+        # value just never matches, it never blocks the import). Keyed by a
+        # real date object, not the raw string out of the row (kept only for
+        # the duplicate_details report below): line.date from the ORM is a
+        # date object, and comparing it against a string would never match.
         parsed = []
         dates_present = set()
         for row in data:
@@ -537,7 +661,8 @@ class Base_ImportImport(models.TransientModel):
             parsed.append((date_value, date_key, amount_value))
             dates_present.add(date_key)
 
-        existing_by_date = {}
+        # (date, amount) -> existing lines not yet claimed by a row of this file
+        available = collections.defaultdict(list)
         if dates_present:
             domain = [
                 ('journal_id', '=', journal.id),
@@ -545,27 +670,23 @@ class Base_ImportImport(models.TransientModel):
             ]
             if own_batch_group_hash:
                 domain.append(('statement_id.import_batch_group_hash', '!=', own_batch_group_hash))
-            for line in StatementLine.search(domain):
-                existing_by_date.setdefault(line.date, StatementLine.browse())
-                existing_by_date[line.date] |= line
+            for line in StatementLine.search(domain, order='id'):
+                available[(line.date, round(line.amount, precision))].append(line)
 
         kept_rows = []
         duplicate_details = []
         for row, parsed_values in zip(data, parsed):
-            if parsed_values is None:
-                # Never silently drop a row because our own dedup check
-                # choked on an unexpected value shape - worst case it just
-                # doesn't get flagged as a probable duplicate.
-                matches = StatementLine
-            else:
+            match = None
+            if parsed_values is not None:
                 date_value, date_key, amount_value = parsed_values
-                existing = existing_by_date.get(date_key, StatementLine)
-                if partner_index is not None and row[partner_index]:
-                    existing = existing.filtered(lambda line, partner_id=row[partner_index]: line.partner_id.id == partner_id)
-                matches = existing.filtered(lambda line, amount_value=amount_value, precision=precision: (
-                    round(line.amount, precision) == amount_value
-                ))
-            if matches:
+                candidates = available.get((date_key, amount_value))
+                if candidates:
+                    row_partner_id = row[partner_index] if partner_index is not None else False
+                    match = min(candidates, key=lambda line, partner_id=row_partner_id: (
+                        0 if partner_id and line.partner_id.id == partner_id else 1 if not line.partner_id else 2
+                    ))
+                    candidates.remove(match)
+            if match:
                 partner_name = False
                 if partner_index is not None and row[partner_index]:
                     partner_name = Partner.browse(row[partner_index]).display_name
@@ -574,7 +695,7 @@ class Base_ImportImport(models.TransientModel):
                     'amount': amount_value,
                     'payment_ref': row[payment_ref_index] if payment_ref_index is not None else False,
                     'partner_name': partner_name,
-                    'existing_line': matches[0],
+                    'existing_line': match,
                 })
                 continue
             kept_rows.append(row)
@@ -626,7 +747,7 @@ class Base_ImportImport(models.TransientModel):
             res['bank_stmt_duplicate_warning'] = self._t(
                 "%(count)s row(s) will not be imported: they match an "
                 "existing statement line for this journal on the same "
-                "date, partner and amount (probable duplicate). Import to "
+                "date and amount (probable duplicate). Import to "
                 "see the full list on the statement's chatter, or re-run "
                 "with the duplicate-lines check disabled if you are sure "
                 "they are not.",
@@ -667,8 +788,8 @@ class Base_ImportImport(models.TransientModel):
             if duplicate_details:
                 res['bank_stmt_duplicate_warning'] = self._t(
                     "All %(count)s row(s) in the file match an existing "
-                    "statement line for this journal on the same date, "
-                    "partner and amount (probable duplicates) - nothing "
+                    "statement line for this journal on the same date "
+                    "and amount (probable duplicates) - nothing "
                     "was imported.",
                     count=len(duplicate_details),
                 )
@@ -753,7 +874,7 @@ class Base_ImportImport(models.TransientModel):
         ).format(
             intro=self._t(
                 "%(count)s row(s) were not imported: they matched an existing "
-                "statement line on the same date, partner and amount "
+                "statement line on the same date and amount "
                 "(probable duplicate).",
                 count=len(duplicate_details),
             ),

@@ -43,9 +43,11 @@ Import improvements
 - **Overlapping-period duplicate lines are skipped automatically.** Before
   creating statement lines, each row is checked against existing lines for
   the same journal (any statement, any reconciliation state). A row whose
-  date, partner and amount match an existing line is treated as a probable
+  date and amount match an existing line is treated as a probable
   duplicate and is not imported; the import result reports how many rows
-  were skipped this way. See "Decisiones de diseño" for the exact matching
+  were skipped this way. Each existing line accounts for one row only, so
+  a file that starts in the middle of an already-imported day brings in
+  just the movements that weren't there yet. See "Decisiones de diseño" for the exact matching
   rule and for why this doesn't offer a per-row checkbox in the preview.
   If every row in the file turns out to be a duplicate, no empty statement
   is left behind either (native Odoo would otherwise still create one).
@@ -81,7 +83,21 @@ Import improvements
 - **Bank exports with leading metadata rows are handled automatically**
   (e.g. BBVA's account/period summary before the real column headers, or
   banks that interleave blank separator rows through the data) - no manual
-  file editing needed before importing.
+  file editing needed before importing. Trailing rows with a single filled
+  cell (e.g. Santander Río's download date and time at the bottom of the
+  date column) are dropped too: before, they made the import fail with
+  "Rows must be sorted by date".
+- **Bank "Excel" downloads that are really text files are read.** Santander
+  Río's ``.xls`` is tab-separated text; Odoo refused it ("Unable to read
+  file ... as 'xls'"). It is now read as CSV, with its separator detected
+  from the file itself.
+- **Bug fix: amounts like "1,42" or "$ -1,42" were read as 142.** Odoo only
+  recognises the thousands/decimal separators on its own when a single
+  value carries both ("108.249,07"); every other value used the import
+  screen's options (comma for thousands by default). The format is now
+  inferred for the whole amount/balance column from any value that proves
+  it: one with both separators, or one ending in a separator followed by
+  one or two digits (digit grouping always comes in threes).
 - **Bug fix: a large import's progress bar showed nothing at all during
   its first batch.** Odoo's own import screen only displays its batch
   counter/progress bar once the *second* batch starts; a file that needs
@@ -159,17 +175,20 @@ Estas son decisiones de producto ya tomadas para este módulo, documentadas
 acá para que queden trazables:
 
 - **Duplicado de línea de extracto**: dos líneas se consideran "el mismo
-  movimiento" si coinciden en fecha, contacto e importe (mismo signo y
-  moneda), sin importar si están conciliadas o si vienen de un extracto
-  distinto. La comparación se hace contra el mismo diario bancario (no
-  contra todos los diarios de la empresa), ya que el caso real que motiva
-  esto es reimportar un período que se solapa con uno ya importado para
-  esa misma cuenta. El contacto solo se usa en la comparación cuando el
-  módulo lo resolvió él mismo (vía el campo de CUIT en texto libre): si el
-  contacto se mapeó de otra forma (directo a Partner, o un extracto viejo
-  importado antes de que este módulo existiera), no hay forma de saber con
-  qué contacto quedó esa línea existente, así que la comparación cae a
-  fecha+importe solamente. Es una decisión deliberada a favor de no dejar
+  movimiento" si coinciden en fecha e importe (mismo signo y moneda), sin
+  importar si están conciliadas o si vienen de un extracto distinto. La
+  comparación se hace contra el mismo diario bancario (no contra todos los
+  diarios de la empresa), ya que el caso real que motiva esto es reimportar
+  un período que se solapa con uno ya importado para esa misma cuenta. Cada
+  línea existente "cubre" una sola fila del archivo (dos comisiones iguales
+  del mismo día contra una ya cargada: una es nueva). El contacto no es
+  condición, solo desempata entre varias candidatas (primero el mismo
+  contacto, después las que no tienen): el contacto de una línea existente
+  es el que quedó al conciliarla, y el CUIT de la leyenda del banco no
+  siempre es la contraparte (una comisión trae el CUIT de la transferencia
+  que cobra). Cuando el contacto era condición, reimportar un mes de
+  Galicia ya cargado dejó pasar 15 de 285 filas como líneas nuevas.
+  Es una decisión deliberada a favor de no dejar
   pasar duplicados reales (falso positivo ocasional, recuperable con el
   checkbox "Import even if rows look like duplicates" del panel de
   importación) antes que arriesgarse a no detectar uno real (que sí es un
@@ -447,7 +466,7 @@ bank journal, **Upload**), with these differences:
   instead: it keeps the column's text as the line's label and resolves
   the contact from it at the same time.
 - If a row looks like a movement you already imported for this journal
-  (same date, contact and amount), it is skipped automatically and
+  (same date and amount), it is skipped automatically and
   reported in the import result - check the warning message if the
   number of imported lines looks lower than expected.
 - Reimporting the exact same file for the same journal is rejected

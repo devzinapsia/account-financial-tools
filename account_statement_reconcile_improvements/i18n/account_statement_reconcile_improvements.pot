@@ -232,7 +232,7 @@ msgstr ""
 #: code:addons/account_statement_reconcile_improvements/wizard/base_import_import.py:0
 msgid ""
 "%(count)s row(s) were not imported: they matched an existing statement line "
-"on the same date, partner and amount (probable duplicate)."
+"on the same date and amount (probable duplicate)."
 msgstr ""
 
 #. module: account_statement_reconcile_improvements
@@ -246,7 +246,7 @@ msgstr ""
 #: code:addons/account_statement_reconcile_improvements/wizard/base_import_import.py:0
 msgid ""
 "%(count)s row(s) will not be imported: they match an existing statement line"
-" for this journal on the same date, partner and amount (probable duplicate)."
+" for this journal on the same date and amount (probable duplicate)."
 " Import to see the full list on the statement's chatter, or re-run with the "
 "duplicate-lines check disabled if you are sure they are not."
 msgstr ""
@@ -262,7 +262,7 @@ msgstr ""
 #: code:addons/account_statement_reconcile_improvements/wizard/base_import_import.py:0
 msgid ""
 "All %(count)s row(s) in the file match an existing statement line for this "
-"journal on the same date, partner and amount (probable duplicates) - nothing"
+"journal on the same date and amount (probable duplicates) - nothing"
 " was imported."
 msgstr ""
 
