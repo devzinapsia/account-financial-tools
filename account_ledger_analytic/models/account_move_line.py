@@ -5,6 +5,7 @@ from odoo.fields import Domain
 from odoo.tools import float_is_zero, float_round
 
 LEDGER_ACCOUNT_TYPES = ("asset_receivable", "liability_payable")
+PL_GROUPS = ("income", "expense")
 
 
 class AccountMoveLine(models.Model):
@@ -43,6 +44,23 @@ class AccountMoveLine(models.Model):
         help="Search the journal items whose document uses this analytic "
         "account of a plan other than the project one (for example a cost "
         "center).",
+    )
+
+    ledger_pl_accounts = fields.Char(
+        string="Income/expense accounts",
+        compute="_compute_ledger_pl_accounts",
+        store=True,
+        help="Income and expense accounts used on the lines of this document, "
+        "largest amount first, as a hint of its concept. Only set on "
+        "receivable and payable lines.",
+    )
+    ledger_pl_account_ids = fields.Many2many(
+        comodel_name="account.account",
+        string="Document income/expense account",
+        compute="_compute_ledger_pl_account_ids",
+        search="_search_ledger_pl_account_ids",
+        help="Search the journal items whose document uses this income or "
+        "expense account.",
     )
 
     # ------------------------------------------------------------------
@@ -139,6 +157,46 @@ class AccountMoveLine(models.Model):
                 other_texts.append(text)
         return project_text, " | ".join(other_texts) or False
 
+    def _ledger_pl_lines(self):
+        """Income and expense lines of the same document."""
+        self.ensure_one()
+        return self.move_id.line_ids.filtered(
+            lambda line: line.account_id.internal_group in PL_GROUPS
+        )
+
+    @api.depends(
+        "account_id.account_type",
+        "move_id.line_ids.account_id",
+        "move_id.line_ids.balance",
+    )
+    def _compute_ledger_pl_accounts(self):
+        cache = {}
+        for line in self:
+            line.ledger_pl_accounts = False
+            if line.account_id.account_type not in LEDGER_ACCOUNT_TYPES or not line.move_id:
+                continue
+            move = line.move_id
+            if move.id not in cache:
+                weights = defaultdict(float)
+                for pl_line in line._ledger_pl_lines():
+                    weights[pl_line.account_id] += abs(pl_line.balance)
+                accounts = sorted(weights, key=lambda acc: (-weights[acc], acc.id))
+                # Stored text: always in the company language, whoever (or
+                # whatever upgrade script) triggers the computation.
+                lang = move.company_id.partner_id.lang or self.env.lang
+                cache[move.id] = " | ".join(
+                    acc.with_company(move.company_id).with_context(lang=lang)._ledger_label()
+                    for acc in accounts
+                ) or False
+            line.ledger_pl_accounts = cache[move.id]
+
+    @api.depends("move_id.line_ids.account_id")
+    def _compute_ledger_pl_account_ids(self):
+        for line in self:
+            line.ledger_pl_account_ids = line.move_id.line_ids.account_id.filtered(
+                lambda acc: acc.internal_group in PL_GROUPS
+            )
+
     @api.depends("move_id.line_ids.analytic_distribution")
     def _compute_ledger_analytic_account_ids(self):
         project_plan = self._ledger_project_plan()
@@ -156,33 +214,57 @@ class AccountMoveLine(models.Model):
     # Searches
     # ------------------------------------------------------------------
 
-    def _ledger_search(self, operator, value, project):
-        project_plan = self._ledger_project_plan()
-        plan_domain = Domain("root_plan_id", "=" if project else "!=", project_plan.id or False)
+    @api.model
+    def _ledger_resolve_search(self, model, operator, value, scope_domain):
+        """Turn a search on one of the "document ..." relational fields into
+        (record ids of ``model`` within ``scope_domain``, negative). Returns
+        None for values that cannot be handled."""
         negative = operator in ("not in", "not ilike", "!=", "not any", "not any!")
         if value is False or value is None:
-            # "is set" / "is not set": any account of the plan
-            account_domain = Domain.TRUE
+            # "is set" / "is not set": any record of the scope
+            record_domain = Domain.TRUE
             negative = not negative
         elif isinstance(value, Domain) or operator in ("any", "not any", "any!", "not any!"):
-            account_domain = Domain(value)
+            record_domain = Domain(value)
         elif isinstance(value, str):
-            account_domain = Domain("display_name", "ilike", value)
+            record_domain = Domain("display_name", "ilike", value)
         elif isinstance(value, (list, tuple, set)):
             names = [v for v in value if isinstance(v, str)]
             ids = [v for v in value if isinstance(v, int)]
-            account_domain = Domain("id", "in", ids)
+            record_domain = Domain("id", "in", ids)
             if names:
-                account_domain |= Domain.OR(Domain("display_name", "=", name) for name in names)
+                record_domain |= Domain.OR(Domain("display_name", "=", name) for name in names)
         elif isinstance(value, int):
-            account_domain = Domain("id", "=", value)
+            record_domain = Domain("id", "=", value)
         else:
+            return None
+        return list(self.env[model]._search(record_domain & scope_domain)), negative
+
+    def _ledger_search(self, operator, value, project):
+        project_plan = self._ledger_project_plan()
+        plan_domain = Domain("root_plan_id", "=" if project else "!=", project_plan.id or False)
+        resolved = self._ledger_resolve_search("account.analytic.account", operator, value, plan_domain)
+        if resolved is None:
             return NotImplemented
-        account_ids = self.env["account.analytic.account"]._search(account_domain & plan_domain)
+        account_ids, negative = resolved
         domain = Domain(
             "move_id",
             "any",
-            Domain("line_ids", "any", Domain("analytic_distribution", "in", list(account_ids))),
+            Domain("line_ids", "any", Domain("analytic_distribution", "in", account_ids)),
+        )
+        return ~domain if negative else domain
+
+    def _search_ledger_pl_account_ids(self, operator, value):
+        resolved = self._ledger_resolve_search(
+            "account.account", operator, value, Domain("internal_group", "in", list(PL_GROUPS))
+        )
+        if resolved is None:
+            return NotImplemented
+        account_ids, negative = resolved
+        domain = Domain(
+            "move_id",
+            "any",
+            Domain("line_ids", "any", Domain("account_id", "in", account_ids)),
         )
         return ~domain if negative else domain
 
@@ -191,6 +273,14 @@ class AccountMoveLine(models.Model):
 
     def _search_ledger_other_analytic_ids(self, operator, value):
         return self._ledger_search(operator, value, project=False)
+
+
+class AccountAccount(models.Model):
+    _inherit = "account.account"
+
+    def _ledger_label(self):
+        self.ensure_one()
+        return f"{self.code} {self.name}" if self.code else self.name
 
 
 class AccountAnalyticAccount(models.Model):

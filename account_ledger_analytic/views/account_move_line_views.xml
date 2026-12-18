@@ -11,6 +11,7 @@
             <field name="name" position="after">
                 <field name="ledger_project_analytic" optional="hide" groups="analytic.group_analytic_accounting"/>
                 <field name="ledger_other_analytic" optional="hide" groups="analytic.group_analytic_accounting"/>
+                <field name="ledger_pl_accounts" optional="hide"/>
             </field>
         </field>
     </record>
@@ -24,6 +25,7 @@
             <field name="partner_id" position="after">
                 <field name="ledger_project_ids" groups="analytic.group_analytic_accounting"/>
                 <field name="ledger_other_analytic_ids" groups="analytic.group_analytic_accounting"/>
+                <field name="ledger_pl_account_ids"/>
             </field>
         </field>
     </record>

@@ -55,3 +55,23 @@ msgstr "Busca los apuntes cuyo comprobante usa esta cuenta analítica de un plan
 #: model:ir.model.fields,help:account_ledger_analytic.field_account_move_line__ledger_project_ids
 msgid "Search the journal items whose document uses this project."
 msgstr "Busca los apuntes cuyo comprobante usa este proyecto."
+
+#. module: account_ledger_analytic
+#: model:ir.model.fields,field_description:account_ledger_analytic.field_account_move_line__ledger_pl_account_ids
+msgid "Document income/expense account"
+msgstr "Cuenta de ingreso/gasto del comprobante"
+
+#. module: account_ledger_analytic
+#: model:ir.model.fields,field_description:account_ledger_analytic.field_account_move_line__ledger_pl_accounts
+msgid "Income/expense accounts"
+msgstr "Cuentas de ingresos/gastos"
+
+#. module: account_ledger_analytic
+#: model:ir.model.fields,help:account_ledger_analytic.field_account_move_line__ledger_pl_accounts
+msgid "Income and expense accounts used on the lines of this document, largest amount first, as a hint of its concept. Only set on receivable and payable lines."
+msgstr "Cuentas de ingresos y gastos usadas en las líneas de este comprobante, de mayor a menor importe, como referencia de su concepto. Solo se completa en las líneas a cobrar y a pagar."
+
+#. module: account_ledger_analytic
+#: model:ir.model.fields,help:account_ledger_analytic.field_account_move_line__ledger_pl_account_ids
+msgid "Search the journal items whose document uses this income or expense account."
+msgstr "Busca los apuntes cuyo comprobante usa esta cuenta de ingresos o gastos."

@@ -15,6 +15,10 @@ This module copies that information to the receivable/payable line:
   ``analytic.project_plan``, "Project" by default) used on the document.
 * **Other analytics**: the analytic accounts of every other plan (for
   example cost centers).
+* **Income/expense accounts**: the income and expense accounts used on the
+  document, largest amount first (``5.1.1.01.010 Fuel | 5.1.1.01.020
+  Tolls``), as a hint of what the document is about. It does not depend on
+  the analytic distribution.
 
 When a document uses a single account of a plan only its code and name are
 shown (``125 Tower``). When it is split, every account is shown with its
@@ -22,10 +26,11 @@ share of that plan, weighted by the line amounts
 (``125 Tower (75%) | 101 Airport (25%)``). Each plan adds up to 100% on its
 own.
 
-Both columns are stored and updated automatically when the analytic
-distribution of a document changes, even on posted documents. Payments,
-opening balances and any document without analytic distribution stay empty.
-The real analytic distribution, analytic items and reports are not changed.
+The columns are stored and updated automatically when the analytic
+distribution or the accounts of a document change, even on posted documents.
+Payments, opening balances and any document without analytic distribution
+(or without income/expense lines, for the accounts column) stay empty. The
+real analytic distribution, analytic items and reports are not changed.
 
 **Table of contents**
 
@@ -35,9 +40,10 @@ The real analytic distribution, analytic items and reports are not changed.
 Configuration
 =============
 
-No configuration is needed. The columns and search options are visible to
-users with **Analytic Accounting** enabled (**Accounting ‣ Configuration ‣
-Settings ‣ Analytics**).
+No configuration is needed. The analytic columns and search options are
+visible to users with **Analytic Accounting** enabled (**Accounting ‣
+Configuration ‣ Settings ‣ Analytics**); the income/expense accounts column
+and its search are visible to every accounting user.
 
 The project plan is the one Odoo already uses for projects (system parameter
 ``analytic.project_plan``). Every other root plan is shown under **Other
@@ -51,9 +57,9 @@ Usage
 
 **See the project and analytic of each pending document**
 
-Open the customers or vendors ledger and enable the **Projects** and **Other
-analytics** columns from the optional-columns selector (the icon at the
-top-right of the list). They are hidden by default.
+Open the customers or vendors ledger and enable the **Projects**, **Other
+analytics** and **Income/expense accounts** columns from the optional-columns
+selector (the icon at the top-right of the list). They are hidden by default.
 
 **Search by project or analytic account**
 
@@ -61,6 +67,9 @@ Type in the search bar and choose **Search Document project for: ...** or
 **Search Document analytic account for: ...**. The search uses the real
 analytic accounts of each plan, so a cost center never matches a project
 search, even if they share a name or a code.
+
+To find the documents of a concept, choose **Search Document income/expense
+account for: ...** and type the account code or name.
 
 **Limitations**
 

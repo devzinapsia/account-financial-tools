@@ -1,6 +1,6 @@
 {
     "name": "Analíticas en mayores",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "summary": "Muestra en los mayores de clientes y proveedores el proyecto y "
     "la analítica de cada comprobante, con su porcentaje.",
     "author": "Zinapsia",

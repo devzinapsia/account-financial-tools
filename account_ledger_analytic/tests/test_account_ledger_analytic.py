@@ -102,3 +102,77 @@ class TestAccountLedgerAnalytic(AccountTestInvoicingCommon):
         payable = self._payable(bill)
         self.assertEqual(payable.ledger_project_ids, self.proj_a)
         self.assertEqual(payable.ledger_other_analytic_ids, self.cc_x)
+
+    # ------------------------------------------------------------------
+    # Income/expense accounts
+    # ------------------------------------------------------------------
+
+    def _pl_account(self, code, name, account_type="expense"):
+        return self.env["account.account"].create({
+            "code": code,
+            "name": name,
+            "account_type": account_type,
+        })
+
+    def _bill_accounts(self, lines, move_type="in_invoice", tax=False):
+        bill = self.env["account.move"].create({
+            "move_type": move_type,
+            "partner_id": self.partner_a.id,
+            "invoice_date": "2026-01-01",
+            "invoice_line_ids": [
+                Command.create({
+                    "name": "Line",
+                    "quantity": 1,
+                    "price_unit": price,
+                    "account_id": account.id,
+                    "tax_ids": [Command.set(tax.ids)] if tax else [Command.clear()],
+                })
+                for price, account in lines
+            ],
+        })
+        bill.action_post()
+        return bill
+
+    def test_pl_accounts_largest_first_without_taxes(self):
+        fuel = self._pl_account("511010", "Fuel")
+        tolls = self._pl_account("511020", "Tolls")
+        bill = self._bill_accounts(
+            [(100, tolls), (300, fuel), (50, tolls)],
+            tax=self.company_data["default_tax_purchase"],
+        )
+        payable = self._payable(bill)
+        self.assertEqual(payable.ledger_pl_accounts, "511010 Fuel | 511020 Tolls")
+        self.assertEqual(payable.ledger_pl_account_ids, fuel + tolls)
+        self.assertFalse(bill.invoice_line_ids.mapped("ledger_pl_accounts")[0])
+
+    def test_pl_accounts_ignore_balance_sheet_lines(self):
+        fuel = self._pl_account("511010", "Fuel")
+        card = self._pl_account("211012", "Credit card", account_type="liability_current")
+        bill = self._bill_accounts([(100, fuel), (200, card)])
+        self.assertEqual(self._payable(bill).ledger_pl_accounts, "511010 Fuel")
+        only_card = self._bill_accounts([(200, card)])
+        self.assertFalse(self._payable(only_card).ledger_pl_accounts)
+
+    def test_pl_accounts_customer_invoice_and_recompute(self):
+        services = self._pl_account("411020", "Services", account_type="income")
+        other = self._pl_account("411030", "Other sales", account_type="income")
+        invoice = self._bill_accounts([(100, services)], move_type="out_invoice")
+        receivable = invoice.line_ids.filtered(
+            lambda l: l.account_id.account_type == "asset_receivable")
+        self.assertEqual(receivable.ledger_pl_accounts, "411020 Services")
+        invoice.button_draft()
+        invoice.invoice_line_ids.account_id = other
+        self.assertEqual(receivable.ledger_pl_accounts, "411030 Other sales")
+
+    def test_search_by_pl_account(self):
+        fuel = self._pl_account("511010", "Fuel")
+        tolls = self._pl_account("511020", "Tolls")
+        card = self._pl_account("211012", "Fuel card", account_type="liability_current")
+        bill_a = self._bill_accounts([(100, fuel)])
+        bill_b = self._bill_accounts([(100, tolls), (100, card)])
+        ledger = [("account_type", "=", "liability_payable"), ("move_id", "in", (bill_a + bill_b).ids)]
+        Line = self.env["account.move.line"]
+        self.assertEqual(Line.search(ledger + [("ledger_pl_account_ids", "ilike", "Fuel")]), self._payable(bill_a))
+        self.assertEqual(Line.search(ledger + [("ledger_pl_account_ids", "ilike", "51102")]), self._payable(bill_b))
+        self.assertEqual(Line.search(ledger + [("ledger_pl_account_ids", "in", tolls.ids)]), self._payable(bill_b))
+        self.assertEqual(Line.search(ledger + [("ledger_pl_account_ids", "not ilike", "Fuel")]), self._payable(bill_b))
