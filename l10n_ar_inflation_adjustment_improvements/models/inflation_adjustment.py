@@ -149,11 +149,13 @@ class InflationAdjustment(models.TransientModel):
         answers, so they can't leak into the move line domain."""
         self.ensure_one()
         vals = {}
-        # Replaced by the closing/opening entries lists
-        if self.closure_move_id:
-            vals["closure_move_id"] = False
-        if self.open_move_id:
-            vals["open_move_id"] = False
+        # Upstream's own closing/opening entry fields are replaced by the
+        # lists below. Older l10n_ar_account_reports versions have a single
+        # entry each (closure_move_id/open_move_id), newer ones several
+        # (closure_move_ids/open_move_ids): clear whichever this one has.
+        for name in ("closure_move_id", "open_move_id", "closure_move_ids", "open_move_ids"):
+            if name in self._fields and self[name]:
+                vals[name] = [Command.clear()] if self._fields[name].type == "many2many" else False
         if self.open_cloure_entry != "yes" and self.opening_move_ids:
             vals["opening_move_ids"] = [Command.clear()]
         if not self._excludes_closing_opening_entries() and self.closing_move_ids:
@@ -278,6 +280,11 @@ class InflationAdjustment(models.TransientModel):
         # Raise a missing index of the period now, so that the only error
         # super() can still raise below is that there is nothing else to adjust
         self.get_periods()
+        # Newer l10n_ar_account_reports versions also refuse a wrong company
+        # selection with a UserError: raise it here, so it isn't taken below
+        # for "nothing else to adjust"
+        if hasattr(self, "_check_companies"):
+            self._check_companies()
         Move = self.env["account.move"].with_context(skip_invoice_sync=True)
         try:
             action = super().confirm()
@@ -286,6 +293,7 @@ class InflationAdjustment(models.TransientModel):
             # non-monetary accounts yet)
             move = Move.create({
                 "journal_id": self.journal_id.id,
+                "company_id": self.company_id.id,
                 "date": self.date_to,
                 "ref": _("Inflation adjustment %(year)s", year=self.date_to.year),
                 "line_ids": [Command.create(line) for line in opening_lines],

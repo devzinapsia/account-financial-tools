@@ -20,10 +20,11 @@
                 <button string="Simulate Excel" name="action_simulate_xlsx" type="object" class="btn-secondary"
                         help="Download the adjustment detail, by month and by entry, without creating the entry."/>
             </xpath>
-            <!-- Upstream's single closing/opening entry fields, next to the
-                 first question, are replaced by the lists below -->
-            <xpath expr="//field[@name='closure_move_id']/.." position="replace"/>
-            <xpath expr="//field[@name='open_move_id']/.." position="replace"/>
+            <!-- Upstream's closing/opening entry fields, next to the first
+                 question, are replaced by the lists below: a single entry each
+                 in older l10n_ar_account_reports versions, several in newer ones -->
+            <xpath expr="//field[@name='closure_move_id' or @name='closure_move_ids']/.." position="replace"/>
+            <xpath expr="//field[@name='open_move_id' or @name='open_move_ids']/.." position="replace"/>
             <xpath expr="//field[@name='open_cloure_entry']/.." position="after">
                 <label for="first_odoo_fiscal_year" invisible="open_cloure_entry != 'yes'"/>
                 <div class="o_row" invisible="open_cloure_entry != 'yes'">

@@ -204,6 +204,30 @@ class TestInflationAdjustmentImprovements(AccountTestInvoicingCommon):
         self.assertFalse(wizard.closing_move_ids)
         self.assertIn(prev_closing, self.env["account.move.line"].search(wizard.get_move_line_domain()).move_id)
 
+    def test_confirm_clears_upstream_entry_fields(self):
+        """Upstream's own closing/opening entry fields (one entry each in older
+        l10n_ar_account_reports versions, several in newer ones) are hidden by
+        this module and must not exclude anything."""
+        wizard_model = self.env["inflation.adjustment"]
+        upstream_fields = [
+            name
+            for name in ("closure_move_id", "open_move_id", "closure_move_ids", "open_move_ids")
+            if name in wizard_model._fields
+        ]
+        self.assertTrue(upstream_fields, "l10n_ar_account_reports no longer has its closing/opening entry fields")
+        prev_closing = self._move("2024-12-31", self.cash, self.fixed_asset, 1000.0)
+        purchase = self._move("2025-03-10", self.fixed_asset, self.cash, 500.0)
+        vals = {
+            name: [Command.set(purchase.ids)] if wizard_model._fields[name].type == "many2many" else purchase.id
+            for name in upstream_fields
+        }
+        wizard = self._wizard(open_cloure_entry="no", **vals)
+        wizard.confirm()
+        for name in upstream_fields:
+            self.assertFalse(wizard[name], name)
+        self.assertIn(purchase, self.env["account.move.line"].search(wizard.get_move_line_domain()).move_id)
+        self.assertIn(prev_closing, self.env["account.move.line"].search(wizard.get_move_line_domain()).move_id)
+
     def test_onchange_clears_hidden_fields(self):
         prev_closing = self._move("2024-12-31", self.cash, self.fixed_asset, 1000.0)
         opening = self._move("2025-01-01", self.fixed_asset, self.cash, 1000.0)
