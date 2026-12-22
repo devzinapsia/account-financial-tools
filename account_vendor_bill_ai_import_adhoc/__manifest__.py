@@ -1,6 +1,6 @@
 {
     "name": "Importación de facturas de proveedor con IA - padrón de ARCA",
-    "version": "19.0.1.0.1",
+    "version": "20.0.1.0.1",
     "category": "Accounting/Accounting",
     "summary": "Completa con el padrón de ARCA (módulos de ADHOC) los proveedores nuevos que da de alta la importación con IA",
     "author": "Zinapsia",

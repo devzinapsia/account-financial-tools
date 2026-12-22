@@ -15,6 +15,8 @@ responsibility and the other data ADHOC's lookup returns.
   the vendor keeps the invoice data and the bill shows a *requires review*
   warning with the reason.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::

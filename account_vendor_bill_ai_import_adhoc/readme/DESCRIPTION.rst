@@ -10,3 +10,5 @@ responsibility and the other data ADHOC's lookup returns.
   bill. If the lookup fails (no ARCA certificate, CUIT not found, network),
   the vendor keeps the invoice data and the bill shows a *requires review*
   warning with the reason.
+
+This version of the module is for Odoo 20.0.
