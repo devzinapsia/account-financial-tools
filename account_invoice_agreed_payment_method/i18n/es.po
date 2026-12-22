@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0\n"
+"Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-06 00:00+0000\n"
 "PO-Revision-Date: 2026-08-06 00:00+0000\n"
@@ -68,7 +68,9 @@ msgstr "Cree su primer medio de pago acordado"
 
 #. module: account_invoice_agreed_payment_method
 #: model_terms:ir.actions.act_window,help:account_invoice_agreed_payment_method.action_account_move_agreed_payment_method
-msgid "Agreed payment methods let you record the payment method agreed with the vendor on purchase documents."
+msgid ""
+"Agreed payment methods let you record the payment method agreed\n"
+"                with the vendor on purchase documents."
 msgstr "Los medios de pago acordados permiten registrar el medio de pago acordado con el proveedor en los documentos de compra."
 
 #. module: account_invoice_agreed_payment_method
