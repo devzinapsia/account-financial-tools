@@ -1,0 +1,486 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* account_payment_authorization
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-08-13 00:00+0000\n"
+"PO-Revision-Date: 2026-08-13 00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/wizards/account_payment_authorization_reject_wizard.py:0
+msgid ""
+"%(approver)s rejected the authorization request for payment "
+"%(payment)s.<br/>Reason: %(reason)s"
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+msgid ""
+"%(requester)s requested your authorization to confirm payment %(payment)s "
+"(%(amount)s %(currency)s) to %(partner)s."
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_authorization_scheme__active
+msgid "Active"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_authorization_scheme__block_payment
+#: model_terms:ir.ui.view,arch_db:account_payment_authorization.account_payment_authorization_scheme_view_search
+msgid "Always block"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model_terms:ir.ui.view,arch_db:account_payment_authorization.view_account_payment_form_authorization
+msgid "Authorize"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model_terms:ir.ui.view,arch_db:account_payment_authorization.view_account_payment_form_authorization
+msgid "Unauthorize"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model_terms:ir.ui.view,arch_db:account_payment_authorization.account_payment_authorization_scheme_view_search
+msgid "Archived"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model_terms:ir.ui.view,arch_db:account_payment_authorization.view_account_payment_form_authorization
+msgid "Authorization"
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+msgid "Authorization requested from: %s"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model_terms:ir.actions.act_window,help:account_payment_authorization.action_account_payment_authorization_scheme
+msgid ""
+"Authorization policies define, through a domain condition on\n"
+"                the payment (including its linked vendor bill), which users\n"
+"                must authorize a vendor payment before it can be confirmed,\n"
+"                or whether it must always be blocked."
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment__authorization_state
+msgid "Authorization status"
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+msgid "Authorization reset: this payment's data changed after %s authorized it, so it must be authorized again before it can be confirmed."
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields.selection,name:account_payment_authorization.selection__account_payment__authorization_state__authorized
+msgid "Authorized"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment__authorized_by_id
+msgid "Authorized by"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_authorization_scheme__authorized_user_ids
+#: model_terms:ir.ui.view,arch_db:account_payment_authorization.account_payment_authorization_scheme_view_form
+msgid "Authorizers"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model_terms:ir.ui.view,arch_db:account_payment_authorization.account_payment_authorization_reject_wizard_view_form
+msgid "Cancel"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_authorization_scheme__company_id
+#: model_terms:ir.ui.view,arch_db:account_payment_authorization.account_payment_authorization_scheme_view_search
+msgid "Company"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_authorization_scheme__domain
+#: model_terms:ir.ui.view,arch_db:account_payment_authorization.account_payment_authorization_scheme_view_form
+msgid "Conditions"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,help:account_payment_authorization.field_account_payment_authorization_scheme__domain
+msgid ""
+"Conditions a payment must meet (logical AND) to match this policy, evaluated"
+" against account.payment fields -- including the linked vendor bill via "
+"Invoices, e.g. invoice_ids.classification_id, and the amount, e.g. to build "
+"amount tiers with several policies. An empty domain matches any vendor "
+"payment (catch-all policy). The Payment type and Recipient type conditions "
+"match what this module only ever actually evaluates against (outbound vendor"
+" payments), so they keep the record count shown while editing this domain "
+"accurate -- remove them if you really want to build a domain that reads as "
+"broader than that. Prefer the Pending confirmation field over the payment's "
+"own Status when a condition needs to target payments still awaiting "
+"confirmation; see that field's own help text."
+msgstr ""
+
+#. module: account_payment_authorization
+#: model_terms:ir.ui.view,arch_db:account_payment_authorization.account_payment_authorization_reject_wizard_view_form
+msgid "Confirm"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model_terms:ir.actions.act_window,help:account_payment_authorization.action_account_payment_authorization_scheme
+msgid "Create your first payment authorization policy"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_authorization_reject_wizard__create_uid
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_authorization_scheme__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_authorization_reject_wizard__create_date
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_authorization_scheme__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment__display_name
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_authorization_reject_wizard__display_name
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_authorization_scheme__display_name
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_register__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model_terms:ir.ui.view,arch_db:account_payment_authorization.account_payment_authorization_scheme_view_form
+msgid "Enter users..."
+msgstr ""
+
+#. module: account_payment_authorization
+#: model_terms:ir.ui.view,arch_db:account_payment_authorization.account_payment_authorization_reject_wizard_view_form
+msgid "Explain why this payment is rejected..."
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment__id
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_authorization_reject_wizard__id
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_authorization_scheme__id
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_register__id
+msgid "ID"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,help:account_payment_authorization.field_account_payment_authorization_scheme__block_payment
+msgid ""
+"If checked, a payment matching this policy can never be approved by anyone, "
+"regardless of the Authorizers field (which is ignored in that case). Use "
+"this to explicitly and permanently deny a category of payments, e.g. vendor "
+"bills without a classification."
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_authorization_reject_wizard__write_uid
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_authorization_scheme__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_authorization_reject_wizard__write_date
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_authorization_scheme__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,help:account_payment_authorization.field_account_payment_authorization_scheme__company_id
+msgid "Leave empty to make this policy apply to all companies."
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment__matched_scheme_ids
+msgid "Matched authorization policies"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_authorization_scheme__name
+msgid "Name"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields.selection,name:account_payment_authorization.selection__account_payment__authorization_state__not_required
+msgid "Not required"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model,name:account_payment_authorization.model_account_payment_register
+msgid "Pay"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_authorization_reject_wizard__payment_id
+msgid "Payment"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model,name:account_payment_authorization.model_account_payment_authorization_scheme
+msgid "Payment Authorization Policy"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.actions.act_window,name:account_payment_authorization.action_account_payment_authorization_scheme
+#: model:ir.ui.menu,name:account_payment_authorization.menu_account_payment_authorization_scheme
+msgid "Payment Authorization Policies"
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/wizards/account_payment_authorization_reject_wizard.py:0
+msgid "Payment authorization rejected"
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+msgid "Payment authorization revoked"
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+msgid ""
+"%(revoker)s revoked the authorization for payment %(payment)s, previously "
+"authorized by %(previous)s."
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+msgid "Authorization revoked by %s. Awaiting authorization again."
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+msgid "an authorizer"
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+msgid "Payment authorization requested"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model_terms:ir.ui.view,arch_db:account_payment_authorization.account_payment_authorization_scheme_view_form
+msgid "Payment authorization policy"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model_terms:ir.ui.view,arch_db:account_payment_authorization.account_payment_authorization_scheme_view_list
+msgid "Payment authorization policies"
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+msgid ""
+"Payment authorized and confirmed directly by %s (already an authorized user "
+"for a matching policy)."
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+msgid "Payment authorized by %s. Awaiting confirmation."
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+msgid ""
+"Payment confirmed by %(user)s (authorized earlier by %(authorized_by)s)."
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/wizards/account_payment_authorization_reject_wizard.py:0
+msgid "Payment rejected by %(user)s.<br/>Reason: %(reason)s"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment__is_pending_confirmation
+msgid "Pending confirmation"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,help:account_payment_authorization.field_account_payment__is_pending_confirmation
+msgid ""
+"True while this payment has not actually been confirmed yet. Prefer this "
+"over the payment's own Status field when building a policy condition meant "
+"to only match payments still awaiting confirmation: the Register Payment "
+"wizard can set Status to 'Paid' before the payment is actually "
+"confirmed, so a condition on Status = Draft can fail to match a payment that"
+" is genuinely still pending."
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment__pending_authorizer_ids
+msgid "Pending authorizers"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_authorization_reject_wizard__reason
+msgid "Reason"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model_terms:ir.ui.view,arch_db:account_payment_authorization.view_account_payment_form_authorization
+msgid "Reject"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model,name:account_payment_authorization.model_account_payment_authorization_reject_wizard
+msgid "Reject Payment Authorization"
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+#: model_terms:ir.ui.view,arch_db:account_payment_authorization.account_payment_authorization_reject_wizard_view_form
+msgid "Reject payment"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields.selection,name:account_payment_authorization.selection__account_payment__authorization_state__rejected
+msgid "Rejected"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment__authorization_reject_reason
+msgid "Rejection reason"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model_terms:ir.ui.view,arch_db:account_payment_authorization.account_payment_authorization_scheme_view_search
+msgid "Search payment authorization policies"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment_authorization_scheme__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+msgid ""
+"These payments require authorization before they can be confirmed: %s. An "
+"activity has been assigned to the authorized user(s) of each."
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+#: code:addons/account_payment_authorization/wizards/account_payment_authorization_reject_wizard.py:0
+msgid "This payment is not pending authorization."
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+msgid "This payment is not currently authorized."
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+msgid "This payment is permanently blocked by the following policy/policies: %s."
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+msgid ""
+"This payment could not be processed because it does not comply with the authorization policies. Check whether the payment or its associated invoices have any of the following:\n"
+"\n"
+"- Missing required information.\n"
+"- A field value that is inconsistent with internal rules.\n"
+"\n"
+"Please validate the information or check with your supervisor."
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+msgid ""
+"This payment matches an authorization policy with no authorized users "
+"configured. It cannot be approved until a user is added to that policy."
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+msgid ""
+"This payment requires authorization before it can be confirmed. An activity "
+"has been assigned to the authorized user(s)."
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields.selection,name:account_payment_authorization.selection__account_payment__authorization_state__to_authorize
+#: model_terms:ir.ui.view,arch_db:account_payment_authorization.view_account_payment_search_authorization
+msgid "To authorize"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model_terms:ir.ui.view,arch_db:account_payment_authorization.view_account_payment_search_authorization
+msgid "To authorize by me"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model_terms:ir.ui.view,arch_db:account_payment_authorization.view_account_payment_search_authorization
+msgid "Authorized, not confirmed by me yet"
+msgstr ""
+
+#. module: account_payment_authorization
+#: model:ir.model.fields,help:account_payment_authorization.field_account_payment_authorization_scheme__authorized_user_ids
+msgid ""
+"Users allowed to approve a payment matching this policy. Ignored if 'Always "
+"block' is checked. If left empty (and 'Always block' is not checked), any "
+"payment matching this policy can never be approved either -- this has the "
+"same practical effect as 'Always block', but leaving the box unchecked here "
+"usually means it was left empty by mistake rather than on purpose."
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+msgid "You are not allowed to authorize this payment."
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+msgid "You are not allowed to unauthorize this payment."
+msgstr ""
+
+#. module: account_payment_authorization
+#. odoo-python
+#: code:addons/account_payment_authorization/models/account_payment.py:0
+#: code:addons/account_payment_authorization/wizards/account_payment_authorization_reject_wizard.py:0
+msgid "You are not allowed to reject this payment."
+msgstr ""

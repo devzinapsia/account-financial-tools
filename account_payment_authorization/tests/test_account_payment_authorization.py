@@ -10,6 +10,9 @@ from odoo.tools.safe_eval import safe_eval
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
+# A payment that settles its bill moves on from "Paid" to "Reconciled" by itself.
+CONFIRMED_STATES = ("paid", "reconciled")
+
 
 @tagged("post_install", "-at_install")
 class TestAccountPaymentAuthorization(AccountTestInvoicingCommon):
@@ -193,14 +196,14 @@ class TestAccountPaymentAuthorization(AccountTestInvoicingCommon):
         bill = self._create_posted_bill()
         payment = self._register_payment(bill, self.user_creator)
         self.assertEqual(payment.authorization_state, "not_required")
-        self.assertEqual(payment.state, "in_process")
+        self.assertIn(payment.state, CONFIRMED_STATES)
 
     def test_scheme_matches_authorized_user_confirms_directly(self):
         bill = self._create_posted_bill(classification=self.classification_sensitive)
         payment = self._register_payment(bill, self.user_authorizer)
         self.assertEqual(payment.authorization_state, "authorized")
         self.assertEqual(payment.authorized_by_id, self.user_authorizer)
-        self.assertEqual(payment.state, "in_process")
+        self.assertIn(payment.state, CONFIRMED_STATES)
         messages = payment.message_ids.mapped("body")
         self.assertTrue(
             any("authorized" in (m or "").lower() for m in messages),
@@ -396,7 +399,7 @@ class TestAccountPaymentAuthorization(AccountTestInvoicingCommon):
 
         payment.with_user(self.user_authorizer).action_authorize_payment()
         payment.with_user(self.user_creator).action_post()
-        self.assertEqual(payment.state, "in_process")
+        self.assertEqual(payment.state, "paid")
 
         # Already confirmed: no longer a draft, so it can't be undone.
         with self.assertRaises(UserError):
@@ -424,7 +427,7 @@ class TestAccountPaymentAuthorization(AccountTestInvoicingCommon):
         # payment is already authorized, so they can still confirm it.
         payment.with_user(self.user_creator).action_post()
 
-        self.assertEqual(payment.state, "in_process")
+        self.assertEqual(payment.state, "paid")
         self.assertEqual(payment.authorization_state, "authorized")
         self.assertEqual(payment.authorized_by_id, self.user_authorizer)
 
@@ -602,8 +605,8 @@ class TestAccountPaymentAuthorization(AccountTestInvoicingCommon):
 
         self.assertEqual(payments.authorization_state, "not_required")
         # Confirmed straight away regardless of the account type behind the
-        # outstanding account (some journal setups jump straight to 'paid').
-        self.assertIn(payments.state, ("in_process", "paid"))
+        # outstanding account (some journal setups jump straight to 'reconciled').
+        self.assertIn(payments.state, CONFIRMED_STATES)
 
     def test_block_payment_scheme_ignores_authorized_users(self):
         # Deliberately give this "always block" scheme some authorized
@@ -831,7 +834,7 @@ class TestAccountPaymentAuthorization(AccountTestInvoicingCommon):
         payment_confirmed = self._register_payment_blocked(bill_confirmed, self.user_creator)
         payment_confirmed.with_user(self.user_authorizer).action_authorize_payment()
         payment_confirmed.with_user(self.user_creator).action_post()
-        self.assertEqual(payment_confirmed.state, "in_process")
+        self.assertEqual(payment_confirmed.state, "paid")
 
         bill_other_user = self._create_posted_bill(classification=self.classification_sensitive)
         payment_other_user = self._register_payment_blocked(bill_other_user, self.user_manager)
@@ -1040,7 +1043,7 @@ class TestAccountPaymentAuthorization(AccountTestInvoicingCommon):
         self.assertIn(("is_pending_confirmation", "=", True), domain)
 
     def test_is_pending_confirmation_survives_wizard_premature_state_flip(self):
-        """The Register Payment wizard sets payment.state to 'in_process'
+        """The Register Payment wizard sets payment.state to 'paid'
         before action_post() ever runs (see the note in action_post()),
         while the underlying journal entry is still draft. A scheme
         condition using is_pending_confirmation (based on move_id.state,
@@ -1069,5 +1072,5 @@ class TestAccountPaymentAuthorization(AccountTestInvoicingCommon):
     def test_is_pending_confirmation_false_once_actually_confirmed(self):
         bill = self._create_posted_bill()
         payment = self._register_payment(bill, self.user_creator)
-        self.assertEqual(payment.state, "in_process")
+        self.assertIn(payment.state, CONFIRMED_STATES)
         self.assertFalse(payment.is_pending_confirmation)

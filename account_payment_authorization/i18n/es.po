@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0\n"
+"Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-13 00:00+0000\n"
 "PO-Revision-Date: 2026-08-13 00:00+0000\n"
@@ -355,11 +355,6 @@ msgid "Payment rejected by %(user)s.<br/>Reason: %(reason)s"
 msgstr "Pago rechazado por %(user)s.<br/>Motivo: %(reason)s"
 
 #. module: account_payment_authorization
-#: model:ir.model,name:account_payment_authorization.model_account_payment
-msgid "Payments"
-msgstr "Pagos"
-
-#. module: account_payment_authorization
 #: model:ir.model.fields,field_description:account_payment_authorization.field_account_payment__is_pending_confirmation
 msgid "Pending confirmation"
 msgstr "Pendiente de confirmación"
@@ -370,14 +365,14 @@ msgid ""
 "True while this payment has not actually been confirmed yet. Prefer this "
 "over the payment's own Status field when building a policy condition meant "
 "to only match payments still awaiting confirmation: the Register Payment "
-"wizard can set Status to 'In process' before the payment is actually "
+"wizard can set Status to 'Paid' before the payment is actually "
 "confirmed, so a condition on Status = Draft can fail to match a payment that"
 " is genuinely still pending."
 msgstr ""
 "Verdadero mientras este pago todavía no fue confirmado realmente. Prefiera "
 "este campo en lugar del Estado propio del pago al armar una condición de "
 "política pensada para apuntar solo a pagos que aún esperan confirmación: "
-"el asistente de Registrar Pago puede poner el Estado en 'En proceso' antes "
+"el asistente de Registrar Pago puede poner el Estado en 'Pagado' antes "
 "de que el pago sea confirmado realmente, por lo que una condición sobre "
 "Estado = Borrador puede no coincidir con un pago que genuinamente todavía "
 "está pendiente."

@@ -85,7 +85,7 @@
         <field name="model">account.payment</field>
         <field name="inherit_id" ref="account.view_account_payment_search"/>
         <field name="arch" type="xml">
-            <filter name="state_in_process" position="after">
+            <filter name="state_paid" position="after">
                 <!-- Both filters target payments that are actually
                      actionable right now: a draft that still has a
                      pending authorizer, and hasn't already been

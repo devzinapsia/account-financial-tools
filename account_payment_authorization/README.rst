@@ -23,6 +23,8 @@ created through the standard "Register Payment" wizard. Payments for
 customers, internal transfers, and grouped payments covering more than
 one bill are never affected.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::
@@ -65,7 +67,7 @@ A policy has:
   * ``is_pending_confirmation`` ("Pending confirmation") -- prefer this
     over the payment's own "Status" field when a condition needs to
     target payments still awaiting confirmation. The "Register Payment"
-    wizard can set Status to "In process" before the payment is actually
+    wizard can set Status to "Paid" before the payment is actually
     confirmed, so a condition on Status = Draft can fail to match a
     payment that is genuinely still pending; Pending confirmation is
     based on the underlying journal entry instead and does not have that

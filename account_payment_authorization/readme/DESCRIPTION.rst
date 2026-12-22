@@ -18,3 +18,5 @@ This feature only applies to a payment covering a single vendor bill,
 created through the standard "Register Payment" wizard. Payments for
 customers, internal transfers, and grouped payments covering more than
 one bill are never affected.
+
+This version of the module is for Odoo 20.0.

@@ -50,7 +50,7 @@ class AccountPayment(models.Model):
         "Prefer this over the payment's own Status field when building a "
         "policy condition meant to only match payments still awaiting "
         "confirmation: the Register Payment wizard can set Status to "
-        "'In process' before the payment is actually confirmed, so a "
+        "'Paid' before the payment is actually confirmed, so a "
         "condition on Status = Draft can fail to match a payment that is "
         "genuinely still pending.",
     )
@@ -413,7 +413,7 @@ class AccountPayment(models.Model):
                 # Payment wizard's create() flow (via
                 # `_generate_journal_entry()`, triggered because it always
                 # passes `write_off_line_vals`) sets `state` to
-                # 'in_process' *before* `action_post()` is even called,
+                # 'paid' *before* `action_post()` is even called,
                 # while the journal entry itself is still left in 'draft'
                 # until `action_post()` actually runs.
                 to_confirm += payment
@@ -459,7 +459,7 @@ class AccountPayment(models.Model):
             else:
                 payment.authorization_state = "to_authorize"
                 # See the note above: the wizard may have already flipped
-                # `state` to 'in_process' before this method ever ran, even
+                # `state` to 'paid' before this method ever ran, even
                 # though the payment was never actually confirmed (the
                 # journal entry is still draft). Revert it to 'draft' so
                 # the payment accurately reflects that it is pending, and
