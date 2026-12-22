@@ -17,3 +17,5 @@ on each vendor are used on the bills imported with AI.
   Noted in the chatter, *for your information*.
 * When the vendor itself has no default, those of its company (commercial
   partner) are used.
+
+This version of the module is for Odoo 20.0.
