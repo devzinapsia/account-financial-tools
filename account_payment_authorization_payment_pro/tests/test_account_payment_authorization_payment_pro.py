@@ -244,3 +244,14 @@ class TestAccountPaymentAuthorizationPaymentPro(AccountTestInvoicingCommon):
 
         with self.assertRaises(AccessError):
             payment.action_authorize_payment()
+
+    def test_authorization_is_the_last_tab_of_the_payment(self):
+        """Debts, checks and authorization share one notebook in the form."""
+        arch = etree.fromstring(self.env["account.payment"].get_view(view_type="form")["arch"])
+        pages = arch.xpath("//page[@name='authorization']")
+        self.assertEqual(len(pages), 1)
+        tabs = pages[0].getparent()
+        self.assertEqual(tabs.get("name"), "payment_notebook")
+        self.assertGreater(len(tabs.findall("page")), 1)
+        self.assertEqual(tabs.findall("page")[-1], pages[0])
+        self.assertTrue(tabs.xpath("./page//field[@name='to_pay_move_line_ids']"))

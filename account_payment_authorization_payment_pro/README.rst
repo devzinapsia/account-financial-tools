@@ -23,6 +23,8 @@ module created the payment.
 It has no configuration of its own and installs automatically once both
 ``account_payment_authorization`` and ``account_payment_pro`` are present.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::
