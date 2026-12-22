@@ -1,6 +1,6 @@
 {
     "name": "Mejoras a traducciones contables - Pagos en línea",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "summary": "Oculta Cobrar en facturas con transacciones autorizadas, igual que Pagar",
     "author": "Zinapsia",
     "website": "https://www.zinapsia.com",

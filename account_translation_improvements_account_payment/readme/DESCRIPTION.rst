@@ -10,3 +10,5 @@ voided yet, so a manual payment can't be registered on top of it.
 
 It's a separate module so that ``account_translation_improvements`` only
 depends on ``account``.
+
+This version of the module is for Odoo 20.0.
