@@ -1,4 +1,4 @@
-# Partner Financial Defaults (Odoo V18/V19)
+# Partner Financial Defaults (Odoo 20)
 
 Este módulo desarrollado por **Zinapsia** permite centralizar y automatizar la configuración contable de los contactos en Odoo 18. Su objetivo es minimizar errores de carga manual y agilizar el proceso de facturación mediante la predefinición de reglas de negocio por partner, asegurando la integridad de los asientos contables.
 

@@ -28,3 +28,10 @@ class TestDefaultAccount(DefaultAccountCommon):
 
         # Assert: La cuenta del partner sigue siendo la original
         self.assertEqual(self.partner.property_account_income, self.partner_account)
+
+    def test_views_load(self):
+        """The partner and account forms include the fields of the module."""
+        partner_arch = self.env["res.partner"].get_view(self.env.ref("base.view_partner_form").id, "form")["arch"]
+        self.assertIn('name="property_account_expense"', partner_arch)
+        account_arch = self.env["account.account"].get_view(self.env.ref("account.view_account_form").id, "form")["arch"]
+        self.assertIn('name="expense_partner_names"', account_arch)

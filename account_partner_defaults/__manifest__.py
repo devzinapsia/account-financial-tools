@@ -1,6 +1,6 @@
 {
     "name": "Partner Financial Defaults",
-    "version": "19.0.1.1.1",
+    "version": "20.0.1.1.1",
     "summary": """
         Define cuentas, impuestos y glosas por defecto para partners.
         Optimizable para Odoo 18 y 19.
