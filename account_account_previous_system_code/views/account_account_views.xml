@@ -5,8 +5,8 @@
         <field name="model">account.account</field>
         <field name="inherit_id" ref="account.view_account_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//div[hasclass('col-md-auto')]" position="after">
-                <div class="col col-md-auto">
+            <xpath expr="//label[@for='code']/.." position="after">
+                <div class="col-3">
                     <label for="previous_system_account_code"/>
                     <div>
                         <field name="previous_system_account_code" class="oe_inline"/>

@@ -8,3 +8,5 @@ This module adds a "Previous system account code" field to
 the chart of accounts list. The code is free-form and optional, but when
 set it must be unique among accounts sharing a company (directly, or
 through a parent/child company relationship).
+
+This version of the module is for Odoo 20.0.

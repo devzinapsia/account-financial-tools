@@ -22,6 +22,14 @@ class TestAccountAccountPreviousSystemCode(AccountTestInvoicingCommon):
         vals.update(kwargs)
         return self.account_model.create(vals)
 
+    def test_views_load(self):
+        """The field is in the form, list and search views."""
+        for view_type in ("form", "list", "search"):
+            view = self.env.ref(f"account.view_account_{view_type}")
+            with self.subTest(view_type=view_type):
+                arch = self.account_model.get_view(view.id, view_type)["arch"]
+                self.assertIn('name="previous_system_account_code"', arch)
+
     def test_create_account_with_empty_code_does_not_raise(self):
         """An account without a previous system code can be created."""
         account = self._create_account("PSC001")

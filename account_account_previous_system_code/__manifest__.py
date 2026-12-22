@@ -1,6 +1,6 @@
 {
     "name": "Account Account Previous System Code",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "summary": "Keep the account code an account had in the system it was "
     "migrated from.",
     "author": "Zinapsia",
