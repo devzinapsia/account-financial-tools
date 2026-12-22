@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0\n"
+"Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-09 00:00+0000\n"
 "PO-Revision-Date: 2026-09-09 00:00+0000\n"
@@ -259,3 +259,13 @@ msgstr "Importe"
 #: code:addons/account_payment_due_notify/models/res_company.py:0
 msgid "Bank and cash balance"
 msgstr "Saldo de bancos y efectivo"
+
+#. module: account_payment_due_notify
+#: model:ir.actions.server,name:account_payment_due_notify.ir_cron_payment_due_notify_ir_actions_server
+msgid "Payment Due Notifications: send notices"
+msgstr "Notificaciones de vencimientos de pago: enviar avisos"
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_company__payment_due_notify_weekly_summary_last_sent
+msgid "Payment Due Notify Weekly Summary Last Sent"
+msgstr "Último envío del resumen semanal de vencimientos"

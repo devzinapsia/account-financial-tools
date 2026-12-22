@@ -9,3 +9,5 @@ payable) alike, whether or not they use fiscal documents. Before each
 such item's due date, it notifies a configured list of users, respecting
 each user's own notification preference (email or internal notification),
 exactly like the manual process it replaces.
+
+This version of the module is for Odoo 20.0.

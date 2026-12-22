@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pytz
 from markupsafe import Markup
@@ -104,7 +104,7 @@ class ResCompany(models.Model):
         tz_names = pytz.country_timezones.get(country_code.upper())
         if not tz_names:
             return False
-        now = datetime.utcnow()
+        now = fields.Datetime.now()
         offsets = {pytz.timezone(tz_name).utcoffset(now) for tz_name in tz_names}
         return tz_names[0] if len(offsets) == 1 else False
 
