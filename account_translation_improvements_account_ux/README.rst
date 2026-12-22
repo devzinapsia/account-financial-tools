@@ -33,6 +33,8 @@ action (``account_ux.action_account_moves_customers_ledger``):
 * Like any action context key, it's also passed on to what's opened from
   that list (e.g. the payment wizard), where nothing reads it.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::

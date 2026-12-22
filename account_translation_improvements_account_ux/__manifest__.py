@@ -1,6 +1,6 @@
 {
     "name": "Mejoras a traducciones contables - Mayor de clientes",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "summary": "Cobrar en el Mayor de Clientes de account_ux",
     "author": "Zinapsia",
     "website": "https://www.zinapsia.com",
