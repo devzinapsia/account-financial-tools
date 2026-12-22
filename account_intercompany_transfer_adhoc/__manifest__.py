@@ -1,6 +1,6 @@
 {
     "name": "Transferencias intercompany - Banco y Caja de adhoc",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "summary": "Muestra las transferencias intercompany en el menú Banco y Caja de las "
     "transferencias internas de adhoc.",
     "author": "Zinapsia",

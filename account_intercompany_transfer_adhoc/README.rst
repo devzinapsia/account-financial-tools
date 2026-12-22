@@ -23,6 +23,8 @@ ingadhoc's domains or filters.
 When this module is uninstalled (on its own, or because ingadhoc's module
 is), the menu goes back to **Accounting ‣ Accounting ‣ Transactions**.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::
