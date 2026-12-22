@@ -723,3 +723,45 @@ class TestMailTransactionCc(AccountTestInvoicingCommon, MockEmail):
                 message_type="email", subtype_xmlid="mail.mt_comment",
             )
         self.assertFalse(self._smtp_emails_to("admin@test.example.com"))
+
+    # ------------------------------------------------------------
+    # Odoo 20.0: own Cc of Odoo, views and access rights
+    # ------------------------------------------------------------
+
+    def test_odoo_cc_is_kept(self):
+        """A contact in Odoo's own Cc still gets its email, and the rule's
+        copies go with the email of the main recipient."""
+        self._create_rule(cc_emails="all@test.example.com", bcc_emails="hidden@test.example.com", scope="all")
+        with self.mock_mail_gateway():
+            self._post_to_customer(self.invoice, self.customer, partner_cc_ids=self.vendor.ids)
+        main = self._smtp_emails_to("customer@test.example.com")
+        self.assertEqual(len(main), 1)
+        self.assertIn("all@test.example.com", main[0]["msg_cc"])
+        self.assertIn("hidden@test.example.com", main[0]["smtp_to_list"])
+        odoo_cc = [sent for sent in self.emails if "vendor@test.example.com" in sent["smtp_to_list"]]
+        self.assertEqual(len(odoo_cc), 1)
+        self.assertIn("vendor@test.example.com", odoo_cc[0]["msg_cc"])
+        self.assertNotIn("all@test.example.com", odoo_cc[0]["smtp_to_list"])
+
+    def test_views_load(self):
+        for view_type in ("list", "form", "search"):
+            with self.subTest(view_type=view_type):
+                self.assertTrue(self.Rule.get_view(view_type=view_type)["arch"])
+        for model, xmlid in (
+            ("account.move.send.wizard", "account.account_move_send_wizard_form"),
+            ("mail.compose.message", "mail.email_compose_message_wizard_form"),
+        ):
+            with self.subTest(model=model):
+                arch = self.env[model].get_view(self.env.ref(xmlid).id, "form")["arch"]
+                self.assertIn("transaction_bcc", arch)
+
+    def test_access_rights(self):
+        rule = self._create_rule(cc_emails="all@test.example.com")
+        other_company = self.env["res.company"].sudo().create({"name": "Other"})
+        other = rule.sudo().copy({"company_id": other_company.id})
+        self.assertTrue(rule.with_user(self.salesman).has_access("read"))
+        self.assertFalse(rule.with_user(self.salesman).has_access("write"))
+        self.assertFalse(other.with_user(self.salesman).has_access("read"))
+        self.salesman.group_ids = [Command.link(self.env.ref("account.group_account_manager").id)]
+        self.assertTrue(rule.with_user(self.salesman).has_access("write"))
+        self.assertFalse(other.with_user(self.salesman).has_access("write"))

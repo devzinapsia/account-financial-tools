@@ -1,43 +1,41 @@
-import { Chatter } from "@mail/chatter/web_portal/chatter";
+import "@mail/chatter/web/composer_patch";
+import { Composer } from "@mail/core/common/composer";
 import { Thread } from "@mail/core/common/thread_model";
-import { useState } from "@odoo/owl";
+import { proxy, useOnChange } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
 import { TransactionCopiesInput } from "../copies_input/copies_input";
 
-Object.assign(Chatter.components, { TransactionCopiesInput });
+Object.assign(Composer.components, { TransactionCopiesInput });
 
-/**
- * Cc / Bcc typed in the chatter's "Send message" box, by "model,id" of the
- * thread. Read when the message is posted, then dropped so the next message
- * starts again from the email copy rules.
- */
-const copiesByThread = new Map();
-
-function threadKey(thread) {
-    return `${thread.model},${thread.id}`;
-}
-
-patch(Chatter.prototype, {
+/** Cc / Bcc of the email copy rules in the chatter's "Send message" box. */
+patch(Composer.prototype, {
     setup() {
         super.setup(...arguments);
         this.transactionCcOrm = useService("orm");
         this.transactionCcNotification = useService("notification");
-        this.transactionCc = useState({ available: false, cc: "", bcc: "" });
+        this.transactionCc = proxy({ available: false, cc: "", bcc: "" });
+        useOnChange(
+            () => [this.transactionCcThread],
+            () => {
+                this.loadTransactionCc();
+            }
+        );
     },
 
-    toggleComposer(mode = false, options = {}) {
-        const result = super.toggleComposer(...arguments);
-        if (mode === "message") {
-            this.loadTransactionCc();
+    /** Record the message is sent on; undefined for notes and conversations. */
+    get transactionCcThread() {
+        const { thread, withMessageFields } = this.webComposerProps;
+        if (!withMessageFields || this.props.type !== "message") {
+            return undefined;
         }
-        return result;
+        return thread?.id && thread.model !== "discuss.channel" ? thread : undefined;
     },
 
     async loadTransactionCc() {
-        const thread = this.state.thread;
+        const thread = this.transactionCcThread;
         Object.assign(this.transactionCc, { available: false, cc: "", bcc: "" });
-        if (!thread?.id || !thread.model || thread.model === "discuss.channel") {
+        if (!thread) {
             return;
         }
         const copies = await this.transactionCcOrm.call(
@@ -45,16 +43,11 @@ patch(Chatter.prototype, {
             "get_chatter_copies",
             [thread.model, thread.id]
         );
-        if (this.state.thread !== thread) {
-            return;
-        }
-        Object.assign(this.transactionCc, copies);
-        if (copies.available) {
-            copiesByThread.set(threadKey(thread), this.transactionCc);
-        } else {
-            copiesByThread.delete(threadKey(thread));
+        if (this.transactionCcThread === thread) {
+            Object.assign(this.transactionCc, copies);
         }
     },
+
     onTransactionCcCommit(key, value) {
         this.transactionCc[key] = value;
         this.onTransactionCcChange();
@@ -64,9 +57,9 @@ patch(Chatter.prototype, {
      * Replace the "@name" mentions typed in the Cc / Bcc by the users' emails.
      */
     async onTransactionCcChange() {
-        const thread = this.state.thread;
+        const thread = this.transactionCcThread;
         const { cc, bcc } = this.transactionCc;
-        if (!thread?.id || !`${cc} ${bcc}`.includes("@")) {
+        if (!thread || !`${cc} ${bcc}`.includes("@")) {
             return;
         }
         const result = await this.transactionCcOrm.call(
@@ -76,7 +69,7 @@ patch(Chatter.prototype, {
         );
         // ignore the answer if the user switched record or kept typing
         if (
-            this.state.thread !== thread ||
+            this.transactionCcThread !== thread ||
             this.transactionCc.cc !== cc ||
             this.transactionCc.bcc !== bcc
         ) {
@@ -87,20 +80,26 @@ patch(Chatter.prototype, {
             this.transactionCcNotification.add(error, { type: "warning" });
         }
     },
+
+    get postData() {
+        const postData = super.postData;
+        if (this.transactionCcThread && this.transactionCc.available) {
+            const { cc, bcc } = this.transactionCc;
+            postData.transactionCc = { cc: cc || "", bcc: bcc || "" };
+        }
+        return postData;
+    },
 });
 
 patch(Thread.prototype, {
     async post(body, postData = {}, extraData = {}) {
-        const key = threadKey(this);
-        const copies = copiesByThread.get(key);
-        if (copies?.available && !postData.isNote) {
-            copiesByThread.delete(key);
+        if (postData.transactionCc && !postData.isNote) {
             extraData = {
                 ...extraData,
                 context: {
                     ...(extraData.context || {}),
                     mail_transaction_cc_override: {
-                        [key]: { cc: copies.cc || "", bcc: copies.bcc || "" },
+                        [`${this.model},${this.id}`]: postData.transactionCc,
                     },
                 },
             };

@@ -111,8 +111,13 @@ class MailComposeMessage(models.TransientModel):
             to_emails += [partner.email_normalized for partner in partners if partner.email_normalized]
             if not to_emails:
                 continue
+            # partners already in Odoo's own Cc don't get a second copy
+            cc_partners = self.env["res.partner"].sudo().browse([
+                command[1] for command in values.get("recipient_cc_ids") or [] if command[0] == 4
+            ])
             resolved = Rule._resolve_recipients(
-                record, document=bool(self.template_id), exclude_emails=to_emails,
+                record, document=bool(self.template_id),
+                exclude_emails=to_emails + [email for email in cc_partners.mapped("email_normalized") if email],
             )
             if not resolved:
                 continue

@@ -55,20 +55,20 @@ class MailMail(models.Model):
             if not entry["partner_id"] and not entry["email_to"] and entry["email_cc"]
         ]
         targets = [entry for entry in results if entry not in cc_only] or results
+        # Odoo's own Cc recipients get a separate email: never the main one
+        to_targets = [entry for entry in targets if entry["email_to"]] or targets
         # main recipient: the one chosen when the email was created, else the
         # first external partner, else the first entry
         main = next(
-            (entry for entry in targets
+            (entry for entry in to_targets
              if self.transaction_cc_partner_id and entry["partner_id"] == self.transaction_cc_partner_id),
             None,
         ) or next(
-            (entry for entry in targets if entry["partner_id"] and entry["partner_id"].partner_share),
-            targets[0],
+            (entry for entry in to_targets if entry["partner_id"] and entry["partner_id"].partner_share),
+            to_targets[0],
         )
         if cc_only and main not in cc_only:
             results = targets
-            for entry in results:
-                entry["email_cc"] = []
             main["email_cc"] = email_split_and_format_normalize(self.email_cc)
             main["email_to_normalized"] = main["email_to_normalized"] + email_normalize_all(self.email_cc)
         bcc_list = email_split_and_format_normalize(self.email_bcc or "")

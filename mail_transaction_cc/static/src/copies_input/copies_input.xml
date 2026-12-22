@@ -2,23 +2,23 @@
 <templates xml:space="preserve">
     <t t-name="mail_transaction_cc.TransactionCopiesInput">
         <AutoComplete
-            value="props.value"
-            sources="sources"
-            placeholder="props.placeholder"
-            title="props.title"
-            class="props.class"
+            value="this.props.value"
+            sources="this.sources"
+            placeholder="this.props.placeholder"
+            title="this.props.title"
+            class="this.props.class"
             searchOnInputClick="false"
-            onInput="(params) => props.onInput(params.inputValue)"
-            onChange="(params) => params.isOptionSelected or props.onCommit(params.inputValue)"
+            onInput="(params) => this.props.onInput(params.inputValue)"
+            onChange="(params) => params.isOptionSelected or this.props.onCommit(params.inputValue)"
         />
     </t>
 
     <t t-name="mail_transaction_cc.TransactionCopiesField">
-        <span t-if="props.readonly" t-esc="value"/>
+        <span t-if="this.props.readonly" t-out="this.value"/>
         <TransactionCopiesInput t-else=""
-            value="value"
-            placeholder="props.placeholder"
+            value="this.value"
+            placeholder="this.props.placeholder"
             title.translate="Emails separated by commas, or @user"
-            onCommit.bind="commit"/>
+            onCommit.bind="this.commit"/>
     </t>
 </templates>

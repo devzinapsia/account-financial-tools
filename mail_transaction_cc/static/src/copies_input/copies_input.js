@@ -2,7 +2,7 @@ import { AutoComplete } from "@web/core/autocomplete/autocomplete";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
-import { Component } from "@odoo/owl";
+import { Component, t, useProps } from "@odoo/owl";
 
 /**
  * AutoComplete keeping the caret where the user clicks: the standard one
@@ -29,15 +29,14 @@ function splitLastAddress(value) {
 export class TransactionCopiesInput extends Component {
     static template = "mail_transaction_cc.TransactionCopiesInput";
     static components = { AutoComplete: CopiesAutoComplete };
-    static props = {
-        value: { type: String, optional: true },
-        placeholder: { type: String, optional: true },
-        title: { type: String, optional: true },
-        class: { type: String, optional: true },
-        onInput: { type: Function, optional: true },
-        onCommit: { type: Function },
-    };
-    static defaultProps = { value: "", placeholder: "", title: "", class: "", onInput: () => {} };
+    props = useProps({
+        value: t.string().optional(""),
+        placeholder: t.string().optional(""),
+        title: t.string().optional(""),
+        class: t.string().optional(""),
+        onInput: t.function().optional(() => () => {}),
+        onCommit: t.function(),
+    });
 
     setup() {
         this.orm = useService("orm");
@@ -72,7 +71,7 @@ export class TransactionCopiesInput extends Component {
 export class TransactionCopiesField extends Component {
     static template = "mail_transaction_cc.TransactionCopiesField";
     static components = { TransactionCopiesInput };
-    static props = { ...standardFieldProps, placeholder: { type: String, optional: true } };
+    props = useProps({ ...standardFieldProps, placeholder: t.string().optional() });
 
     get value() {
         return this.props.record.data[this.props.name] || "";

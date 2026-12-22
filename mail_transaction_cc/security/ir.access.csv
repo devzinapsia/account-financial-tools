@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+access_mail_transaction_cc_type_user,mail.transaction.cc.type (user),mail.transaction.cc.type,base.group_user,r,
+access_mail_transaction_cc_rule_invoice,mail.transaction.cc.rule (billing),mail.transaction.cc.rule,account.group_account_invoice,r,
+access_mail_transaction_cc_rule_manager,mail.transaction.cc.rule (manager),mail.transaction.cc.rule,account.group_account_manager,crud,
+access_mail_transaction_cc_rule_system,mail.transaction.cc.rule (system),mail.transaction.cc.rule,base.group_system,crud,
+mail_transaction_cc_rule_company_rule,Email copy rule: multi-company,mail.transaction.cc.rule,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"

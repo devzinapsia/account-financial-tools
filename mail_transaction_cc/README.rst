@@ -39,6 +39,8 @@ It only depends on ``account`` and ``mail``, and works with or without
 Adhoc's receiptbooks installed (their automatic receipt email is a
 document sending too).
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::
