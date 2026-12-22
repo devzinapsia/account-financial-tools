@@ -95,6 +95,12 @@ least one of the matching policies has Always block checked, in which case
 the payment can never be approved regardless of what the other matching
 policies allow.
 
+**Odoo online payments (Enterprise).** With Odoo's *Account Online Payment*
+module and its service activated on a bank connection, a payment can be sent
+to the bank before it is confirmed. The authorization acts when the payment
+is confirmed, so it does not stop that sending. Don't activate that service
+on the journals whose payments need an authorization.
+
 Usage
 =====
 
