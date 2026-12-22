@@ -188,3 +188,5 @@ closing/opening entry fields are hidden and always left empty.
 The "Journal" translation targets ``l10n_ar_account_reports``'s own field,
 so it is written by hand in this module's ``.po`` files: Odoo's
 translation export doesn't include it, keep it when regenerating them.
+
+This version of the module is for Odoo 20.0.

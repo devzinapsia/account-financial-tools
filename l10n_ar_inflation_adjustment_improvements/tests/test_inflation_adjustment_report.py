@@ -182,7 +182,7 @@ class TestInflationAdjustmentReport(AccountTestInvoicingCommon):
         attachments = self.env["ir.attachment"].search([("res_model", "=", "account.move"), ("res_id", "=", move.id)])
         self.assertEqual(len(attachments), 2)
         xlsx = attachments.filtered(lambda a: a.name.endswith(".xlsx"))
-        workbook = openpyxl.load_workbook(io.BytesIO(xlsx.raw))
+        workbook = openpyxl.load_workbook(io.BytesIO(xlsx.raw.content))
         self.assertEqual(len(workbook.sheetnames), 3)
 
     def test_simulate_buttons(self):
