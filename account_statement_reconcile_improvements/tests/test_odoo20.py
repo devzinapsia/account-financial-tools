@@ -22,6 +22,19 @@ class TestOdoo20(AccountTestInvoicingCommon):
             })],
         }).line_ids
 
+    def test_contact_with_the_company_cuit_as_cuil_never_matched(self):
+        """Odoo 20 keeps the CUIL of a person out of the VAT: it can also carry the CUIT of the company."""
+        cuit = '20123456786'
+        if 'AR_CUIL' not in self.env['res.partner']._get_all_additional_identifiers_metadata():
+            self.skipTest("l10n_ar is not installed")
+        self.env.company.partner_id.vat = cuit
+        self.env['res.partner'].create({
+            'name': 'Someone at the company',
+            'country_id': self.env.ref('base.ar').id,
+            'additional_identifiers': {'AR_CUIL': cuit},
+        })
+        self.assertFalse(self.env['res.partner']._find_unique_partner_by_cuit(cuit))
+
     def test_person_is_found_by_cuil(self):
         """The CUIL is stored apart from the VAT."""
         cuil = '20123456786'

@@ -69,16 +69,29 @@ class ResPartner(models.Model):
         # the database, not just the one being imported for: a group's
         # own inter-company transfers can carry any of its other
         # companies' CUITs just as easily.
-        own_company_partner_ids = set(self.env['res.company'].sudo().search([]).partner_id.ids)
+        #
+        # The exclusion goes by CUIT, not only by the company's own
+        # res.partner record: databases often hold other contacts carrying
+        # the company's CUIT too - a duplicate of the company created by
+        # hand, or a contact person someone typed the company's CUIT on.
+        # Excluding just the company's partner let the lookup fall through
+        # to one of those instead (a real bank export sent every own
+        # transfer to a hand-made duplicate of the company), which is just
+        # as wrong as the company itself.
+        def partner_cuit(partner):
+            # a person's CUIL is not in the VAT: it is an identifier of its own
+            return normalize_vat(partner.vat or partner._get_additional_identifier('AR_CUIL'))
+
+        own_companies_partners = self.env['res.company'].sudo().with_context(active_test=False).search([]).partner_id
+        own_company_cuits = {partner_cuit(partner) for partner in own_companies_partners} - {None, False, ''}
         candidates = self.search([
             '|', ('vat', '!=', False), ('additional_identifiers', '!=', False),
-            ('id', 'not in', list(own_company_partner_ids)),
+            ('id', 'not in', own_companies_partners.ids),
         ])
         by_cuit = {}
         for partner in candidates:
-            # a person's CUIL is not in the VAT: it is an identifier of its own
-            cuit = normalize_vat(partner.vat or partner._get_additional_identifier('AR_CUIL'))
-            if not cuit:
+            cuit = partner_cuit(partner)
+            if not cuit or cuit in own_company_cuits:
                 continue
             by_cuit[cuit] = by_cuit.get(cuit, self.browse()) | partner
         result = {}
