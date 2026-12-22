@@ -16,17 +16,12 @@ class TestDefaultAccount(DefaultAccountCommon):
         self.assertEqual(line.account_id, self.partner_account)
         self.assertIn(self.test_tax, line.tax_ids)
 
-    def test_default_account_no_autosave(self):
-        """ Verificar que NO actualiza el partner si el check está apagado """
-        self.partner.auto_update_account_income = False
+    def test_posting_keeps_partner_account(self):
+        """ Publicar una factura con otra cuenta no cambia la del partner """
         self.partner.property_account_income = self.partner_account
-        
-        # Act: Creamos factura con otra cuenta
         invoice = self._create_invoice(self.env.user, self.partner)
         invoice.invoice_line_ids[0].account_id = self.other_account
-        invoice.action_post() # El autoguardar suele dispararse al validar o confirmar
-
-        # Assert: La cuenta del partner sigue siendo la original
+        invoice.action_post()
         self.assertEqual(self.partner.property_account_income, self.partner_account)
 
     def test_views_load(self):

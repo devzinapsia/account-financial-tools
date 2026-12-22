@@ -30,16 +30,3 @@ class AccountMoveLine(models.Model):
                 acc = partner.property_account_expense if line.move_id.is_purchase_document() else partner.property_account_income
                 if acc:
                     line.account_id = acc
-
-    def _post(self, soft=True):
-        """ Lógica de Autoguardado Senior al publicar la factura """
-        for line in self:
-            if not line.product_id and line.display_type == 'product' and line.move_id.partner_id:
-                partner = line.move_id.partner_id
-                if line.move_id.is_purchase_document() and partner.auto_update_account_expense:
-                    if partner.property_account_expense != line.account_id:
-                        partner.property_account_expense = line.account_id
-                elif line.move_id.is_sale_document() and partner.auto_update_account_income:
-                    if partner.property_account_income != line.account_id:
-                        partner.property_account_income = line.account_id
-        return super()._post(soft=soft)

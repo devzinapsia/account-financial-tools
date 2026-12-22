@@ -31,14 +31,6 @@ class ResPartner(models.Model):
         # Filtramos para que solo muestre impuestos de venta
         domain=[('type_tax_use', '=', 'sale')]
     )
-    auto_update_account_expense = fields.Boolean(
-        string="Autoguardar cuenta de gastos",
-        default=False
-    )
-    auto_update_account_income = fields.Boolean(
-        string="Autoguardar cuenta de ingresos",
-        default=False
-    )
     property_purchase_journal_id = fields.Many2one(
         'account.journal',
         company_dependent=True,

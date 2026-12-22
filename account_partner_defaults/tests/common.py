@@ -45,8 +45,6 @@ class DefaultAccountCommon(AccountTestInvoicingCommon):
         # 1. Creamos un Partner de prueba Zinapsia
         cls.partner = cls.env['res.partner'].create({
             'name': 'Zinapsia Test Partner',
-            'auto_update_account_income': True,
-            'auto_update_account_expense': True,
         })
         
         # 2. Referencia a un producto del sistema

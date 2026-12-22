@@ -6,8 +6,6 @@ Este módulo desarrollado por **Zinapsia** permite centralizar y automatizar la 
 
 * **Cuentas Contables por Defecto:** Define cuentas de ingresos y gastos específicas para cada partner. Cuando se agrega una línea de factura sin producto, el sistema inyecta automáticamente la cuenta configurada en la ficha del contacto.
 * **Impuestos Predeterminados:** Configura múltiples impuestos (ej. IVA 21% + Percepciones) para que se apliquen automáticamente en las líneas de factura, ideal para proveedores con regímenes especiales de retención/percepción.
-* **Smart Auto-Update:** Capacidad opcional para que el sistema actualice automáticamente la cuenta por defecto en la ficha del contacto basándose en la última factura validada.
-* **Control de Automatización:** Checkboxes granulares para habilitar o deshabilitar la actualización automática de cuentas, permitiendo un control total sobre la ficha del partner.
 
 ## 🛠 Mejoras Técnicas (Zinapsia Edition)
 

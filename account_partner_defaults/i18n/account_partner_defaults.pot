@@ -1,0 +1,161 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* account_partner_defaults
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 15:31+0000\n"
+"PO-Revision-Date: 2026-12-22 15:31+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: account_partner_defaults
+#: model:ir.module.module,summary:base.module_account_partner_defaults
+msgid ""
+"\n"
+"        Define cuentas, impuestos y glosas por defecto para partners.\n"
+"        Optimizable para Odoo 18 y 19.\n"
+"    "
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.module.module,description:base.module_account_partner_defaults
+msgid ""
+"\n"
+"Este módulo extiende la funcionalidad de los contactos para permitir:\n"
+"- Cuentas de ingresos/gastos predeterminadas.\n"
+"- Automatización de cuentas en facturas.\n"
+"- (Próximamente) Impuestos y leyendas por defecto.\n"
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.model,name:account_partner_defaults.model_account_account
+msgid "Account"
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.model,name:account_partner_defaults.model_res_partner
+msgid "Contact"
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,field_description:account_partner_defaults.field_res_partner__property_account_expense
+#: model:ir.model.fields,field_description:account_partner_defaults.field_res_users__property_account_expense
+#: model_terms:ir.ui.view,arch_db:account_partner_defaults.view_partner_property_form_inherit_zinapsia
+msgid "Cuenta de Gastos (Zinapsia)"
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,field_description:account_partner_defaults.field_res_partner__property_account_income
+#: model:ir.model.fields,field_description:account_partner_defaults.field_res_users__property_account_income
+#: model_terms:ir.ui.view,arch_db:account_partner_defaults.view_partner_property_form_inherit_zinapsia
+msgid "Cuenta de Ingresos (Zinapsia)"
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,field_description:account_partner_defaults.field_res_partner__property_purchase_journal_id
+#: model:ir.model.fields,field_description:account_partner_defaults.field_res_users__property_purchase_journal_id
+msgid "Diario de Compras por Defecto"
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,field_description:account_partner_defaults.field_account_account__display_name
+#: model:ir.model.fields,field_description:account_partner_defaults.field_account_move__display_name
+#: model:ir.model.fields,field_description:account_partner_defaults.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:account_partner_defaults.field_res_partner__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,field_description:account_partner_defaults.field_account_account__expense_partner_ids
+msgid "Expense Associated Partners"
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,field_description:account_partner_defaults.field_account_account__expense_partner_names
+msgid "Expense Partners"
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,field_description:account_partner_defaults.field_account_account__id
+#: model:ir.model.fields,field_description:account_partner_defaults.field_account_move__id
+#: model:ir.model.fields,field_description:account_partner_defaults.field_account_move_line__id
+#: model:ir.model.fields,field_description:account_partner_defaults.field_res_partner__id
+msgid "ID"
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,field_description:account_partner_defaults.field_res_partner__default_expense_tax_ids
+#: model:ir.model.fields,field_description:account_partner_defaults.field_res_users__default_expense_tax_ids
+msgid "Impuestos de Compras por Defecto"
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,field_description:account_partner_defaults.field_res_partner__default_income_tax_ids
+#: model:ir.model.fields,field_description:account_partner_defaults.field_res_users__default_income_tax_ids
+msgid "Impuestos de Ventas por Defecto"
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,field_description:account_partner_defaults.field_account_account__income_partner_ids
+msgid "Income Associated Partners"
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,field_description:account_partner_defaults.field_account_account__income_partner_names
+msgid "Income Partners"
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.model,name:account_partner_defaults.model_account_move
+msgid "Journal Entry"
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.model,name:account_partner_defaults.model_account_move_line
+msgid "Journal Item"
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,help:account_partner_defaults.field_account_account__expense_partner_names
+msgid "Names of partners using this as expense account"
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,help:account_partner_defaults.field_account_account__income_partner_names
+msgid "Names of partners using this as income account"
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.module.module,shortdesc:base.module_account_partner_defaults
+msgid "Partner Financial Defaults"
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,help:account_partner_defaults.field_account_account__expense_partner_ids
+msgid "Partners that have this account as their default expense account"
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,help:account_partner_defaults.field_account_account__income_partner_ids
+msgid "Partners that have this account as their default income account"
+msgstr ""
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,help:account_partner_defaults.field_res_partner__property_purchase_journal_id
+#: model:ir.model.fields,help:account_partner_defaults.field_res_users__property_purchase_journal_id
+msgid ""
+"Si se selecciona, este diario se usará por defecto al crear facturas de "
+"proveedor para este contacto."
+msgstr ""
+
+#. module: account_partner_defaults
+#: model_terms:ir.ui.view,arch_db:account_partner_defaults.view_account_account_form_zinapsia
+msgid "Zinapsia: Associated Partners"
+msgstr ""

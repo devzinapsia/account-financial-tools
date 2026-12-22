@@ -53,45 +53,11 @@ msgstr "Cuenta de Ingresos (Zinapsia)"
 msgid "Cuenta de Gastos (Zinapsia)"
 msgstr "Cuenta de Gastos (Zinapsia)"
 
-#. module: account_partner_defaults
-#: model:ir.model.fields,field_description:account_partner_defaults.field_res_partner__auto_update_account_income
-msgid "Auto-actualizar Cuenta Ingresos"
-msgstr "Auto-actualizar Cuenta Ingresos"
-
-#. module: account_partner_defaults
-#: model:ir.model.fields,field_description:account_partner_defaults.field_res_partner__auto_update_account_expense
-msgid "Auto-actualizar Cuenta Gastos"
-msgstr "Auto-actualizar Cuenta Gastos"
-
 # --- Campos y Etiquetas en el ABM de Cuentas Contables (Plan de Cuentas) ---
-
-#. module: account_partner_defaults
-#: model:ir.model.fields,field_description:account_partner_defaults.field_account_account__expense_partner_names
-msgid "Contactos (Gastos)"
-msgstr "Contactos (Gastos)"
-
-#. module: account_partner_defaults
-#: model:ir.model.fields,field_description:account_partner_defaults.field_account_account__income_partner_names
-msgid "Contactos (Ingresos)"
-msgstr "Contactos (Ingresos)"
 
 #. module: account_partner_defaults
 msgid "Zinapsia: Associated Partners"
 msgstr "Zinapsia: Contactos Asociados"
-
-#. module: account_partner_defaults
-msgid "Partner Summary"
-msgstr "Resumen de Contactos"
-
-#. module: account_partner_defaults
-#: model:ir.model.fields,help:account_partner_defaults.field_account_account__expense_partner_ids
-msgid "Contactos que tienen esta cuenta como su cuenta de gastos predeterminada"
-msgstr "Contactos que tienen esta cuenta como su cuenta de gastos predeterminada"
-
-#. module: account_partner_defaults
-#: model:ir.model.fields,help:account_partner_defaults.field_account_account__income_partner_ids
-msgid "Contactos que tienen esta cuenta como su cuenta de ingresos predeterminada"
-msgstr "Contactos que tienen esta cuenta como su cuenta de ingresos predeterminada"
 
 
 #. module: account_partner_defaults
@@ -108,3 +74,43 @@ msgstr "Si se selecciona, este diario se usará por defecto al crear facturas de
 #: model:ir.model,name:account_partner_defaults.model_account_move
 msgid "Journal Entry"
 msgstr "Asiento contable"
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,field_description:account_partner_defaults.field_account_account__expense_partner_ids
+msgid "Expense Associated Partners"
+msgstr "Contactos asociados (gastos)"
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,field_description:account_partner_defaults.field_account_account__income_partner_ids
+msgid "Income Associated Partners"
+msgstr "Contactos asociados (ingresos)"
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,field_description:account_partner_defaults.field_account_account__expense_partner_names
+msgid "Expense Partners"
+msgstr "Contactos (Gastos)"
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,field_description:account_partner_defaults.field_account_account__income_partner_names
+msgid "Income Partners"
+msgstr "Contactos (Ingresos)"
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,help:account_partner_defaults.field_account_account__expense_partner_names
+msgid "Names of partners using this as expense account"
+msgstr "Nombres de los contactos que usan esta cuenta para gastos"
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,help:account_partner_defaults.field_account_account__income_partner_names
+msgid "Names of partners using this as income account"
+msgstr "Nombres de los contactos que usan esta cuenta para ingresos"
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,help:account_partner_defaults.field_account_account__expense_partner_ids
+msgid "Partners that have this account as their default expense account"
+msgstr "Contactos que tienen esta cuenta como su cuenta de gastos predeterminada"
+
+#. module: account_partner_defaults
+#: model:ir.model.fields,help:account_partner_defaults.field_account_account__income_partner_ids
+msgid "Partners that have this account as their default income account"
+msgstr "Contactos que tienen esta cuenta como su cuenta de ingresos predeterminada"
