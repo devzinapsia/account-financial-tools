@@ -65,6 +65,8 @@ Technical notes
   third-party payment modules) may need a glue module to apply the same
   change to the "Collect" buttons.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::

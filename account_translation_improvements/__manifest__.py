@@ -1,6 +1,6 @@
 {
     "name": "Mejoras a traducciones contables",
-    "version": "19.0.1.2.0",
+    "version": "20.0.1.2.0",
     "summary": "Cobrar/Cobros en clientes y Notas de crédito en proveedores",
     "author": "Zinapsia",
     "website": "https://www.zinapsia.com",

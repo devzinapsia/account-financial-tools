@@ -60,3 +60,5 @@ Technical notes
 * Modules that replace or hide the invoice's "Pay" buttons (for example
   third-party payment modules) may need a glue module to apply the same
   change to the "Collect" buttons.
+
+This version of the module is for Odoo 20.0.
