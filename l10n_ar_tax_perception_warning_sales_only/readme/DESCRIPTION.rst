@@ -13,3 +13,5 @@ This module keeps the banner only on customer invoices, customer credit
 notes and sales receipts. Nothing else changes: the fiscal position is
 still detected on vendor bills (it does not alter their taxes), and the
 perception computation of ``l10n_ar_tax`` is untouched.
+
+This version of the module is for Odoo 20.0.
