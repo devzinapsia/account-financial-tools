@@ -6,11 +6,11 @@ class AccountAccount(models.Model):
     _inherit = 'account.account'
 
     def _l10n_ar_reports_iva_simple_improvements_concept_tag_ids(self):
-        """ The 4 account tags used by l10n_ar_reports_simple(_improvements) to determine
+        """ The 4 account tags used by l10n_ar_reports and this module to determine
         the ARCA "Concepto" (Bien / Locación / Servicio / Bien de Uso) of purchase report lines. """
         return self.env['account.account.tag'].browse([
-            self.env.ref('l10n_ar_reports_simple.tag_leases_rentals_account').id,
-            self.env.ref('l10n_ar_reports_simple.tag_fixed_asset_account').id,
+            self.env.ref('l10n_ar.tag_leases_rentals_account').id,
+            self.env.ref('l10n_ar.tag_fixed_asset_account').id,
             self.env.ref('l10n_ar_reports_iva_simple_improvements.tag_goods_account').id,
             self.env.ref('l10n_ar_reports_iva_simple_improvements.tag_services_account').id,
         ])

@@ -6,7 +6,7 @@ class L10n_ArTaxReportHandler(models.AbstractModel):
     _inherit = 'l10n_ar.tax.report.handler'
 
     def _vat_simple_build_purchase_query(self, file_type, move_ids):
-        """ Full override of l10n_ar_reports_simple's method, to fix the "Concepto" (ARCA
+        """ Full override of l10n_ar_reports's method, to fix the "Concepto" (ARCA
         Concept) determination on purchase report lines.
 
         Upstream only recognizes 2 of the 4 possible ARCA concepts via account tags
@@ -88,8 +88,8 @@ class L10n_ArTaxReportHandler(models.AbstractModel):
                 GROUP BY concept, rate_code
                 ORDER BY concept, rate_code;
             """,
-            lease_tag_id=self.env.ref("l10n_ar_reports_simple.tag_leases_rentals_account").id,
-            fixed_tag_id=self.env.ref("l10n_ar_reports_simple.tag_fixed_asset_account").id,
+            lease_tag_id=self.env.ref("l10n_ar.tag_leases_rentals_account").id,
+            fixed_tag_id=self.env.ref("l10n_ar.tag_fixed_asset_account").id,
             services_tag_id=self.env.ref("l10n_ar_reports_iva_simple_improvements.tag_services_account").id,
             goods_tag_id=self.env.ref("l10n_ar_reports_iva_simple_improvements.tag_goods_account").id,
             move_ids=move_ids,

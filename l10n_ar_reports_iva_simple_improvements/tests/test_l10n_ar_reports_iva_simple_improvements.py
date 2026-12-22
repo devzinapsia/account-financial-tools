@@ -16,8 +16,8 @@ class TestL10nArReportsSimpleImprovements(TestArCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.lease_tag = cls.env.ref("l10n_ar_reports_simple.tag_leases_rentals_account")
-        cls.fixed_asset_tag = cls.env.ref("l10n_ar_reports_simple.tag_fixed_asset_account")
+        cls.lease_tag = cls.env.ref("l10n_ar.tag_leases_rentals_account")
+        cls.fixed_asset_tag = cls.env.ref("l10n_ar.tag_fixed_asset_account")
         cls.goods_tag = cls.env.ref("l10n_ar_reports_iva_simple_improvements.tag_goods_account")
         cls.services_tag = cls.env.ref("l10n_ar_reports_iva_simple_improvements.tag_services_account")
 
@@ -137,4 +137,4 @@ class TestL10nArReportsSimpleImprovements(TestArCommon):
     # purchase invoice, which needs the vendor's own document number/type wired through AR's
     # l10n_latam onchange chain (compute+inverse fields), and doing that outside a Form-based UI
     # simulation proved unreliable in this environment. That behavior is untouched by this
-    # module's changes and is already covered by upstream l10n_ar_reports_simple's own tests.
+    # module's changes and is already covered by upstream l10n_ar_reports's own tests.

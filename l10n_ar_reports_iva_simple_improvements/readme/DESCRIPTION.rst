@@ -1,7 +1,7 @@
 This module corrects and improves the determination of the "Concepto"
 (Bien / Locación / Servicio / Bien de Uso) column on the purchase files
 (CREDITO / REST_CREDITO) of the "IVA Simple" report exported by Odoo
-Enterprise's ``l10n_ar_reports_simple`` (ARCA, ex-AFIP, mandatory since
+Enterprise's ``l10n_ar_reports`` (ARCA, ex-AFIP, mandatory since
 November 2025 under RG 5705/2025 for VAT-registered taxpayers).
 
 Bug fixed
@@ -51,8 +51,10 @@ computed field on ``account.account`` resolving the concept per account),
 since the join/priority logic still has to live inside the same SQL
 query either way; the trade-off is that this module can fall out of sync
 if a future Odoo upgrade changes the upstream query - review this
-override whenever ``l10n_ar_reports_simple`` is upgraded.
+override whenever ``l10n_ar_reports`` is upgraded.
 
 Sales files (DEBITO / REST_DEBITO) are not affected: ARCA does not use
 the Concepto field there (they use "Tipo de Operación" instead), and
 that logic was already correct.
+
+This version of the module is for Odoo 20.0.
