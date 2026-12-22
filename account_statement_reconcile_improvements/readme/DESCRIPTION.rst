@@ -62,7 +62,11 @@ Import improvements
   never a meaningful result and broke every feature that filters by
   contact afterwards (the counterpart journal item for a transfer
   typically has no partner at all). No company's own CUIT, in any
-  company of the database, is matched anymore.
+  company of the database, is matched anymore - not on the company's own
+  contact, and not on any other contact carrying that same CUIT either (a
+  duplicate of the company created by hand, a contact person with the
+  company's CUIT typed on it): those used to take the company's place and
+  get assigned to every own transfer.
 - **Performance: large-file CUIT matching and duplicate-row detection no
   longer scale with the number of rows.** Both used to run one full
   database query per row (a full scan of every contact with a CUIT, for
@@ -198,7 +202,13 @@ acá para que queden trazables:
   de ``res.company.partner_id`` - de cualquier empresa de la base, no solo
   la activa, ya que una transferencia entre empresas del mismo grupo puede
   traer el CUIT de cualquiera de ellas - nunca se asigna como contacto de
-  una línea, aunque su CUIT aparezca en el texto libre. Caso típico: una
+  una línea, aunque su CUIT aparezca en el texto libre. La exclusión es
+  por CUIT, no sólo por ese registro: cualquier otro contacto que tenga el
+  CUIT de una empresa de la base (un duplicado de la empresa cargado a
+  mano, una persona de contacto con el CUIT de la empresa) tampoco se
+  asigna. Antes, al descartar sólo el contacto de la empresa, la búsqueda
+  caía en esos otros contactos y todas las transferencias propias
+  quedaban a nombre del duplicado. Caso típico: una
   transferencia entre cuentas bancarias propias, donde el extracto nombra
   al titular de la cuenta (la propia empresa) en vez de una contraparte
   real. Asignar la propia empresa como contacto nunca tiene sentido

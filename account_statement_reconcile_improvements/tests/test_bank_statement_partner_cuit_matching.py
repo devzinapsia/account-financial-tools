@@ -65,3 +65,27 @@ class TestBankStatementPartnerCuitMatching(AccountTestInvoicingCommon):
         other_company.partner_id.vat = '20123456786'
         found = self.env['res.partner']._find_unique_partner_by_cuit('20123456786')
         self.assertFalse(found, "No company's own CUIT, active or not, must ever resolve to a contact")
+
+    def test_other_contacts_carrying_the_company_cuit_are_never_matched(self):
+        """A duplicate of the company created by hand, or a contact person
+        someone typed the company's CUIT on, must not be picked up in place
+        of the excluded company partner: own transfers must end up with no
+        contact at all.
+        """
+        self.env.company.partner_id.vat = '20123456786'
+        self.env['res.partner'].create({'name': 'Company duplicate', 'is_company': True, 'vat': '20-12345678-6'})
+        self.env['res.partner'].create({
+            'name': 'Someone at the company',
+            'parent_id': self.env.company.partner_id.id,
+            'vat': '20123456786',
+        })
+        found = self.env['res.partner']._find_unique_partner_by_cuit('20123456786')
+        self.assertFalse(found, "A contact sharing the company's own CUIT must never resolve")
+        cuit_map = self.env['res.partner']._build_cuit_to_partner_map()
+        self.assertNotIn('20123456786', cuit_map)
+
+    def test_third_party_cuit_still_matches_when_company_cuit_is_excluded(self):
+        self.env.company.partner_id.vat = '20123456786'
+        supplier = self.env['res.partner'].create({'name': 'Supplier', 'vat': '20998877661'})
+        found = self.env['res.partner']._find_unique_partner_by_cuit('20998877661')
+        self.assertEqual(found, supplier)
