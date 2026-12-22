@@ -7,3 +7,5 @@ with l10n_ar_tax, withholdings. This module makes the **Review from
 amount** setting compare against that total, converted to company
 currency, instead of the payment's own amount. It also shows that total
 in the review wizard.
+
+This version of the module is for Odoo 20.0.

@@ -1,6 +1,6 @@
 {
     "name": "Revisión de órdenes de pago - Payment Pro",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "summary": "Integra la revisión de órdenes de pago con account_payment_pro de ingadhoc: "
     "el importe mínimo a revisar se compara contra el total de la orden de pago, "
     "incluidas retenciones.",
