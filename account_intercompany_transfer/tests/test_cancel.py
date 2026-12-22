@@ -70,7 +70,7 @@ class TestIntercompanyTransferCancel(IntercompanyTransferCommon):
             self._cancel(transfer)
         self.env.invalidate_all()
         self.assertEqual(transfer.state, "posted")
-        self.assertEqual(set(self._payments(transfer).mapped("state")), {"in_process"})
+        self.assertEqual(set(self._payments(transfer).mapped("state")), {"paid"})
         self.assertEqual(set(self._payments(transfer).move_id.mapped("state")), {"posted"})
 
     def test_cancel_requires_both_companies(self):

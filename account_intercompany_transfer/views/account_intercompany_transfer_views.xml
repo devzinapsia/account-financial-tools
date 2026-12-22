@@ -37,14 +37,14 @@
                 <sheet>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_open_origin_payment" type="object" class="oe_stat_button"
-                                icon="fa-arrow-circle-up" invisible="not origin_payment_id">
+                                icon="arrow_circle_up" icon_class="oi-filled" invisible="not origin_payment_id">
                             <div class="o_stat_info">
                                 <span class="o_stat_text">Origin payment</span>
                                 <field name="origin_payment_id" class="o_stat_value" readonly="1"/>
                             </div>
                         </button>
                         <button name="action_open_destination_payment" type="object" class="oe_stat_button"
-                                icon="fa-arrow-circle-down" invisible="not destination_payment_id">
+                                icon="arrow_circle_down" icon_class="oi-filled" invisible="not destination_payment_id">
                             <div class="o_stat_info">
                                 <span class="o_stat_text">Destination payment</span>
                                 <field name="destination_payment_id" class="o_stat_value" readonly="1"/>

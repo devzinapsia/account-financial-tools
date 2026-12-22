@@ -15,11 +15,11 @@ class AccountIntercompanyTransferWizard(models.TransientModel):
     # picker_company_ids is passed as allowed_company_ids to the pickers'
     # searches, for the same reason.
     picker_company_ids = fields.Json(string="Picker companies", compute="_compute_picker_company_ids")
-    origin_journal_domain = fields.Binary(string="Origin journal domain", compute="_compute_origin_journal_domain")
-    destination_company_domain = fields.Binary(
+    origin_journal_domain = fields.Json(string="Origin journal domain", compute="_compute_origin_journal_domain")
+    destination_company_domain = fields.Json(
         string="Destination company domain", compute="_compute_destination_company_domain"
     )
-    destination_journal_domain = fields.Binary(
+    destination_journal_domain = fields.Json(
         string="Destination journal domain", compute="_compute_destination_journal_domain"
     )
 

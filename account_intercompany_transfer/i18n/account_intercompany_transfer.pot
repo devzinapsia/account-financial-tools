@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0\n"
+"Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-13 23:26+0000\n"
 "PO-Revision-Date: 2026-10-13 23:26+0000\n"
@@ -126,11 +126,6 @@ msgid "Cancelled"
 msgstr ""
 
 #. module: account_intercompany_transfer
-#: model:ir.model,name:account_intercompany_transfer.model_res_company
-msgid "Companies"
-msgstr ""
-
-#. module: account_intercompany_transfer
 #: model:ir.model,name:account_intercompany_transfer.model_res_config_settings
 msgid "Config Settings"
 msgstr ""
@@ -238,11 +233,6 @@ msgstr ""
 #. module: account_intercompany_transfer
 #: model:ir.model.fields,field_description:account_intercompany_transfer.field_account_intercompany_transfer__message_partner_ids
 msgid "Followers (Partners)"
-msgstr ""
-
-#. module: account_intercompany_transfer
-#: model:ir.model.fields,help:account_intercompany_transfer.field_account_intercompany_transfer__activity_type_icon
-msgid "Font awesome icon e.g. fa-tasks"
 msgstr ""
 
 #. module: account_intercompany_transfer
@@ -456,11 +446,6 @@ msgstr ""
 #. module: account_intercompany_transfer
 #: model:ir.model.fields,field_description:account_intercompany_transfer.field_account_intercompany_transfer__origin_payment_id
 msgid "Origin payment"
-msgstr ""
-
-#. module: account_intercompany_transfer
-#: model:ir.model,name:account_intercompany_transfer.model_account_payment
-msgid "Payments"
 msgstr ""
 
 #. module: account_intercompany_transfer
@@ -705,16 +690,6 @@ msgid "User"
 msgstr ""
 
 #. module: account_intercompany_transfer
-#: model:ir.model.fields,field_description:account_intercompany_transfer.field_account_intercompany_transfer__website_message_ids
-msgid "Website Messages"
-msgstr ""
-
-#. module: account_intercompany_transfer
-#: model:ir.model.fields,help:account_intercompany_transfer.field_account_intercompany_transfer__website_message_ids
-msgid "Website communication history"
-msgstr ""
-
-#. module: account_intercompany_transfer
 #. odoo-python
 #: code:addons/account_intercompany_transfer/models/account_intercompany_transfer.py:0
 msgid "You are not allowed to make intercompany transfers."
@@ -748,4 +723,19 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_intercompany_transfer/models/account_intercompany_transfer.py:0
 msgid "send"
+msgstr ""
+
+#. module: account_intercompany_transfer
+#: model:ir.model.fields,field_description:account_intercompany_transfer.field_account_intercompany_transfer__activity_plans_ids
+msgid "Activity Plans"
+msgstr ""
+
+#. module: account_intercompany_transfer
+#: model:ir.model.fields,help:account_intercompany_transfer.field_account_intercompany_transfer__activity_type_icon
+msgid "Material Symbols icon e.g. checklist"
+msgstr ""
+
+#. module: account_intercompany_transfer
+#: model:res.groups.privilege,placeholder:account_intercompany_transfer.res_groups_privilege_intercompany_transfer
+msgid "No"
 msgstr ""

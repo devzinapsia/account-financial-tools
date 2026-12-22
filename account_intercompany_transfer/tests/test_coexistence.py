@@ -113,6 +113,6 @@ class TestCoexistencePaymentAuthorization(IntercompanyTransferCommon):
         )
         transfer = self._transfer()
         origin = transfer.origin_payment_id
-        self.assertEqual(origin.state, "in_process")
+        self.assertEqual(origin.state, "paid")
         self.assertEqual(origin.authorization_state, "not_required")
         self.assertFalse(origin.matched_scheme_ids)

@@ -93,3 +93,5 @@ only work with intercompany transfer documents, and a payment carrying an
 internal transfer marker can never be linked to one. Intercompany payments
 are regular payments, so they do show up in the standard customer payments
 list, where they are reconciled.
+
+This version of the module is for Odoo 20.0.

@@ -31,7 +31,7 @@ class TestIntercompanyTransfer(IntercompanyTransferCommon):
         self.assertEqual(wizard.currency_id, self.currency)
         self.assertEqual(
             wizard.destination_company_domain,
-            [("id", "in", self.company_b.ids)],
+            [["id", "in", self.company_b.ids]],
             "Neither the origin company nor a company without bridge account is offered.",
         )
         wizard.destination_company_id = self.company_b
@@ -42,14 +42,14 @@ class TestIntercompanyTransfer(IntercompanyTransferCommon):
         other_currency = self.setup_other_currency("EUR")
         self.bank_b.currency_id = other_currency
         wizard = self._wizard(origin_journal_id=self.cash_a.id, destination_company_id=self.company_b.id)
-        self.assertEqual(wizard.destination_journal_domain, [("id", "in", self.cash_b.ids)])
+        self.assertEqual(wizard.destination_journal_domain, [["id", "in", self.cash_b.ids]])
 
     def test_wizard_options_outside_allowed_companies(self):
         wizard = self._wizard(user=self.user_only_a, origin_journal_id=self.cash_a.id)
         self.assertEqual(wizard.origin_journal_domain[0][2], self.env["account.journal"].search(
             [("company_id", "=", self.company_a.id), ("type", "in", ("bank", "cash"))]
         ).ids)
-        self.assertEqual(wizard.destination_company_domain, [("id", "in", [])])
+        self.assertEqual(wizard.destination_company_domain, [["id", "in", []]])
 
     def test_wizard_confirm(self):
         wizard = self._as_user("account.intercompany.transfer.wizard").create(
@@ -113,7 +113,7 @@ class TestIntercompanyTransfer(IntercompanyTransferCommon):
         self.assertEqual(destination.journal_id, self.cash_b)
         self.assertEqual(destination.payment_type, "inbound")
         for payment in origin | destination:
-            self.assertEqual(payment.state, "in_process")
+            self.assertEqual(payment.state, "paid")
             self.assertEqual(payment.amount, 10000.0)
             self.assertEqual(payment.currency_id, self.currency)
             self.assertEqual(payment.date, self.today)
@@ -251,4 +251,15 @@ class TestIntercompanyTransfer(IntercompanyTransferCommon):
         self._reconcile_with_statement(origin)
         self.assertEqual(cash_balance() - before, -10000.0, "The cash account moves once, through the statement.")
         self.assertTrue(origin.is_matched)
-        self.assertEqual(origin.state, "paid")
+        self.assertEqual(origin.state, "reconciled")
+
+    def test_views_load(self):
+        for view_type in ("list", "form", "search"):
+            with self.subTest(view_type=view_type):
+                self.assertTrue(self.env["account.intercompany.transfer"].get_view(view_type=view_type)["arch"])
+        self.assertTrue(self.env["account.intercompany.transfer.wizard"].get_view(view_type="form")["arch"])
+        for view_type in ("list", "form", "search"):
+            with self.subTest(payment_view=view_type):
+                xmlid = {"list": "tree"}.get(view_type, view_type)
+                view = self.env.ref(f"account.view_account_payment_{xmlid}")
+                self.assertIn("intercompany_transfer_id", self.env["account.payment"].get_view(view.id, view_type)["arch"])

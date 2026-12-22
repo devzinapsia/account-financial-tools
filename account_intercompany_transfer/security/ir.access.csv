@@ -1,0 +1,4 @@
+id,name,model_id,group_id/id,operation,domain
+access_account_intercompany_transfer_user,account.intercompany.transfer.user,account.intercompany.transfer,account_intercompany_transfer.group_intercompany_transfer_user,cru,
+account_intercompany_transfer_rule_company,Intercompany transfer: origin or destination company allowed,account.intercompany.transfer,,crud,"['|', ('company_id', 'in', user.company_ids.ids), ('destination_company_id', 'in', user.company_ids.ids)]"
+access_account_intercompany_transfer_wizard_user,account.intercompany.transfer.wizard.user,account.intercompany.transfer.wizard,account_intercompany_transfer.group_intercompany_transfer_user,crud,

@@ -138,7 +138,8 @@ class TestIntercompanyTransferSecurity(IntercompanyTransferCommon):
         self.assertEqual(transfer.action_open_destination_payment()["res_id"], transfer.destination_payment_id.id)
 
     def test_group_is_standalone(self):
-        self.assertFalse(self.group_transfer.implied_ids)
+        # Odoo adds the "regular user" group to every internal group.
+        self.assertFalse(self.group_transfer.implied_ids - self.env.ref("base.group_user_regular"))
         self.assertFalse(self.env["res.groups"].search([("implied_ids", "in", self.group_transfer.ids)]))
         self.assertFalse(self.env.ref("base.user_admin").has_group(
             "account_intercompany_transfer.group_intercompany_transfer_user"
