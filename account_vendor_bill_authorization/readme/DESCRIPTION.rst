@@ -32,3 +32,5 @@ vendor payments: either one can be installed without the other. When
 ingadhoc's ``account_payment_pro`` is installed, the bridge module
 *Autorización de facturas de proveedor - Payment Pro* installs
 automatically and applies the same rules to its payment receipts.
+
+This version of the module is for Odoo 20.0.

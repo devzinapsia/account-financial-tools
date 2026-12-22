@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_account_vendor_bill_authorization_policy_invoice,account.vendor.bill.authorization.policy (billing),account.vendor.bill.authorization.policy,account.group_account_invoice,r,
+access_account_vendor_bill_authorization_policy_manager,account.vendor.bill.authorization.policy (manager),account.vendor.bill.authorization.policy,account.group_account_manager,crud,
+rule_account_vendor_bill_authorization_policy_multicompany,Vendor Bill Authorization Policy: multi-company,account.vendor.bill.authorization.policy,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_account_vendor_bill_authorization_reject_wizard,account.vendor.bill.authorization.reject.wizard,account.vendor.bill.authorization.reject.wizard,base.group_user,cru,
