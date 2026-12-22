@@ -61,6 +61,8 @@ sales journal control how the service period is proposed and printed:
   disabled, the "Invoiced period" line is not printed on the invoice PDF.
   The period is still informed to ARCA.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::
