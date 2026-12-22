@@ -1,7 +1,7 @@
 from odoo import Command, models
 
 from ..ai_import_core import checks
-from .ai_import_file import INFO, REVIEW
+from .ai_import_file import INFO, REVIEW, line_description
 
 # ARCA VAT codes of the tax groups (l10n_ar_vat_afip_code).
 VAT_RATE_CODES = {0.0: "3", 2.5: "9", 5.0: "8", 10.5: "4", 21.0: "5", 27.0: "6"}
@@ -257,7 +257,7 @@ class AccountAiImportFile(models.Model):
             previous = reference_lines.filtered(
                 lambda line, code=VAT_RATE_CODES[rate]: code in line.tax_ids.tax_group_id.mapped("l10n_ar_vat_afip_code")
             )[:1]
-            add(previous.name or self.env._("Taxed amount at VAT %s%%", "%g" % rate), round(base, 2), rate, "taxed")
+            add(line_description(previous) or self.env._("Taxed amount at VAT %s%%", "%g" % rate), round(base, 2), rate, "taxed")
         if untaxed:
             add(self.env._("Untaxed amount"), untaxed, None, "untaxed")
         if exempt:

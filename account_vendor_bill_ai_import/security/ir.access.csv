@@ -1,0 +1,11 @@
+id,name,model_id,group_id/id,operation,domain
+rule_ai_import_batch_own,AI import batch: own batches,account.ai.import.batch,account_vendor_bill_ai_import.group_ai_import_user,cr,"[('user_id', '=', user.id)]"
+rule_ai_import_batch_all,AI import batch: all batches,account.ai.import.batch,account_vendor_bill_ai_import.group_ai_import_manager,crud,
+rule_ai_import_batch_company,AI import batch: multi-company,account.ai.import.batch,,crud,"[('company_id', 'in', company_ids)]"
+rule_ai_import_file_own,AI import file: own batches,account.ai.import.file,account_vendor_bill_ai_import.group_ai_import_user,r,"[('user_id', '=', user.id)]"
+rule_ai_import_file_all,AI import file: all batches,account.ai.import.file,account_vendor_bill_ai_import.group_ai_import_manager,crud,
+rule_ai_import_file_company,AI import file: multi-company,account.ai.import.file,,crud,"[('company_id', 'in', company_ids)]"
+access_ai_import_log_manager,account.ai.import.log manager,account.ai.import.log,account_vendor_bill_ai_import.group_ai_import_manager,rd,
+rule_ai_import_log_company,AI import call log: multi-company,account.ai.import.log,,crud,"[('company_id', 'in', company_ids)]"
+access_ai_import_wizard_user,account.ai.import.wizard user,account.ai.import.wizard,account_vendor_bill_ai_import.group_ai_import_user,crud,
+access_ai_import_wizard_line_user,account.ai.import.wizard.line user,account.ai.import.wizard.line,account_vendor_bill_ai_import.group_ai_import_user,crud,

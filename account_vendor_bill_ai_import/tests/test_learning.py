@@ -68,7 +68,7 @@ class TestAiImportLearning(AiImportCommon):
             {
                 "name": name,
                 "vat": valid_cuit(prefix),
-                "l10n_latam_identification_type_id": self.env.ref("l10n_ar.it_cuit").id,
+                "country_id": self.env.ref("base.ar").id,
                 "l10n_ar_afip_responsibility_type_id": self.env.ref("l10n_ar.res_IVARI").id,
             }
         )

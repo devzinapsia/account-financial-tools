@@ -12,10 +12,11 @@ import re
 
 from odoo import Command, models
 from odoo.exceptions import AccessError
+from odoo.tools import SQL
 from odoo.tools.pdf import PdfFileReader
 
 from ..ai_import_core import checks
-from .ai_import_file import INFO, MAX_REFERENCE_LENGTH, MAX_REFERENCES, REVIEW
+from .ai_import_file import INFO, MAX_REFERENCE_LENGTH, MAX_REFERENCES, REVIEW, line_description
 
 _logger = logging.getLogger(__name__)
 
@@ -114,7 +115,7 @@ class AccountAiImportFile(models.Model):
             return empty, False
         best, best_score = empty, 0.0
         for line in builder["history_lines"]:
-            line_key = description_key(line.name)
+            line_key = description_key(line_description(line))
             if line_key == key:
                 return line, True
             score = similarity(key, line_key)
@@ -142,7 +143,9 @@ class AccountAiImportFile(models.Model):
             )
         position = last_move.fiscal_position_id
         own_position = env["account.fiscal.position"].with_company(self.company_id)._get_fiscal_position(partner)
-        if position and not own_position and position.active:
+        # Odoo gives the domestic position to every vendor of the country: that says nothing about this one.
+        generic = own_position.is_domestic and not commercial.property_account_position_id
+        if position and position.active and position != own_position and (not own_position or generic):
             values["fiscal_position_id"] = position.id
             warnings.append(
                 (INFO, self.env._("Fiscal position %s taken from the vendor's last bill.", position.display_name))
@@ -188,7 +191,7 @@ class AccountAiImportFile(models.Model):
         try:
             text = attachment.index_content or ""
             if not text.strip() and attachment.mimetype == "application/pdf":
-                reader = PdfFileReader(io.BytesIO(attachment.raw), strict=False)
+                reader = PdfFileReader(io.BytesIO(bytes(attachment.raw or b"")), strict=False)
                 text = "\n".join(page.extract_text() or "" for page in reader.pages[:MAX_REFERENCE_PAGES])
         except AccessError:
             return ""
@@ -309,7 +312,7 @@ class AccountAiImportFile(models.Model):
         key = description_key(line.get("description"))
         if key:
             products = builder["history_lines"].filtered(
-                lambda h: h.product_id and description_key(h.name) == key
+                lambda h: h.product_id and description_key(line_description(h)) == key
             ).product_id.filtered(lambda p: p.active)
             if len(products) == 1:
                 return products, "history"
@@ -332,9 +335,15 @@ class AccountAiImportFile(models.Model):
     # -- accounts ----------------------------------------------------------------------
 
     def _predicted_account(self, description, builder):
-        """Odoo's own prediction (Accounting app), when it is installed."""
+        """The account Odoo's history of the vendor suggests, when the Accounting app is installed.
+
+        Odoo's own ``_get_predicted_values`` always answers with the closest line, even
+        when nothing matches, and no longer looks at the account names. A bill can be
+        confirmed without a person seeing it, so here a doubtful answer is no answer:
+        the best account must be 10% better than the second one.
+        """
         lines = builder["env"]["account.move.line"]
-        if not description or not builder["partner"] or not hasattr(lines, "_predict_specific_account"):
+        if not description or not builder["partner"] or not hasattr(lines, "_build_predictive_query"):
             return builder["env"]["account.account"]
         move = builder["env"]["account.move"].new(
             {
@@ -344,8 +353,57 @@ class AccountAiImportFile(models.Model):
                 "partner_id": builder["partner"].id,
             }
         )
-        account_id = lines._predict_specific_account(move, description, builder["partner"])
-        return builder["env"]["account.account"].browse(account_id or [])
+        accounts = builder["env"]["account.account"]
+        # The extra words are in every previous line, so those come before the account names.
+        words = re.findall(r"\w+", description) + ["account_move_line"]
+        lang = lines._get_predict_postgres_dictionary()
+        candidates = accounts._search(
+            [
+                *accounts._check_company_domain(self.company_id),
+                ("internal_group", "not in", ("income", "off")),
+                ("account_type", "not in", ("liability_payable", "asset_receivable")),
+            ],
+            bypass_access=True,
+        )
+        history = lines._build_predictive_query(move, (("account_id", "in", candidates),))
+        from_history = history.select(
+            SQL("%s AS prediction", history.table.account_id),
+            SQL(
+                "setweight(to_tsvector(%(lang)s, CONCAT_WS(' ', %(product)s, %(name)s)), 'B')"
+                " || setweight(to_tsvector('simple', 'account_move_line'), 'A') AS document",
+                lang=lang,
+                product=history.table.product_id.name,
+                name=history.table.name,
+            ),
+        )
+        from_names = candidates.select(
+            SQL("%s AS prediction", candidates.table.id),
+            SQL("setweight(to_tsvector(%s, %s), 'B') AS document", lang, candidates.table.name),
+        )
+        rows = self.env.execute_query(
+            SQL(
+                """
+                WITH source AS ((%(from_history)s) UNION ALL (%(from_names)s)),
+                     ranking AS (
+                         SELECT prediction, ts_rank(document, words) AS rank
+                           FROM source, to_tsquery(%(lang)s, %(words)s) words
+                          WHERE document @@ words
+                     )
+              SELECT prediction, MAX(rank) AS best, COUNT(*) AS uses
+                FROM ranking
+            GROUP BY prediction
+            ORDER BY best DESC, uses DESC
+               LIMIT 2
+                """,
+                from_history=from_history,
+                from_names=from_names,
+                lang=lang,
+                words=" | ".join(words),
+            )
+        )
+        if not rows or (len(rows) > 1 and rows[0][1] < 1.1 * rows[1][1]):
+            return accounts
+        return accounts.browse(rows[0][0])
 
     def _history_account(self, match, builder):
         """The account of the matching previous line, or the vendor's only account."""
@@ -380,9 +438,9 @@ class AccountAiImportFile(models.Model):
         previous = history.browse()
         if line_vals.get("product_id"):
             previous = history.filtered(lambda h: h.product_id.id == line_vals["product_id"])
-        if not previous and match and description_key(match.name) == description_key(line_vals.get("name")):
-            key = description_key(match.name)
-            previous = history.filtered(lambda h: description_key(h.name) == key)
+        if not previous and match and description_key(line_description(match)) == description_key(line_vals.get("name")):
+            key = description_key(line_description(match))
+            previous = history.filtered(lambda h: description_key(line_description(h)) == key)
         if not previous and line_vals.get("account_id"):
             previous = history.filtered(lambda h: h.account_id.id == line_vals["account_id"])
         if not previous:
@@ -488,7 +546,7 @@ class AccountAiImportFile(models.Model):
                 text = self.env._(
                     "Account %(account)s for line \"%(line)s\": taken from a similar line on a previous bill of the "
                     "same service (\"%(previous)s\").",
-                    account=account.display_name, line=name, previous=match.name,
+                    account=account.display_name, line=name, previous=line_description(match),
                 )
             elif source == "series":
                 text = self.env._(
@@ -502,7 +560,7 @@ class AccountAiImportFile(models.Model):
             elif match:
                 text = self.env._(
                     "Account %(account)s for line \"%(line)s\": taken from a similar line on a previous bill (\"%(previous)s\").",
-                    account=account.display_name, line=name, previous=match.name,
+                    account=account.display_name, line=name, previous=line_description(match),
                 )
             else:
                 text = self.env._(

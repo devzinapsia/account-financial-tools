@@ -91,7 +91,8 @@ What the module does in this version:
       the Accounting app), else the account of a similar previous line
       (normalized description), else the only account the vendor was ever
       billed on, else the journal's default account, which requires review.
-      For a vendor without previous bills, Odoo can only compare the line with
+      A prediction is only used when one account is clearly the best. For a
+      vendor without previous bills, the line can only be compared with
       the account names: that suggestion also requires review;
     * the VAT of a line whose rate could not be read, from a similar line;
     * the **document type** when the invoice prints no ARCA code (e.g. a
@@ -212,3 +213,5 @@ written inside the document, and every answer is validated against a
 versioned JSON schema before it is used. Claude gets the schema in the
 prompt: its structured output turns the schema into a grammar, and the
 invoice schema is over that grammar's size limit.
+
+This version of the module is for Odoo 20.0.

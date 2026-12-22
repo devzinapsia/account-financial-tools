@@ -8,6 +8,7 @@ from unittest import mock
 from odoo import Command
 from odoo.addons.l10n_ar.tests.common import TestArCommon
 from odoo.tests import new_test_user
+from odoo.tools import BinaryBytes
 
 from ..ai_import_core import providers
 
@@ -67,7 +68,7 @@ class AiImportCommon(TestArCommon):
             }
         )
         # Most tests go through the queue and the scheduled action; test_direct turns the direct import back on.
-        cls.env["ir.config_parameter"].sudo().set_param("account_vendor_bill_ai_import.direct_max_files", 0)
+        cls.env["ir.config_parameter"].sudo().set_int("account_vendor_bill_ai_import.direct_max_files", 0)
         cls.journal = cls.company_data["default_journal_purchase"]
         cls.vendor = cls.res_partner_adhoc  # RI, CUIT 30714295698
         groups = "account.group_account_invoice,account_vendor_bill_ai_import.group_ai_import_user"
@@ -230,7 +231,7 @@ class AiImportCommon(TestArCommon):
             .create(
                 {
                     "journal_id": self.journal.id,
-                    "attachment_ids": [Command.create({"name": name, "raw": content}) for name, content in files],
+                    "attachment_ids": [Command.create({"name": name, "raw": BinaryBytes(content)}) for name, content in files],
                 }
             )
         )

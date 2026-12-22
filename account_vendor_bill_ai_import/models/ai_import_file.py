@@ -78,6 +78,11 @@ def _call_provider(
         return None, error, time.monotonic() - start
 
 
+def line_description(line):
+    """Description of a bill line; a line with only a product has its name apart, in the label."""
+    return line.name or line.label or ""
+
+
 class AccountAiImportFile(models.Model):
     _name = "account.ai.import.file"
     _description = "AI vendor bill import file"
@@ -146,11 +151,11 @@ class AccountAiImportFile(models.Model):
 
     @api.model
     def _ai_import_params(self):
-        get_param = self.env["ir.config_parameter"].sudo().get_param
+        get_str = self.env["ir.config_parameter"].sudo().get_str
         params = {}
         for key, default in DEFAULT_PARAMS.items():
             try:
-                params[key] = max(int(get_param(PARAM_PREFIX + key, default)), 0 if key == "direct_max_files" else 1)
+                params[key] = max(int(get_str(PARAM_PREFIX + key) or default), 0 if key == "direct_max_files" else 1)
             except (TypeError, ValueError):
                 params[key] = default
         return params
@@ -291,7 +296,7 @@ class AccountAiImportFile(models.Model):
                     file._mark_duplicate(duplicate, file.env._("The same file was already imported or attached."))
                 else:
                     config = dict(file._provider_config(), max_attempts=params["max_attempts"])
-                    jobs.append((file, config, file.attachment_id.raw))
+                    jobs.append((file, config, bytes(file.attachment_id.raw or b"")))
                     continue
             except UserError as error:
                 file._set_error(str(error))

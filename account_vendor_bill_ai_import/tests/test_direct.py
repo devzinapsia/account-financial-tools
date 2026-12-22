@@ -2,6 +2,7 @@ from unittest import mock
 
 from odoo import Command
 from odoo.tests import tagged
+from odoo.tools import BinaryBytes
 
 from ..models import ai_import_file
 from .common import AiImportCommon, fake_response, pdf_bytes
@@ -11,7 +12,7 @@ from .common import AiImportCommon, fake_response, pdf_bytes
 class TestAiImportDirect(AiImportCommon):
     def setUp(self):
         super().setUp()
-        self.env["ir.config_parameter"].sudo().set_param("account_vendor_bill_ai_import.direct_max_files", 3)
+        self.env["ir.config_parameter"].sudo().set_int("account_vendor_bill_ai_import.direct_max_files", 3)
         self.trigger = self.patch_trigger()
 
     def patch_trigger(self):
@@ -28,7 +29,7 @@ class TestAiImportDirect(AiImportCommon):
             .create(
                 {
                     "journal_id": self.journal.id,
-                    "attachment_ids": [Command.create({"name": name, "raw": content}) for name, content in files],
+                    "attachment_ids": [Command.create({"name": name, "raw": BinaryBytes(content)}) for name, content in files],
                 }
             )
         )

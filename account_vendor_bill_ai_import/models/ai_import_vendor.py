@@ -5,6 +5,7 @@ from markupsafe import Markup
 
 from odoo import api, models
 from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tools import SQL
 
 from ..ai_import_core import checks
 from .ai_import_file import INFO, REVIEW
@@ -100,7 +101,7 @@ class AccountAiImportFile(models.Model):
             if valid_cuit:
                 # A contact with another CUIT is another company, whatever its name.
                 candidates = candidates.filtered(
-                    lambda p: not checks.normalize_cuit(p.vat) or checks.normalize_cuit(p.vat) == valid_cuit
+                    lambda p: checks.normalize_cuit(p.vat or p.l10n_ar_afip_id_value) in (None, "", valid_cuit)
                 )
             if len(candidates) == 1:
                 warnings.append(
@@ -148,7 +149,11 @@ class AccountAiImportFile(models.Model):
     @api.model
     def _vendors_by_cuit(self, env, cuit):
         formatted = "%s-%s-%s" % (cuit[:2], cuit[2:10], cuit[10:])
-        return env["res.partner"].search([("vat", "in", [cuit, formatted, "AR" + cuit])]).commercial_partner_id
+        partners = env["res.partner"].search([("vat", "in", [cuit, formatted, "AR" + cuit])])
+        # A person's CUIL (same number as their CUIT) is kept apart from the VAT, in a field without search.
+        query = partners._search([])
+        query.add_where(SQL("%s ->> 'AR_CUIL' = %s", query.table.additional_identifiers, cuit))
+        return (partners | partners.browse(query)).commercial_partner_id
 
     @api.model
     def _vendors_by_name(self, env, name):
@@ -183,19 +188,17 @@ class AccountAiImportFile(models.Model):
             country = env["res.country"].search([("code", "=", country_code)], limit=1) if country_code else False
             vals["country_id"] = country.id if country else False
             if not cuit and issuer.get("foreign_tax_id"):
-                vals.update(
-                    vat=issuer["foreign_tax_id"],
-                    l10n_latam_identification_type_id=self.env.ref("l10n_latam_base.it_fid").id,
-                )
+                vals["vat"] = issuer["foreign_tax_id"]
         else:
             vals["country_id"] = self.env.ref("base.ar").id
         if cuit:
-            vals.update(vat=cuit, l10n_latam_identification_type_id=self.env.ref("l10n_ar.it_cuit").id)
+            vals["vat"] = cuit
 
-        partner = env["res.partner"]
+        # A foreign tax id is kept as printed: Odoo would check it against the format of its country.
+        partners = env["res.partner"].with_context(no_vat_validation=not cuit)
         try:
             with self.env.cr.savepoint():
-                partner = env["res.partner"].create(vals)
+                partner = partners.create(vals)
         except AccessError:
             self.env.invalidate_all()
             warnings.append(
@@ -217,10 +220,10 @@ class AccountAiImportFile(models.Model):
             # A foreign tax id rejected by the VAT check: create the vendor without it.
             _logger.info("AI import: foreign tax id rejected for a new vendor: %s", exc)
             vals.pop("vat")
-            vals.pop("l10n_latam_identification_type_id", None)
             with self.env.cr.savepoint():
-                partner = env["res.partner"].create(vals)
+                partner = partners.create(vals)
 
+        partner = env["res.partner"].browse(partner.id)
         completed, registry_error = partner._ai_import_complete_from_registry()
         partner.message_post(
             body=Markup("%s %s") % (self.env._("Created by the AI vendor bill import, batch"), self.batch_id._get_html_link()),

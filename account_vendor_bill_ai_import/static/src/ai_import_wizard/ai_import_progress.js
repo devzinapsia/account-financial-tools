@@ -1,6 +1,7 @@
-import { Component, onWillDestroy, reactive, useState, useSubEnv } from "@odoo/owl";
+import { Component, onWillDestroy, proxy, t, useProps } from "@odoo/owl";
 import { browser } from "@web/core/browser/browser";
 import { registry } from "@web/core/registry";
+import { useSubEnv } from "@web/owl2/utils";
 import { FormController } from "@web/views/form/form_controller";
 import { formView } from "@web/views/form/form_view";
 import { standardWidgetProps } from "@web/views/widgets/standard_widget_props";
@@ -29,7 +30,7 @@ export function estimatedPercent(elapsedMs, estimatedSeconds) {
 export class AiImportWizardFormController extends FormController {
     setup() {
         super.setup();
-        this.importProgress = reactive({ active: false, percent: 0 });
+        this.importProgress = proxy({ active: false, percent: 0 });
         useSubEnv({ aiImportProgress: this.importProgress });
         onWillDestroy(() => this.stopImportProgress());
     }
@@ -77,13 +78,13 @@ registry.category("views").add("ai_import_wizard_form", aiImportWizardFormView);
 /** The bar itself; the label comes from the view (title attribute), so it is translated with it. */
 export class AiImportProgress extends Component {
     static template = "account_vendor_bill_ai_import.AiImportProgress";
-    static props = {
+    props = useProps({
         ...standardWidgetProps,
-        label: { type: String, optional: true },
-    };
+        label: t.string().optional(),
+    });
 
     setup() {
-        this.progress = useState(this.env.aiImportProgress || { active: false, percent: 0 });
+        this.progress = this.env.aiImportProgress || proxy({ active: false, percent: 0 });
     }
 }
 

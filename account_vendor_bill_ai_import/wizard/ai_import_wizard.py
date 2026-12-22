@@ -98,14 +98,14 @@ class AccountAiImportWizard(models.TransientModel):
         """Yield (name, content, mime_type, source_attachment, zip_index) and skipped (name, reason) items."""
         company = self.company_id
         max_size = company.ai_import_max_file_size_mb * 1024 * 1024
-        get_param = self.env["ir.config_parameter"].sudo().get_param
+        get_str = self.env["ir.config_parameter"].sudo().get_str
         try:
-            max_total = int(get_param(PARAM_ZIP_MAX_TOTAL_MB, DEFAULT_ZIP_MAX_TOTAL_MB)) * 1024 * 1024
+            max_total = int(get_str(PARAM_ZIP_MAX_TOTAL_MB) or DEFAULT_ZIP_MAX_TOTAL_MB) * 1024 * 1024
         except ValueError:
             max_total = DEFAULT_ZIP_MAX_TOTAL_MB * 1024 * 1024
         reasons = self._skip_reasons()
         for attachment in self.attachment_ids:
-            content = attachment.raw or b""
+            content = bytes(attachment.raw or b"")
             if archive.is_zip(content):
                 try:
                     members, skipped = archive.extract_zip(

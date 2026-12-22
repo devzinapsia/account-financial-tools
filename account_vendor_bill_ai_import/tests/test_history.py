@@ -26,7 +26,7 @@ class TestAiImportHistory(AiImportCommon):
             {
                 "name": name,
                 "vat": valid_cuit(prefix),
-                "l10n_latam_identification_type_id": self.env.ref("l10n_ar.it_cuit").id,
+                "country_id": self.env.ref("base.ar").id,
                 "l10n_ar_afip_responsibility_type_id": self.env.ref("l10n_ar.res_IVARI").id,
             }
         )
@@ -44,9 +44,11 @@ class TestAiImportHistory(AiImportCommon):
     # -- accounts -----------------------------------------------------------------------
 
     def _no_odoo_prediction(self):
-        model = type(self.env["account.move.line"])
-        if hasattr(model, "_predict_specific_account"):
-            self.patch(model, "_predict_specific_account", lambda *args, **kwargs: False)
+        self.patch(
+            type(self.env["account.ai.import.file"]),
+            "_predicted_account",
+            lambda file, description, builder: file.env["account.account"],
+        )
 
     def test_account_from_an_identical_previous_line(self):
         self._no_odoo_prediction()
@@ -72,8 +74,8 @@ class TestAiImportHistory(AiImportCommon):
         predicted = self.env["account.account"].create(
             {"name": "Predicted expenses", "code": "599902", "account_type": "expense"}
         )
-        model = type(self.env["account.move.line"])
-        with mock.patch.object(model, "_predict_specific_account", create=True, return_value=predicted.id):
+        model = type(self.env["account.ai.import.file"])
+        with mock.patch.object(model, "_predicted_account", return_value=predicted):
             file = self._run("predicted", self._data("00000204"))
         self.assertEqual(file.move_id.invoice_line_ids.account_id, predicted)
         self.assertIn("predicted by Odoo", file.warning_message)
@@ -87,7 +89,7 @@ class TestAiImportHistory(AiImportCommon):
         self.assertEqual(file.move_id.invoice_line_ids.account_id, self.journal.default_account_id)
 
     def test_prediction_without_history_requires_review(self):
-        if not hasattr(type(self.env["account.move.line"]), "_predict_specific_account"):
+        if not hasattr(self.env["account.move.line"], "_build_predictive_query"):
             self.skipTest("Odoo's account prediction needs the Accounting app")
         courier = self.env["account.account"].create(
             {"name": "Courier deliveries", "code": "599903", "account_type": "expense"}

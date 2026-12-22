@@ -1,5 +1,5 @@
 import { defineMailModels } from "@mail/../tests/mail_test_helpers";
-import { advanceTime, animationFrame, Deferred, expect, queryOne, test } from "@odoo/hoot";
+import { advanceTime, animationFrame, expect, queryOne, test } from "@odoo/hoot";
 import { contains, defineModels, fields, mockService, models, mountView } from "@web/../tests/web_test_helpers";
 import {
     estimatedPercent,
@@ -33,11 +33,11 @@ const arch = /* xml */ `
     </form>`;
 
 function holdButtons() {
-    const answer = new Deferred();
+    const answer = Promise.withResolvers();
     mockService("action", {
         doActionButton(params) {
             expect.step(params.name);
-            return answer;
+            return answer.promise;
         },
     });
     return answer;

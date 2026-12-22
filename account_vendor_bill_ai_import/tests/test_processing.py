@@ -5,6 +5,7 @@ from unittest import mock
 from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.tests import tagged
+from odoo.tools import BinaryBytes
 
 from ..ai_import_core import providers
 from ..models import ai_import_file
@@ -182,11 +183,11 @@ class TestAiImportProcessing(AiImportCommon):
         manual = self.env["account.move"].create(
             {"move_type": "in_invoice", "partner_id": self.vendor.id, "journal_id": self.journal.id, "invoice_date": "2026-11-01"}
         )
-        self.env["ir.attachment"].create({"name": "x.pdf", "raw": content, "res_model": "account.move", "res_id": manual.id})
+        self.env["ir.attachment"].create({"name": "x.pdf", "raw": BinaryBytes(content), "res_model": "account.move", "res_id": manual.id})
         with self.assertRaisesRegex(UserError, "already exist in Odoo"):
             self.make_batch([("x.pdf", content)])
         wizard = self.env["account.ai.import.wizard"].with_user(self.ai_user).create(
-            {"journal_id": self.journal.id, "attachment_ids": [Command.create({"name": "x.pdf", "raw": content})]}
+            {"journal_id": self.journal.id, "attachment_ids": [Command.create({"name": "x.pdf", "raw": BinaryBytes(content)})]}
         )
         wizard.action_review()
         self.assertEqual((wizard.file_count, wizard.duplicate_count), (0, 1))

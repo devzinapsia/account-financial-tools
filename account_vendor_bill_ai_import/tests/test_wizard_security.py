@@ -4,6 +4,7 @@ from odoo import Command
 from odoo.modules.neutralize import get_neutralization_queries
 from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
+from odoo.tools import BinaryBytes
 
 from ..models import res_company
 from .common import FAKE_KEY, TINY_PDF, AiImportCommon, pdf_bytes, zip_bytes
@@ -19,7 +20,7 @@ class TestAiImportWizard(AiImportCommon):
             .create(
                 {
                     "journal_id": self.journal.id,
-                    "attachment_ids": [Command.create({"name": name, "raw": content}) for name, content in files],
+                    "attachment_ids": [Command.create({"name": name, "raw": BinaryBytes(content)}) for name, content in files],
                 }
             )
         )
@@ -124,7 +125,10 @@ class TestAiImportSecurity(AiImportCommon):
         other_company = self.company_mono
         self.ai_manager.write({"company_ids": [Command.link(other_company.id)]})
         found = (
-            self.env["account.ai.import.batch"].with_user(self.ai_manager).with_company(other_company).search([])
+            self.env["account.ai.import.batch"]
+            .with_user(self.ai_manager)
+            .with_context(allowed_company_ids=other_company.ids)
+            .search([])
         )
         self.assertNotIn(batch, found)
 
@@ -168,7 +172,7 @@ class TestAiImportSecurity(AiImportCommon):
                 as_user.write(vals)
         with self.assertRaises(AccessError):
             as_user.file_ids.write({"state": "pending"})
-        foreign = self.env["ir.attachment"].create({"name": "secret.pdf", "raw": pdf_bytes("secret")})
+        foreign = self.env["ir.attachment"].create({"name": "secret.pdf", "raw": BinaryBytes(pdf_bytes("secret"))})
         with self.assertRaises(AccessError):
             self.env["account.ai.import.file"].with_user(self.ai_user).create(
                 {"batch_id": batch.id, "name": "x.pdf", "attachment_id": foreign.id}
@@ -205,7 +209,7 @@ class TestAiImportSecurity(AiImportCommon):
         self.assertEqual(self.company._ai_import_get_key(), FAKE_KEY)
 
     def test_unreadable_key_after_secret_change(self):
-        self.env["ir.config_parameter"].sudo().set_param("database.secret", "a-different-secret")
+        self.env["ir.config_parameter"].sudo().set_str("database.secret", "a-different-secret")
         self.assertEqual(self.company._ai_import_key()[0], "unreadable")
         self.assertFalse(self.env["res.config.settings"].create({}).ai_import_anthropic_key_set)
         with self.assertRaisesRegex(UserError, "cannot be read"):

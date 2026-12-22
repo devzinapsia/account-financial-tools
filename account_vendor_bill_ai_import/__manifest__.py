@@ -1,6 +1,6 @@
 {
     "name": "Importación de facturas de proveedor con IA",
-    "version": "19.0.1.9.0",
+    "version": "20.0.1.9.0",
     "summary": "Lee facturas de proveedor en PDF o imagen con inteligencia artificial "
     "(Claude, OpenAI o Gemini) y crea las facturas en borrador, en lotes.",
     "author": "Zinapsia",
@@ -16,7 +16,7 @@
     },
     "data": [
         "security/security.xml",
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "data/ir_sequence_data.xml",
         "data/ir_cron_data.xml",
         "views/ai_import_batch_views.xml",

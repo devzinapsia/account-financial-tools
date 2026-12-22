@@ -159,7 +159,7 @@ class TestAiImportFiscal(AiImportCommon):
             {
                 "name": "Monotributista Test",
                 "vat": cuit,
-                "l10n_latam_identification_type_id": self.env.ref("l10n_ar.it_cuit").id,
+                "country_id": self.env.ref("base.ar").id,
                 "l10n_ar_afip_responsibility_type_id": self.env.ref("l10n_ar.res_RM").id,
             }
         )
@@ -216,7 +216,7 @@ class TestAiImportFiscal(AiImportCommon):
         file = self._run("new_vendor", data)
         partner = file.move_id.partner_id
         self.assertEqual(partner.vat, cuit)
-        self.assertEqual(partner.l10n_latam_identification_type_id, self.env.ref("l10n_ar.it_cuit"))
+        self.assertEqual(partner.l10n_ar_afip_code, "80", "identified by its CUIT")
         self.assertEqual(partner.l10n_ar_afip_responsibility_type_id, self.env.ref("l10n_ar.res_IVARI"))
         self.assertEqual(partner.street, "Av. Siempre Viva 742")
         self.assertEqual(partner.create_uid, self.ai_user)
@@ -243,9 +243,8 @@ class TestAiImportFiscal(AiImportCommon):
 
     def test_vendor_with_another_cuit_is_not_taken_by_name(self):
         self._allow_contact_creation()
-        it_cuit = self.env.ref("l10n_ar.it_cuit")
         other = self.env["res.partner"].create(
-            {"name": "Metalurgica Sur SA", "vat": valid_cuit("3070000003"), "l10n_latam_identification_type_id": it_cuit.id}
+            {"name": "Metalurgica Sur SA", "vat": valid_cuit("3070000003"), "country_id": self.env.ref("base.ar").id}
         )
         new_cuit = valid_cuit("3070000004")
         data = self.invoice_data(number="00000206")

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="account_vendor_bill_ai_import.AiImportProgress">
-        <div t-if="progress.active" class="o_ai_import_progress mb-3">
-            <div t-if="props.label" class="mb-1" t-esc="props.label"/>
+        <div t-if="this.progress.active" class="o_ai_import_progress mb-3">
+            <div t-if="this.props.label" class="mb-1" t-out="this.props.label"/>
             <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"
-                t-att-aria-valuenow="progress.percent" t-att-aria-label="props.label">
+                t-att-aria-valuenow="this.progress.percent" t-att-aria-label="this.props.label">
                 <div class="progress-bar progress-bar-striped progress-bar-animated"
-                    t-attf-style="width: {{ progress.percent }}%;"/>
+                    t-attf-style="width: {{ this.progress.percent }}%;"/>
             </div>
         </div>
     </t>

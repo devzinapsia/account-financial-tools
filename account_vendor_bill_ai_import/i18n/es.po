@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0+e\n"
+"Project-Id-Version: Odoo Server 20.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-10 23:53+0000\n"
 "PO-Revision-Date: 2026-12-10 23:53+0000\n"
@@ -483,11 +483,6 @@ msgstr "Revisar antes de confirmar:"
 #: code:addons/account_vendor_bill_ai_import/wizard/ai_import_wizard.py:0
 msgid "Choose an AI provider in the accounting settings first."
 msgstr "Primero elija un proveedor de IA en los ajustes de contabilidad."
-
-#. module: account_vendor_bill_ai_import
-#: model:ir.model,name:account_vendor_bill_ai_import.model_res_company
-msgid "Companies"
-msgstr "Empresas"
 
 #. module: account_vendor_bill_ai_import
 #: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_batch__company_id
@@ -2196,16 +2191,6 @@ msgid "Warnings of the \"requires review\" severity on the bill."
 msgstr "Advertencias de gravedad «requiere revisión» en la factura."
 
 #. module: account_vendor_bill_ai_import
-#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_batch__website_message_ids
-msgid "Website Messages"
-msgstr "Mensajes del sitio web"
-
-#. module: account_vendor_bill_ai_import
-#: model:ir.model.fields,help:account_vendor_bill_ai_import.field_account_ai_import_batch__website_message_ids
-msgid "Website communication history"
-msgstr "Historial de comunicación del sitio web"
-
-#. module: account_vendor_bill_ai_import
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.res_config_settings_view_form
 msgid "What to do with each bill created by the import"
 msgstr "Qué hacer con cada factura creada por la importación"
@@ -2287,3 +2272,8 @@ msgstr "para leerlos."
 #: code:addons/account_vendor_bill_ai_import/models/ai_import_vendor.py:0
 msgid "unknown vendor"
 msgstr "proveedor desconocido"
+
+#. module: account_vendor_bill_ai_import
+#: model:res.groups.privilege,placeholder:account_vendor_bill_ai_import.res_groups_privilege_ai_import
+msgid "No"
+msgstr "No"

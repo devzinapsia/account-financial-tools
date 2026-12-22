@@ -9,13 +9,13 @@
 #
 # It creates the articles, exports them with knowledge_transfer, imports the ZIP back
 # to check it, prints the result and rolls everything back: the database is unchanged.
-import base64
 import importlib.util
 import io
 import os
 import zipfile
 
 from odoo.modules.module import get_module_path
+from odoo.tools import BinaryBytes
 
 DOCS = os.path.join(get_module_path("account_vendor_bill_ai_import"), "docs")
 OUTPUT = os.path.join(DOCS, "instructivo_importacion_facturas_ia_knowledge.zip")
@@ -36,12 +36,12 @@ try:
 
     exporter = env["knowledge.transfer.export.wizard"].create({"article_ids": [(6, 0, [root.id])]})  # noqa: F821
     exporter.action_export()
-    data = base64.b64decode(exporter.zip_file)
+    data = exporter.zip_file.content
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         print("ZIP entries:", archive.namelist())
 
     importer = env["knowledge.transfer.import.wizard"].create(  # noqa: F821
-        {"zip_file": base64.b64encode(data), "zip_filename": os.path.basename(OUTPUT)}
+        {"zip_file": BinaryBytes(data), "zip_filename": os.path.basename(OUTPUT)}
     )
     importer.action_import()
     imported = importer.container_id.child_ids

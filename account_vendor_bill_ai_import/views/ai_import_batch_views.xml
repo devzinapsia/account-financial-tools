@@ -37,7 +37,7 @@
                 </header>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
-                        <button name="action_open_moves" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                        <button name="action_open_moves" type="object" class="oe_stat_button" icon="article"
                             invisible="move_count == 0">
                             <field name="move_count" widget="statinfo" string="Vendor bills"/>
                         </button>

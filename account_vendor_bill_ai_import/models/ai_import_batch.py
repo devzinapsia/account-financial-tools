@@ -2,6 +2,7 @@ from markupsafe import Markup
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.tools import BinaryBytes
 
 from .res_company import PROVIDER_SELECTION
 
@@ -120,7 +121,7 @@ class AccountAiImportBatch(models.Model):
             attachment = self.env["ir.attachment"].sudo().create(
                 {
                     "name": entry["name"],
-                    "raw": entry["content"],
+                    "raw": BinaryBytes(entry["content"]),
                     "mimetype": entry["mime_type"],
                     "res_model": file_model._name,
                     "res_id": file.id,

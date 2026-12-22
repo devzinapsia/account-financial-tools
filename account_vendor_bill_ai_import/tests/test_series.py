@@ -1,4 +1,5 @@
 from odoo.tests import tagged
+from odoo.tools import BinaryBytes
 
 from ..models.ai_import_history import identifier_key, text_contains
 from .common import AiImportCommon, pdf_bytes
@@ -20,7 +21,7 @@ class TestAiImportSeries(AiImportCommon):
             {
                 "name": "Telco test SA",
                 "vat": valid_cuit("3070000001"),
-                "l10n_latam_identification_type_id": cls.env.ref("l10n_ar.it_cuit").id,
+                "country_id": cls.env.ref("base.ar").id,
                 "l10n_ar_afip_responsibility_type_id": cls.env.ref("l10n_ar.res_IVARI").id,
             }
         )
@@ -72,7 +73,7 @@ class TestAiImportSeries(AiImportCommon):
             invoice_date=date,
         )
         cls.env["ir.attachment"].create(
-            {"name": "bill.txt", "raw": text.encode(), "res_model": "account.move", "res_id": bill.id}
+            {"name": "bill.txt", "raw": BinaryBytes(text.encode()), "res_model": "account.move", "res_id": bill.id}
         )
         return bill
 

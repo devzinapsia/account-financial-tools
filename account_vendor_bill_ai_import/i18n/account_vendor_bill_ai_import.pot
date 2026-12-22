@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0+e\n"
+"Project-Id-Version: Odoo Server 20.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-10 23:53+0000\n"
 "PO-Revision-Date: 2026-12-10 23:53+0000\n"
@@ -446,11 +446,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_vendor_bill_ai_import/wizard/ai_import_wizard.py:0
 msgid "Choose an AI provider in the accounting settings first."
-msgstr ""
-
-#. module: account_vendor_bill_ai_import
-#: model:ir.model,name:account_vendor_bill_ai_import.model_res_company
-msgid "Companies"
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
@@ -2047,16 +2042,6 @@ msgid "Warnings of the \"requires review\" severity on the bill."
 msgstr ""
 
 #. module: account_vendor_bill_ai_import
-#: model:ir.model.fields,field_description:account_vendor_bill_ai_import.field_account_ai_import_batch__website_message_ids
-msgid "Website Messages"
-msgstr ""
-
-#. module: account_vendor_bill_ai_import
-#: model:ir.model.fields,help:account_vendor_bill_ai_import.field_account_ai_import_batch__website_message_ids
-msgid "Website communication history"
-msgstr ""
-
-#. module: account_vendor_bill_ai_import
 #: model_terms:ir.ui.view,arch_db:account_vendor_bill_ai_import.res_config_settings_view_form
 msgid "What to do with each bill created by the import"
 msgstr ""
@@ -2130,4 +2115,9 @@ msgstr ""
 #. odoo-python
 #: code:addons/account_vendor_bill_ai_import/models/ai_import_vendor.py:0
 msgid "unknown vendor"
+msgstr ""
+
+#. module: account_vendor_bill_ai_import
+#: model:res.groups.privilege,placeholder:account_vendor_bill_ai_import.res_groups_privilege_ai_import
+msgid "No"
 msgstr ""

@@ -96,7 +96,7 @@ class ResCompany(models.Model):
     def _ai_import_fernet(self):
         master = odoo_config.get(CONFIG_MASTER_KEY) or os.environ.get(ENV_MASTER_KEY)
         if not master:
-            master = self.env["ir.config_parameter"].sudo().get_param("database.secret")
+            master = self.env["ir.config_parameter"].sudo().get_str("database.secret")
         derived = HKDF(
             algorithm=hashes.SHA256(), length=32, salt=None, info=b"account_vendor_bill_ai_import api keys"
         ).derive(str(master).encode())
