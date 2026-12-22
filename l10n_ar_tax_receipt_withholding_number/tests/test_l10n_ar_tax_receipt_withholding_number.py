@@ -38,19 +38,20 @@ class TestL10nArTaxReceiptWithholdingNumber(TestArCommon):
             [
                 {
                     "name": name,
-                    "amount": 1.0,
+                    "amount": -1.0,
                     "amount_type": "percent",
-                    "type_tax_use": "none",
+                    "type_tax_use": "purchase",
+                    "is_withholding_tax": True,
                     "company_id": cls.company.id,
-                    "l10n_ar_tax_type": tax_type,
-                    "l10n_ar_withholding_payment_type": "supplier",
+                    "l10n_ar_withholding_tax_type": tax_type,
+                    "l10n_ar_code": code,
                     "invoice_repartition_line_ids": repartition,
                     "refund_repartition_line_ids": repartition,
                 }
-                for name, tax_type in [
-                    ("Ret IIBB MZA", "iibb_untaxed"),
-                    ("Ret Ganancias", "earnings"),
-                    ("Ret SUSS", False),
+                for name, tax_type, code in [
+                    ("Ret IIBB MZA", "iibb_untaxed", False),
+                    ("Ret Ganancias", "earnings", "35"),
+                    ("Ret SUSS", False, False),
                 ]
             ]
         )
@@ -67,7 +68,7 @@ class TestL10nArTaxReceiptWithholdingNumber(TestArCommon):
                 "amount": 10_000,
             }
         )
-        self.env["l10n_ar.payment.withholding"].create(
+        self.env["account.payment.withholding.line"].create(
             [
                 {"payment_id": payment.id, "tax_id": tax.id, "amount": amount, "name": number}
                 for tax, amount, number in withholdings

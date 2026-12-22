@@ -1,6 +1,6 @@
 {
     "name": "Nº de certificado de retención en órdenes de pago y recibos",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "summary": "Muestra el número de certificado de cada retención junto al "
     "impuesto en el PDF de órdenes de pago y recibos.",
     "author": "Zinapsia",

@@ -18,6 +18,8 @@ printed with that template: supplier payment orders and customer receipts
 (where the number is the certificate issued by the customer). Amounts and
 columns are untouched.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::
