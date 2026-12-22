@@ -1,6 +1,6 @@
 from odoo import api, fields, models
 
-from .arca_service_status import is_infrastructure_error
+from .arca_service_status import RecordingClient, is_infrastructure_error
 
 
 class AccountMove(models.Model):
@@ -52,18 +52,30 @@ class AccountMove(models.Model):
         return targets
 
     def _post(self, soft=True):
-        """Passive detection: a connection failure while l10n_ar_edi asks for
-        the CAE (or the last number) reaches us as a raw requests/zeep
-        exception. Record it and re-raise it untouched. Business rejections
-        from ARCA arrive as UserError and are ignored."""
+        """Passive detection: a connection failure while l10n_ar_edi talks to
+        ARCA reaches us as a raw requests/zeep exception, or as the cause of
+        a UserError (last number). Record it and re-raise it untouched.
+        Business rejections from ARCA are ignored. The failures while asking
+        for the CAE are recorded in _l10n_ar_do_afip_ws_request_cae."""
         targets = self._l10n_ar_arca_status_targets()
         if not targets:
             return super()._post(soft=soft)
         try:
             posted = super()._post(soft=soft)
         except Exception as error:
-            if is_infrastructure_error(error):
-                self.env["arca.service.status"]._report_request_failure(targets, error)
+            cause = error if is_infrastructure_error(error) else error.__cause__
+            if cause and is_infrastructure_error(cause):
+                self.env["arca.service.status"]._report_request_failure(targets, cause)
             raise
         self.env["arca.service.status"]._report_request_success(targets)
         return posted
+
+    def _l10n_ar_do_afip_ws_request_cae(self, client, auth, transport):
+        errors = []
+        # Read before the call: l10n_ar_edi may roll back the invoice itself.
+        targets = self._l10n_ar_arca_status_targets()
+        try:
+            return super()._l10n_ar_do_afip_ws_request_cae(RecordingClient(client, errors), auth, transport)
+        finally:
+            if errors:
+                self.env["arca.service.status"]._report_request_failure(targets, errors[0])

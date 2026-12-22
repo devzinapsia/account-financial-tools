@@ -166,6 +166,45 @@ def extract_components(response):
     return found
 
 
+class RecordingClient:
+    """SOAP client of l10n_ar_edi that keeps the infrastructure errors of its
+    calls. Since Odoo 20.0 l10n_ar_edi catches a failure while asking for the
+    CAE and turns it into a text, so the exception never reaches us."""
+
+    def __init__(self, client, errors):
+        self._recorded_client = client
+        self._recorded_errors = errors
+
+    def __getattr__(self, name):
+        return getattr(self._recorded_client, name)
+
+    @property
+    def service(self):
+        return RecordingService(self._recorded_client.service, self._recorded_errors)
+
+
+class RecordingService:
+    def __init__(self, service, errors):
+        self._recorded_service = service
+        self._recorded_errors = errors
+
+    def __getattr__(self, name):
+        return self[name]
+
+    def __getitem__(self, name):
+        operation = self._recorded_service[name]
+
+        def call(*args, **kwargs):
+            try:
+                return operation(*args, **kwargs)
+            except Exception as error:
+                if is_infrastructure_error(error):
+                    self._recorded_errors.append(error)
+                raise
+
+        return call
+
+
 class ArcaServiceStatus(models.Model):
     _name = "arca.service.status"
     _description = "ARCA service status"
@@ -261,7 +300,7 @@ class ArcaServiceStatus(models.Model):
     @api.model
     def _get_param(self, key):
         default = PARAM_DEFAULTS[key]
-        value = self.env["ir.config_parameter"].sudo().get_param(PARAM_PREFIX + key)
+        value = self.env["ir.config_parameter"].sudo().get_str(PARAM_PREFIX + key)
         if value in (None, False, ""):
             return default
         if isinstance(default, bool):
@@ -364,8 +403,8 @@ class ArcaServiceStatus(models.Model):
     @api.model
     def _cron_check(self):
         params = self.env["ir.config_parameter"].sudo()
-        origin = "manual" if self._get_manual_check_request() else "cron"
-        params.set_param(PARAM_PREFIX + "manual_check_requested", False)
+        origin = "manual" if self._get_param("manual_check_requested") else "cron"
+        params.set_str(PARAM_PREFIX + "manual_check_requested", False)
         self._run_checks(origin=origin)
 
     @api.model
@@ -549,7 +588,7 @@ class ArcaServiceStatus(models.Model):
         if not self.env.user.has_group("account.group_account_manager"):
             raise AccessError(self.env._("Only accounting administrators can check the ARCA servers on demand."))
         params = self.env["ir.config_parameter"].sudo()
-        params.set_param(PARAM_PREFIX + "manual_check_requested", fields.Datetime.to_string(fields.Datetime.now()))
+        params.set_str(PARAM_PREFIX + "manual_check_requested", fields.Datetime.to_string(fields.Datetime.now()))
         cron = self.env.ref(CRON_CHECK_XMLID).sudo()
         cron._trigger()
         self._notify_ui()
@@ -564,20 +603,8 @@ class ArcaServiceStatus(models.Model):
         }
 
     @api.model
-    def _get_manual_check_request(self):
-        """Read the "check now" flag straight from the database: get_param()
-        is cached, and the cron clears that cache before its own commit, so
-        a request in between would cache the old value again."""
-        self.env.cr.execute(
-            "SELECT value FROM ir_config_parameter WHERE key = %s",
-            [PARAM_PREFIX + "manual_check_requested"],
-        )
-        row = self.env.cr.fetchone()
-        return row and row[0] or False
-
-    @api.model
     def _is_manual_check_pending(self):
-        requested = self._get_manual_check_request()
+        requested = self._get_param("manual_check_requested")
         if not requested:
             return False
         try:

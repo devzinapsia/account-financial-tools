@@ -28,7 +28,7 @@
                         </div>
                         <div class="mt8">
                             <button name="%(action_arca_service_status)d" type="action"
-                                string="Server status" icon="oi-arrow-right" class="btn-link"/>
+                                string="Server status" icon="east" class="btn-link"/>
                         </div>
                     </div>
                 </setting>

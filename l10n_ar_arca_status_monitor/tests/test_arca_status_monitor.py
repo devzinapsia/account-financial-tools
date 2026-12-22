@@ -6,7 +6,7 @@ from zeep.exceptions import Fault
 
 from odoo import SUPERUSER_ID, api, fields
 from odoo.exceptions import UserError
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import TransactionCase, new_test_user, tagged
 
 from odoo.addons.l10n_ar_arca_status_monitor.models.arca_service_status import (
     ADVISORY_LOCK_KEY,
@@ -35,10 +35,10 @@ class TestArcaStatusMonitor(TransactionCase):
         cls.Status = cls.env["arca.service.status"]
         cls.StatusClass = type(cls.Status)
         params = cls.env["ir.config_parameter"].sudo()
-        params.set_param(PARAM_PREFIX + "enabled", "True")
-        params.set_param(PARAM_PREFIX + "slow_threshold", "5")
-        params.set_param(PARAM_PREFIX + "recovery_interval", "2")
-        params.set_param(PARAM_PREFIX + "passive_window", "15")
+        params.set_bool(PARAM_PREFIX + "enabled", True)
+        params.set_int(PARAM_PREFIX + "slow_threshold", 5)
+        params.set_int(PARAM_PREFIX + "recovery_interval", 2)
+        params.set_int(PARAM_PREFIX + "passive_window", 15)
         # Start every test from a clean state for the services it uses.
         cls.Status.search([("environment", "=", "production")]).unlink()
         cls.ar_company = cls.env["res.company"].create(
@@ -196,7 +196,7 @@ class TestArcaStatusMonitor(TransactionCase):
         self.assertEqual(len(statuses.filtered(lambda status: status.service == "wsfe" and status.in_use)), 1)
 
     def test_disabled_monitor(self):
-        self.env["ir.config_parameter"].sudo().set_param(PARAM_PREFIX + "enabled", False)
+        self.env["ir.config_parameter"].sudo().set_bool(PARAM_PREFIX + "enabled", False)
         with patch.object(self.StatusClass, "_probe", autospec=True, side_effect=AssertionError):
             self.assertFalse(self.Status._run_checks())
         status = self.Status.with_user(self.admin).with_company(self.ar_company).get_ui_status()
@@ -329,13 +329,13 @@ class TestArcaStatusMonitor(TransactionCase):
             try:
                 with self.env.cr.savepoint():
                     # Something the invoice transaction wrote...
-                    self.env["ir.config_parameter"].sudo().set_param(marker, "1")
+                    self.env["ir.config_parameter"].sudo().set_str(marker, "1")
                     self.Status._report_request_failure({target}, requests.exceptions.ReadTimeout("timed out"))
                     raise UserError("simulated invoice failure")
             except UserError:
                 pass
             self.assertFalse(
-                self.env["ir.config_parameter"].sudo().get_param(marker),
+                self.env["ir.config_parameter"].sudo().get_str(marker),
                 "The invoice transaction was rolled back.",
             )
             with self.registry.cursor() as cr:
@@ -382,6 +382,51 @@ class TestArcaStatusMonitor(TransactionCase):
         self.assertEqual(self.Status._get_alert_texts({"state": "degraded"}, "invoice")[0], "warning")
         self.assertFalse(self.Status._get_alert_texts({"state": "ok"}, "invoice"))
 
+    def test_settings_are_stored(self):
+        settings = self.env["res.config.settings"].create({})
+        self.assertEqual(settings.l10n_ar_arca_status_interval, 10, "Default when nothing is stored.")
+        settings.write({"l10n_ar_arca_status_interval": 7, "l10n_ar_arca_status_timeout": 4})
+        settings.set_values()
+        self.assertEqual(self.Status._get_param("timeout"), 4)
+        self.assertEqual(self.env.ref(CRON_CHECK_XMLID).interval_number, 7)
+        settings.l10n_ar_arca_status_enabled = False
+        settings.set_values()
+        self.assertFalse(self.Status._is_enabled())
+        self.assertFalse(self.env.ref(CRON_CHECK_XMLID).active)
+
+    def test_check_now_marks_the_next_check_as_manual(self):
+        self.Status.with_user(self.admin).action_check_now()
+        self.assertTrue(self.Status._is_manual_check_pending())
+        with patch.object(self.StatusClass, "_run_checks", autospec=True) as run_checks:
+            self.Status._cron_check()
+        self.assertEqual(run_checks.call_args.kwargs["origin"], "manual")
+        self.assertFalse(self.Status._is_manual_check_pending())
+
+    def test_views_and_access(self):
+        for model in ("arca.service.status", "arca.service.incident"):
+            for view_type in ("list", "form", "search"):
+                with self.subTest(model=model, view_type=view_type):
+                    self.assertTrue(self.env[model].get_view(view_type=view_type)["arch"])
+        for model, xmlid in (
+            ("account.move", "account.view_move_form"),
+            ("sale.advance.payment.inv", "sale.view_sale_advance_payment_inv"),
+        ):
+            with self.subTest(model=model):
+                self.assertIn(
+                    "l10n_ar_arca_status_alert", self.env[model].get_view(self.env.ref(xmlid).id, "form")["arch"]
+                )
+        for groups, can_read, can_write in (
+            ("base.group_user", False, False),
+            ("account.group_account_invoice", True, False),
+            ("sales_team.group_sale_salesman", True, False),
+            ("account.group_account_manager", True, True),
+        ):
+            user = new_test_user(self.env, login="arca_" + groups, groups=groups)
+            for model in ("arca.service.status", "arca.service.incident"):
+                with self.subTest(groups=groups, model=model):
+                    self.assertEqual(self.env[model].with_user(user).has_access("read"), can_read)
+                    self.assertEqual(self.env[model].with_user(user).has_access("write"), can_write)
+
     # ------------------------------------------------------------------
     # Pure helpers
     # ------------------------------------------------------------------
@@ -418,7 +463,7 @@ class TestArcaStatusLock(TransactionCase):
 
     def test_concurrent_checks_are_skipped(self):
         status_model = self.env["arca.service.status"]
-        self.env["ir.config_parameter"].sudo().set_param(PARAM_PREFIX + "enabled", "True")
+        self.env["ir.config_parameter"].sudo().set_bool(PARAM_PREFIX + "enabled", True)
         with self.registry.cursor() as other_cr:
             other_cr.execute("SELECT pg_try_advisory_xact_lock(hashtext(%s))", [ADVISORY_LOCK_KEY])
             self.assertTrue(other_cr.fetchone()[0], "The other 'worker' holds the lock.")

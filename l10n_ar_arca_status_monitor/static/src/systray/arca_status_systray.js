@@ -1,4 +1,4 @@
-import { Component, onWillStart, onWillUnmount, useState } from "@odoo/owl";
+import { Component, onWillStart, onWillUnmount, proxy } from "@odoo/owl";
 import { Dropdown } from "@web/core/dropdown/dropdown";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
@@ -14,13 +14,12 @@ export const ARCA_STATUS_BUS_NOTIFICATION = "l10n_ar_arca_status_monitor/updated
 export class ArcaStatusSystray extends Component {
     static template = "l10n_ar_arca_status_monitor.ArcaStatusSystray";
     static components = { Dropdown, ArcaStatusPanel };
-    static props = {};
 
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
         this.busService = useService("bus_service");
-        this.state = useState({ status: null, checking: false });
+        this.state = proxy({ status: null, checking: false });
         this.onBusNotification = () => this.load();
         onWillStart(() => this.load());
         this.busService.subscribe(ARCA_STATUS_BUS_NOTIFICATION, this.onBusNotification);

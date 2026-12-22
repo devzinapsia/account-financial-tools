@@ -1,6 +1,6 @@
 {
     "name": "Estado servidores ARCA",
-    "version": "19.0.1.0.1",
+    "version": "20.0.1.0.1",
     "summary": "Muestra en Odoo el estado de los servidores de ARCA para que "
     "el usuario sepa cuándo una factura no se valida por un problema de ARCA.",
     "author": "Zinapsia",
@@ -9,7 +9,7 @@
     "category": "Accounting/Localizations/EDI",
     "depends": ["l10n_ar_edi", "sale"],
     "data": [
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "data/ir_config_parameter_data.xml",
         "data/ir_cron_data.xml",
         "views/arca_service_status_views.xml",

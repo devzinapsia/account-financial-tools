@@ -53,6 +53,8 @@ module only informs. The point of sale indicator and warning are in the
 separate module ``l10n_ar_arca_status_monitor_pos``, in the
 `pos <https://github.com/devzinapsia/pos>`_ repository.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::

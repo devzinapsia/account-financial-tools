@@ -17,12 +17,6 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #. module: l10n_ar_arca_status_monitor
-#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.view_move_form
-#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.view_sale_advance_payment_inv
-msgid "<i class=\"fa fa-exclamation-triangle mt-1\" title=\"ARCA\"/>"
-msgstr "<i class=\"fa fa-exclamation-triangle mt-1\" title=\"ARCA\"/>"
-
-#. module: l10n_ar_arca_status_monitor
 #. odoo-python
 #: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
 msgid "A real request to ARCA failed at %(time)s"
@@ -783,3 +777,9 @@ msgstr "próximo %(time)s"
 #: code:addons/l10n_ar_arca_status_monitor/models/arca_service_status.py:0
 msgid "next %(time)s (every %(minutes)s min)"
 msgstr "próximo %(time)s (cada %(minutes)s min)"
+
+#. module: l10n_ar_arca_status_monitor
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.view_move_form
+#: model_terms:ir.ui.view,arch_db:l10n_ar_arca_status_monitor.view_sale_advance_payment_inv
+msgid "<i class=\"oi mt-1\" data-icon=\"warning\" title=\"ARCA\"/>"
+msgstr "<i class=\"oi mt-1\" data-icon=\"warning\" title=\"ARCA\"/>"

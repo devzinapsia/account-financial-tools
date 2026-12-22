@@ -1,4 +1,4 @@
-import { Component } from "@odoo/owl";
+import { Component, t, useProps } from "@odoo/owl";
 
 /**
  * Detail panel of the ARCA server status: shown in the backend systray
@@ -7,15 +7,14 @@ import { Component } from "@odoo/owl";
  */
 export class ArcaStatusPanel extends Component {
     static template = "l10n_ar_arca_status_monitor.ArcaStatusPanel";
-    static props = {
-        status: Object,
-        checking: { type: Boolean, optional: true },
+    props = useProps({
+        status: t.object(),
+        checking: t.boolean().optional(),
         // False inside a dialog that already shows the title.
-        showHeader: { type: Boolean, optional: true },
-        onCheckNow: { type: Function, optional: true },
-        onOpenHistory: { type: Function, optional: true },
-    };
-    static defaultProps = { showHeader: true };
+        showHeader: t.boolean().optional(true),
+        onCheckNow: t.function().optional(),
+        onOpenHistory: t.function().optional(),
+    });
 
     get messageClass() {
         return {
