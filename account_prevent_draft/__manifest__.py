@@ -1,6 +1,6 @@
 {
     'name': 'Impedir borrador en facturas electrónicas por web service (ARCA)',
-    'version': '19.0.1.1.0',
+    'version': '20.0.1.1.0',
     'category': 'Accounting',
     'summary': 'Evita que facturas autorizadas por web service de ARCA vuelvan a borrador',
     'author': 'Zinapsia',

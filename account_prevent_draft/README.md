@@ -1,4 +1,4 @@
-# Impedir borrador en facturas electrónicas por web service (ARCA) — Odoo 19
+# Impedir borrador en facturas electrónicas por web service (ARCA) — Odoo 20
 
 Este módulo desarrollado por **Zinapsia** añade una capa de seguridad crítica al flujo de facturación electrónica en Odoo 18. Su objetivo es garantizar la integridad legal de los comprobantes fiscales, impidiendo que documentos que ya poseen un **CAE (Código de Autorización Electrónico)** o autorización de AFIP puedan ser revertidos manualmente al estado "Borrador".
 
