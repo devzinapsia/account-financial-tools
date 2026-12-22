@@ -30,6 +30,17 @@ class TestAccountInvoiceEstimatedPaymentDate(AccountTestInvoicingCommon):
             vals["invoice_date"] = invoice_date
         return self.env["account.move"].create(vals)
 
+    def test_views_load(self):
+        """The field is in the form, the bills list and the bills search view."""
+        for view_type, xmlid in (
+            ("form", "account.view_move_form"),
+            ("list", "account.view_in_invoice_bill_tree"),
+            ("search", "account.view_account_bill_filter"),
+        ):
+            with self.subTest(view=xmlid):
+                arch = self.env["account.move"].get_view(self.env.ref(xmlid).id, view_type)["arch"]
+                self.assertIn('name="estimated_payment_date"', arch)
+
     def test_default_value_is_falsy(self):
         """A new vendor bill has no estimated payment date by default."""
         bill = self._make_move("in_invoice", invoice_date="2026-01-01")

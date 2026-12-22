@@ -8,3 +8,5 @@ contractual due date calculated from payment terms.
 The field only appears on purchase documents (vendor bills and refunds) and
 stays editable regardless of the document's status (draft, posted or
 cancelled), so users can update it without resetting the document to draft.
+
+This version of the module is for Odoo 20.0.
