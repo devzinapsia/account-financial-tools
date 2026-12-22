@@ -1,0 +1,439 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* account_payment_due_notify
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0+e\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 15:32+0000\n"
+"PO-Revision-Date: 2026-12-22 15:32+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: account_payment_due_notify
+#: model:ir.module.module,description:base.module_account_payment_due_notify
+msgid ""
+"=======================================\n"
+"Notificaciones de vencimientos de pago\n"
+"=======================================\n"
+"\n"
+"Replaces a manual process of assigning an activity to each payable\n"
+"document and running a scheduled action to notify by email or chat: this\n"
+"module automates the whole cycle.\n"
+"\n"
+"It watches every posted, unreconciled journal item with a payable account\n"
+"(``account_type = liability_payable``), a vendor contact, and a due date\n"
+"-- vendor bills, vendor credit notes, and manual entries (e.g. VAT\n"
+"payable) alike, whether or not they use fiscal documents. Before each\n"
+"such item's due date, it notifies a configured list of users, respecting\n"
+"each user's own notification preference (email or internal notification),\n"
+"exactly like the manual process it replaces.\n"
+"\n"
+"This version of the module is for Odoo 20.0.\n"
+"\n"
+"**Table of contents**\n"
+"\n"
+".. contents::\n"
+"   :local:\n"
+"\n"
+"Configuration\n"
+"=============\n"
+"\n"
+"Go to **Accounting ‣ Configuration ‣ Settings**, in the **Vendor\n"
+"Payments** section, under **Payment due notifications**:\n"
+"\n"
+"* **Notify on payment due dates**: master switch for this company. All\n"
+"  other fields below only show once this is checked.\n"
+"* **Days before due date (first notice)**: how many days before a\n"
+"  document's due date the first notice is sent. 0 means the same day it\n"
+"  is due. Default: 3.\n"
+"* **Send a second notice**: optional second notice. If unchecked, only\n"
+"  the first notice above is ever sent, and the days field below is not\n"
+"  evaluated at all. Default: checked.\n"
+"* **Days before due date (second notice)**: how many days before the due\n"
+"  date the second notice is sent, only used if **Send a second notice**\n"
+"  is checked. 0 means the same day it is due. Default: 0.\n"
+"* **Send a weekly payment due summary (Mondays)**: optional. Every\n"
+"  Monday, in addition to any first/second notice due that day, sends a\n"
+"  separate digest listing every payable document due that same Monday\n"
+"  through the following Sunday, sorted by due date. Default: unchecked.\n"
+"* **Notification time**: approximate local time of day, in the timezone\n"
+"  below, at which notices are sent. The check that sends notices runs\n"
+"  every 30 minutes, so the actual send time can be up to 30 minutes\n"
+"  after this.\n"
+"* **Notification timezone**: timezone used to evaluate the time above.\n"
+"  Suggested automatically from the company's country when every zone in\n"
+"  that country currently shares the same UTC offset (e.g. Argentina);\n"
+"  left empty otherwise (e.g. the US, Brazil) -- it is never assumed from\n"
+"  the server, so set it explicitly if it is not suggested.\n"
+"* **Users to notify**: the users who receive notices, restricted to\n"
+"  internal users (portal/public users are not offered). This list is\n"
+"  global per company; it does not vary by vendor or journal.\n"
+"* **Accounts to report balance**: optional accounts, restricted to\n"
+"  active accounts of type Bank and Cash, whose current balance is added\n"
+"  at the foot of every notification email, as a quick reference for\n"
+"  whether there are enough funds to pay. Leave empty to not include any\n"
+"  balance information. This is only a reference: it does not account\n"
+"  for pending collections, other scheduled payments, or checks in\n"
+"  transit -- it is most useful when a notice is for \"today\".\n"
+"\n"
+"Usage\n"
+"=====\n"
+"\n"
+"Once enabled, this module works entirely on its own -- there is nothing\n"
+"to trigger by hand.\n"
+"\n"
+"Every 30 minutes, for each company with the feature enabled, it checks\n"
+"whether the current time (in that company's configured timezone) falls\n"
+"in the same 30-minute window as the configured notification time. When\n"
+"it does, it looks at every posted, unreconciled payable journal item with\n"
+"a vendor and a due date, and for each one:\n"
+"\n"
+"* If the number of days left until the due date matches the configured\n"
+"  first-notice value, it sends the first notice.\n"
+"* If a second notice is enabled and the number of days left matches the\n"
+"  configured second-notice value, it sends the second notice.\n"
+"\n"
+"Both checks are independent, so a document can receive both notices in\n"
+"the same run if the two configured values coincide. There is no\n"
+"per-document \"already notified\" tracking: each run simply sends\n"
+"whatever currently matches, in full, as if it were the first time. In\n"
+"practice this means each notice normally goes out once, since a\n"
+"document's days-left count only equals a given configured value on one\n"
+"specific day -- but if the notification time is reconfigured mid-day,\n"
+"or the check is triggered by hand more than once, the same set is sent\n"
+"again rather than being silently skipped; there is nothing to get stuck\n"
+"if a due date is corrected later, either (reset to draft, fix the date,\n"
+"post again -- the next run picks it up under the new date with no\n"
+"extra step). A document that gets reconciled or paid before its turn\n"
+"comes up simply stops matching the criteria above.\n"
+"\n"
+"All documents due on the same run for the same notice are sent as a\n"
+"**single email**, not one email per document -- if five bills are due\n"
+"in 3 days, that is one email listing all five, not five separate ones.\n"
+"\n"
+"Its subject is **\"Vencimientos a pagar hoy (##/##/####) en <company>\"**\n"
+"when the notice is for the same day, or **\"Vencimientos a pagar en ##\n"
+"días (##/##/####) en <company>\"** otherwise, where the first ``##`` is\n"
+"the configured number of days, ``(##/##/####)`` the actual due date of\n"
+"every document in that batch, and ``<company>`` this company's name.\n"
+"The body starts with a bold **\"Comprobantes a pagar:\"** line (the date\n"
+"is already in the subject, so it is not repeated here), then a table\n"
+"with, for every document in that batch, the vendor, its type and number\n"
+"(itself a hyperlink to the document, underlined), the reference, and\n"
+"the amount due, right-aligned; if any **Accounts to report balance** are\n"
+"configured, their current balance (name only, no account code) is added\n"
+"at the foot of the email under a bold **\"Saldo de bancos y efectivo\"**\n"
+"heading, also right-aligned.\n"
+"\n"
+"If **Send a weekly payment due summary (Mondays)** is checked, every\n"
+"Monday -- in the same notification window as the daily notices above --\n"
+"a separate digest is sent listing every payable document due that same\n"
+"Monday through the following Sunday, sorted ascending by due date (with\n"
+"the due date as its own first column, since unlike the daily digest a\n"
+"week can span several different dates). Its subject is\n"
+"**\"Vencimientos a pagar esta semana (##-##-#### a ##-##-####) en\n"
+"<company>\"**. Unlike the daily notices, it does track (per company)\n"
+"the last Monday it was sent for, so it only goes out once per Monday\n"
+"even if the check runs more than once in that day's window.\n"
+"\n"
+"Each notice is sent through the standard Odoo notification system, so\n"
+"every configured user gets it by email or as an internal notification\n"
+"according to their own preference (**Settings ‣ Preferences ‣\n"
+"Notification**). No mail signature is appended.\n"
+"\n"
+"Bug Tracker\n"
+"===========\n"
+"\n"
+"Bugs are tracked on\n"
+"`GitHub Issues <https://github.com/devzinapsia/account-financial-tools/issues>`_.\n"
+"In case of trouble, please check there if your issue has already been\n"
+"reported.\n"
+"\n"
+"Credits\n"
+"=======\n"
+"\n"
+"Authors\n"
+"-------\n"
+"\n"
+"* Zinapsia\n"
+"\n"
+"Maintainers\n"
+"-----------\n"
+"\n"
+"This module is maintained by Zinapsia.\n"
+"\n"
+"This module is part of the\n"
+"`account-financial-tools <https://github.com/devzinapsia/account-financial-tools>`_\n"
+"project.\n"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_company__payment_due_notify_balance_account_ids
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_config_settings__payment_due_notify_balance_account_ids
+msgid "Accounts to report balance"
+msgstr ""
+
+#. module: account_payment_due_notify
+#. odoo-python
+#: code:addons/account_payment_due_notify/models/res_company.py:0
+msgid "Amount"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,help:account_payment_due_notify.field_res_company__payment_due_notify_time
+#: model:ir.model.fields,help:account_payment_due_notify.field_res_config_settings__payment_due_notify_time
+msgid ""
+"Approximate local time of day, in the timezone below, at which notices are "
+"sent. The check runs every 30 minutes, so the actual send time can be up to "
+"30 minutes later."
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,help:account_payment_due_notify.field_res_company__payment_due_notify_enabled
+#: model:ir.model.fields,help:account_payment_due_notify.field_res_config_settings__payment_due_notify_enabled
+msgid ""
+"Automatically notify the users configured below before a payable journal "
+"item (vendor bill, vendor credit note, or manual entry with a payable line "
+"and a vendor contact) reaches its due date."
+msgstr ""
+
+#. module: account_payment_due_notify
+#. odoo-python
+#: code:addons/account_payment_due_notify/models/res_company.py:0
+msgid "Bank and cash balance"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model,name:account_payment_due_notify.model_res_company
+msgid "Company"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model,name:account_payment_due_notify.model_res_config_settings
+msgid "Config Settings"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_company__payment_due_notify_days_first
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_config_settings__payment_due_notify_days_first
+msgid "Days before due date (first notice)"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_company__payment_due_notify_days_second
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_config_settings__payment_due_notify_days_second
+msgid "Days before due date (second notice)"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_account_move_line__display_name
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_company__display_name
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_config_settings__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: account_payment_due_notify
+#. odoo-python
+#: code:addons/account_payment_due_notify/models/res_company.py:0
+msgid "Document"
+msgstr ""
+
+#. module: account_payment_due_notify
+#. odoo-python
+#: code:addons/account_payment_due_notify/models/res_company.py:0
+msgid "Due date"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,help:account_payment_due_notify.field_res_company__payment_due_notify_weekly_summary_enabled
+#: model:ir.model.fields,help:account_payment_due_notify.field_res_config_settings__payment_due_notify_weekly_summary_enabled
+msgid ""
+"Every Monday, in addition to any first/second notice due that day, send a "
+"separate digest listing every payable document due that same Monday through "
+"the following Sunday, sorted by due date."
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_account_move_line__id
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_company__id
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_config_settings__id
+msgid "ID"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,help:account_payment_due_notify.field_res_company__payment_due_notify_second_enabled
+#: model:ir.model.fields,help:account_payment_due_notify.field_res_config_settings__payment_due_notify_second_enabled
+msgid ""
+"If unchecked, only the first notice above is ever sent; the days configured "
+"for the second notice are not evaluated at all."
+msgstr ""
+
+#. module: account_payment_due_notify
+#. odoo-python
+#: code:addons/account_payment_due_notify/models/account_move_line.py:0
+msgid "Journal Entry %s"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model,name:account_payment_due_notify.model_account_move_line
+msgid "Journal Item"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.module.module,summary:base.module_account_payment_due_notify
+msgid ""
+"Notifica automáticamente a los usuarios configurados antes de que venzan "
+"comprobantes a pagar."
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.module.module,shortdesc:base.module_account_payment_due_notify
+msgid "Notificaciones de vencimientos de pago"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_company__payment_due_notify_time
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_config_settings__payment_due_notify_time
+msgid "Notification time"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_company__payment_due_notify_tz
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_config_settings__payment_due_notify_tz
+msgid "Notification timezone"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model_terms:ir.ui.view,arch_db:account_payment_due_notify.res_config_settings_view_form
+msgid "Notify configured users before a payable journal item becomes due"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_company__payment_due_notify_enabled
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_config_settings__payment_due_notify_enabled
+msgid "Notify on payment due dates"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,help:account_payment_due_notify.field_res_company__payment_due_notify_days_first
+#: model:ir.model.fields,help:account_payment_due_notify.field_res_config_settings__payment_due_notify_days_first
+msgid ""
+"Number of days before the due date to send the first notice. 0 means the "
+"same day it is due."
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,help:account_payment_due_notify.field_res_company__payment_due_notify_days_second
+#: model:ir.model.fields,help:account_payment_due_notify.field_res_config_settings__payment_due_notify_days_second
+msgid ""
+"Number of days before the due date to send the second notice. 0 means the "
+"same day it is due. Only used if 'Send a second notice' is checked."
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,help:account_payment_due_notify.field_res_company__payment_due_notify_balance_account_ids
+#: model:ir.model.fields,help:account_payment_due_notify.field_res_config_settings__payment_due_notify_balance_account_ids
+msgid ""
+"Optional accounts (normally of type Bank and Cash) whose current balance is "
+"added at the foot of every notification email, as a quick reference for "
+"whether there are enough funds to pay. Leave empty to not include any "
+"balance information."
+msgstr ""
+
+#. module: account_payment_due_notify
+#. odoo-python
+#: code:addons/account_payment_due_notify/models/res_company.py:0
+msgid "Payable documents:"
+msgstr ""
+
+#. module: account_payment_due_notify
+#. odoo-python
+#: code:addons/account_payment_due_notify/models/res_company.py:0
+msgid "Payables due in %(days)s days (%(date)s) in %(company)s"
+msgstr ""
+
+#. module: account_payment_due_notify
+#. odoo-python
+#: code:addons/account_payment_due_notify/models/res_company.py:0
+msgid "Payables due this week (%(date_from)s to %(date_to)s) in %(company)s"
+msgstr ""
+
+#. module: account_payment_due_notify
+#. odoo-python
+#: code:addons/account_payment_due_notify/models/res_company.py:0
+msgid "Payables due today (%(date)s) in %(company)s"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.actions.server,name:account_payment_due_notify.ir_cron_payment_due_notify_ir_actions_server
+msgid "Payment Due Notifications: send notices"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_company__payment_due_notify_weekly_summary_last_sent
+msgid "Payment Due Notify Weekly Summary Last Sent"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model_terms:ir.ui.view,arch_db:account_payment_due_notify.res_config_settings_view_form
+msgid "Payment due notifications"
+msgstr ""
+
+#. module: account_payment_due_notify
+#. odoo-python
+#: code:addons/account_payment_due_notify/models/res_company.py:0
+msgid "Reference"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_company__payment_due_notify_second_enabled
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_config_settings__payment_due_notify_second_enabled
+msgid "Send a second notice"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_company__payment_due_notify_weekly_summary_enabled
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_config_settings__payment_due_notify_weekly_summary_enabled
+msgid "Send a weekly payment due summary (Mondays)"
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,help:account_payment_due_notify.field_res_company__payment_due_notify_tz
+#: model:ir.model.fields,help:account_payment_due_notify.field_res_config_settings__payment_due_notify_tz
+msgid ""
+"Timezone used to evaluate the notification time above. Never assumed from "
+"the server; set it explicitly if it is not suggested automatically when you "
+"enable this feature."
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,help:account_payment_due_notify.field_res_company__payment_due_notify_user_ids
+#: model:ir.model.fields,help:account_payment_due_notify.field_res_config_settings__payment_due_notify_user_ids
+msgid ""
+"Users notified before a payable journal item becomes due. This list is "
+"global per company; it does not vary by vendor or journal."
+msgstr ""
+
+#. module: account_payment_due_notify
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_company__payment_due_notify_user_ids
+#: model:ir.model.fields,field_description:account_payment_due_notify.field_res_config_settings__payment_due_notify_user_ids
+msgid "Users to notify"
+msgstr ""
+
+#. module: account_payment_due_notify
+#. odoo-python
+#: code:addons/account_payment_due_notify/models/res_company.py:0
+msgid "Vendor"
+msgstr ""
+
+#. module: account_payment_due_notify
+#. odoo-python
+#: code:addons/account_payment_due_notify/models/account_move_line.py:0
+msgid "view document"
+msgstr ""
