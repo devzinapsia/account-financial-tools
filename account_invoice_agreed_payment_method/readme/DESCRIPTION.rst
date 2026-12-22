@@ -10,3 +10,5 @@ by default.
 The field only appears on purchase documents (vendor bills and refunds) and
 stays editable regardless of the document's state, so it can be corrected
 after posting without resetting the document to draft.
+
+This version of the module is for Odoo 20.0.

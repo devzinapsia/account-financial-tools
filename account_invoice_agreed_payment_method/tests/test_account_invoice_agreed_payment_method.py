@@ -1,6 +1,6 @@
 from psycopg2 import IntegrityError
 
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 from odoo.tools import mute_logger
 
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
@@ -44,6 +44,25 @@ class TestAccountInvoiceAgreedPaymentMethod(AccountTestInvoicingCommon):
                 ],
             }
         )
+
+    def test_views_load(self):
+        """The module's own views and the ones it extends load."""
+        for view_type in ("list", "form", "search"):
+            with self.subTest(view_type=view_type):
+                self.assertTrue(self.method_model.get_view(view_type=view_type)["arch"])
+        arch = self.env["account.move"].get_view(self.env.ref("account.view_move_form").id, "form")["arch"]
+        self.assertIn('name="agreed_payment_method_id"', arch)
+
+    def test_access_rights(self):
+        """Billing users read the methods, accounting managers edit them."""
+        for login, group, operations in (
+            ("apm_invoice", "account.group_account_invoice", {"read"}),
+            ("apm_manager", "account.group_account_manager", {"read", "write", "create", "unlink"}),
+        ):
+            methods = self.method_model.with_user(new_test_user(self.env, login=login, groups=group))
+            for operation in ("read", "write", "create", "unlink"):
+                with self.subTest(group=group, operation=operation):
+                    self.assertEqual(methods.has_access(operation), operation in operations)
 
     def test_default_methods_exist(self):
         """The 7 default agreed payment methods are loaded on install."""
