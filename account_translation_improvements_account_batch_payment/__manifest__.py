@@ -1,6 +1,6 @@
 {
     "name": "Mejoras a traducciones contables - Pagos por lotes",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "summary": "Cobros por lotes en clientes",
     "author": "Zinapsia",
     "website": "https://www.zinapsia.com",

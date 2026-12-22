@@ -27,6 +27,8 @@ Technical notes
   "Customer Batch Payments") and their translations from
   ``account_batch_payment``'s po files.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::
