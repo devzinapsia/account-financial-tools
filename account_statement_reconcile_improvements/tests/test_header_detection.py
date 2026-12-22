@@ -5,6 +5,7 @@ from odoo.addons.account_statement_reconcile_improvements.wizard.base_import_imp
     _normalize_header_cell,
 )
 from odoo.tests import tagged
+from odoo.tools import BinaryBytes
 
 
 @tagged("post_install", "-at_install")
@@ -27,7 +28,7 @@ class TestHeaderDetection(AccountTestInvoicingCommon):
             default_journal_id=self.bank_journal.id,
         ).create({
             'res_model': 'account.bank.statement.line',
-            'file': self.bbva_file,
+            'file': BinaryBytes(self.bbva_file),
             'file_name': 'resumen_bbva_07_2026.xls',
         })
 

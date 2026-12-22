@@ -247,6 +247,7 @@ class Base_ImportImport(models.TransientModel):
                 'name': _AR_IDENTIFICATION_FIELD,
                 'string': self._t("Contact (CUIT in free-text legend)"),
                 'required': False,
+                'translate': False,
                 'fields': [],
                 'type': 'char',
                 'model_name': model,
@@ -256,6 +257,7 @@ class Base_ImportImport(models.TransientModel):
                 'name': _AR_LABEL_AND_IDENTIFICATION_FIELD,
                 'string': self._t("Label + Contact (CUIT in free-text legend)"),
                 'required': False,
+                'translate': False,
                 'fields': [],
                 'type': 'char',
                 'model_name': model,
@@ -285,6 +287,9 @@ class Base_ImportImport(models.TransientModel):
         # check, or gets imported as an empty movement.
         if data_rows:
             data_rows = data_rows[:1] + [row for row in data_rows[1:] if _count_filled_cells(row) > 1]
+            # base_import fails on a row longer than the header (a trailing
+            # separator, for instance): the extra cells have no title.
+            data_rows = [row[:len(data_rows[0])] for row in data_rows]
         return len(data_rows), data_rows
 
     def _is_text_file_with_spreadsheet_name(self):
@@ -297,9 +302,9 @@ class Base_ImportImport(models.TransientModel):
             return False
         # By signature, not guess_mimetype(): that one answers
         # 'application/octet-stream' for Windows-1252 text like Santander's.
-        if self.file.startswith(_BINARY_SPREADSHEET_SIGNATURES):
+        if self.file.content.startswith(_BINARY_SPREADSHEET_SIGNATURES):
             return False
-        return b'\x00' not in self.file[:4096]
+        return b'\x00' not in self.file.content[:4096]
 
     def _read_text_statement_file(self, options):
         """Read a text file disguised as a spreadsheet as CSV. base_import's
@@ -310,7 +315,7 @@ class Base_ImportImport(models.TransientModel):
         screen's own separator option either: it isn't even shown for a
         file named .xls, so whatever value it carries was never chosen by
         the user for this file."""
-        text = self.file.decode('latin-1')
+        text = self.file.content.decode('latin-1')
         best_count, separator = 0, ','
         for candidate in _TEXT_STATEMENT_SEPARATOR_CANDIDATES:
             count = max((line.count(candidate) for line in text.splitlines()), default=0)
@@ -496,7 +501,7 @@ class Base_ImportImport(models.TransientModel):
         # later, since that re-import's own first batch starts at skip 0 too.
         if self.file:
             statement_vals = options.setdefault('statement_vals', {})
-            file_hash = hashlib.sha256(self.file).hexdigest()
+            file_hash = hashlib.sha256(self.file.content).hexdigest()
             # import_batch_group_hash: set on every batch (see its own
             # docstring in models/account_bank_statement.py for why this
             # can't reuse import_file_hash itself).
@@ -810,7 +815,7 @@ class Base_ImportImport(models.TransientModel):
         # judge: account.reconcile.model's own override (below in this
         # module) already flags exactly the lines *it* reconciles, using the
         # same partner-based criterion: everything else keeps whatever
-        # account.move._compute_checked() already gives it (reviewed by
+        # Odoo already gives it (reviewed by
         # default), since the CUIT-based partner match itself never
         # reconciles anything - it only sets partner_id for whichever of
         # these mechanisms picks it up afterward.

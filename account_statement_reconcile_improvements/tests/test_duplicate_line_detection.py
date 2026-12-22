@@ -1,5 +1,6 @@
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import tagged
+from odoo.tools import BinaryBytes
 from odoo.tools.misc import format_date
 
 
@@ -43,7 +44,7 @@ class TestDuplicateLineDetection(AccountTestInvoicingCommon):
             default_journal_id=self.bank_journal.id,
         ).create({
             'res_model': 'account.bank.statement.line',
-            'file': csv_content.encode(),
+            'file': BinaryBytes(csv_content.encode()),
             'file_name': 'test_import.csv',
             'file_type': 'text/csv',
         })

@@ -1,5 +1,6 @@
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import tagged
+from odoo.tools import BinaryBytes
 
 
 @tagged("post_install", "-at_install")
@@ -27,7 +28,7 @@ class TestArLabelAndPartnerIdentification(AccountTestInvoicingCommon):
             default_journal_id=self.bank_journal.id,
         ).create({
             'res_model': 'account.bank.statement.line',
-            'file': csv_content.encode(),
+            'file': BinaryBytes(csv_content.encode()),
             'file_name': 'test_import.csv',
             'file_type': 'text/csv',
         })

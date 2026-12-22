@@ -29,7 +29,7 @@ class AccountBankStatementLine(models.Model):
         sets partner_id), and every *other* native auto-reconcile strategy
         account_accountant tries during import (exact amount, outstanding
         account entries, payment reference) is left at whatever
-        account.move._compute_checked() already gives it - those aren't
+        Odoo already gives it - those aren't
         instrumented here at all, so they keep their native "reviewed by
         default" behavior.
 
@@ -46,7 +46,7 @@ class AccountBankStatementLine(models.Model):
             if not force and line.partner_id:
                 continue
             if line.company_id.bank_statement_auto_reconcile_to_check:
-                line.move_id.checked = False
+                line.move_id.review_state = 'todo'
 
     @api.model
     def action_auto_reconcile_unassigned_by_amount_and_date(self, statement_line_ids):
@@ -115,17 +115,17 @@ class AccountBankStatementLine(models.Model):
                 reconciled_count += 1
         return reconciled_count
 
-    def _handle_reconciliation_matching_amount(self, st_move_ids, account_ids, remaining_st_line_ids, match_journal=False):
+    def _handle_reconciliation_matching_amount(self, st_move_ids, account_ids, remaining_st_line_ids, match_journal=False, **kwargs):
         # EXTENDS account_accountant
         if not match_journal:
             account_ids = self._exclude_receivable_payable_for_outstanding_only_companies(account_ids)
-        return super()._handle_reconciliation_matching_amount(st_move_ids, account_ids, remaining_st_line_ids, match_journal=match_journal)
+        return super()._handle_reconciliation_matching_amount(st_move_ids, account_ids, remaining_st_line_ids, match_journal=match_journal, **kwargs)
 
-    def _match_accounts_query(self, st_move_ids, account_ids, remaining_st_line_ids, outstanding_account=False):
+    def _match_accounts_query(self, st_move_ids, account_ids, remaining_st_line_ids, outstanding_account=False, **kwargs):
         # EXTENDS account_accountant
         if not outstanding_account:
             account_ids = self._exclude_receivable_payable_for_outstanding_only_companies(account_ids)
-        return super()._match_accounts_query(st_move_ids, account_ids, remaining_st_line_ids, outstanding_account=outstanding_account)
+        return super()._match_accounts_query(st_move_ids, account_ids, remaining_st_line_ids, outstanding_account=outstanding_account, **kwargs)
 
     def _exclude_receivable_payable_for_outstanding_only_companies(self, account_ids):
         """3.13 - for companies with "Only auto-reconcile through outstanding

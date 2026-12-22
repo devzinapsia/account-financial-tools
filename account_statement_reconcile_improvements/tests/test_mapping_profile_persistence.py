@@ -1,5 +1,6 @@
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import tagged
+from odoo.tools import BinaryBytes
 
 
 @tagged("post_install", "-at_install")
@@ -19,7 +20,7 @@ class TestMappingProfilePersistence(AccountTestInvoicingCommon):
             default_journal_id=self.bank_journal.id,
         ).create({
             'res_model': 'account.bank.statement.line',
-            'file': b'Fecha,Importe,Ref\n2026-01-01,100.0,ABC\n',
+            'file': BinaryBytes(b'Fecha,Importe,Ref\n2026-01-01,100.0,ABC\n'),
             'file_name': 'test_import.csv',
             'file_type': 'text/csv',
         })

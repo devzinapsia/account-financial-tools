@@ -70,10 +70,14 @@ class ResPartner(models.Model):
         # own inter-company transfers can carry any of its other
         # companies' CUITs just as easily.
         own_company_partner_ids = set(self.env['res.company'].sudo().search([]).partner_id.ids)
-        candidates = self.search([('vat', '!=', False), ('id', 'not in', list(own_company_partner_ids))])
+        candidates = self.search([
+            '|', ('vat', '!=', False), ('additional_identifiers', '!=', False),
+            ('id', 'not in', list(own_company_partner_ids)),
+        ])
         by_cuit = {}
         for partner in candidates:
-            cuit = normalize_vat(partner.vat)
+            # a person's CUIL is not in the VAT: it is an identifier of its own
+            cuit = normalize_vat(partner.vat or partner._get_additional_identifier('AR_CUIL'))
             if not cuit:
                 continue
             by_cuit[cuit] = by_cuit.get(cuit, self.browse()) | partner

@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0\n"
+"Project-Id-Version: Odoo Server 20.0\n"
 "Report-Msgid-Bugs-To: \n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: \n"
@@ -352,4 +352,85 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/account_statement_reconcile_improvements/static/src/js/import_records_statement_line_warning.js:0
 msgid "Bank statements can't be imported from this option. Use the \"Upload\" button on this screen, or go to Accounting > Dashboard and click \"Import File\" on the bank journal's card: these are the only valid options for importing transactions to use in the bank reconciliation."
+msgstr ""
+
+#. module: account_statement_reconcile_improvements
+#: model:ir.model.fields,field_description:account_statement_reconcile_improvements.field_account_bank_statement__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: account_statement_reconcile_improvements
+#: model:ir.model.fields,field_description:account_statement_reconcile_improvements.field_account_bank_statement__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: account_statement_reconcile_improvements
+#: model:ir.model.fields,field_description:account_statement_reconcile_improvements.field_account_bank_statement__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: account_statement_reconcile_improvements
+#: model:ir.model.fields,field_description:account_statement_reconcile_improvements.field_account_bank_statement__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: account_statement_reconcile_improvements
+#: model:ir.model.fields,field_description:account_statement_reconcile_improvements.field_account_bank_statement__has_message
+msgid "Has Message"
+msgstr ""
+
+#. module: account_statement_reconcile_improvements
+#: model:ir.model.fields,help:account_statement_reconcile_improvements.field_account_bank_statement__message_needaction
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: account_statement_reconcile_improvements
+#: model:ir.model.fields,help:account_statement_reconcile_improvements.field_account_bank_statement__message_has_error
+#: model:ir.model.fields,help:account_statement_reconcile_improvements.field_account_bank_statement__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: account_statement_reconcile_improvements
+#: model:ir.model.fields,field_description:account_statement_reconcile_improvements.field_account_bank_statement__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: account_statement_reconcile_improvements
+#: model:ir.model.fields,field_description:account_statement_reconcile_improvements.field_account_bank_statement__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: account_statement_reconcile_improvements
+#: model:ir.model.fields,field_description:account_statement_reconcile_improvements.field_account_bank_statement__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: account_statement_reconcile_improvements
+#: model:ir.model.fields,field_description:account_statement_reconcile_improvements.field_account_bank_statement__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: account_statement_reconcile_improvements
+#: model:ir.model.fields,field_description:account_statement_reconcile_improvements.field_account_bank_statement__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: account_statement_reconcile_improvements
+#: model:ir.model.fields,help:account_statement_reconcile_improvements.field_account_bank_statement__message_needaction_counter
+msgid "Number of messages requiring action"
+msgstr ""
+
+#. module: account_statement_reconcile_improvements
+#: model:ir.model.fields,help:account_statement_reconcile_improvements.field_account_bank_statement__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: account_statement_reconcile_improvements
+#: model:ir.model.fields,field_description:account_statement_reconcile_improvements.field_account_bank_statement__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: account_statement_reconcile_improvements
+#: model:ir.model.fields,field_description:account_statement_reconcile_improvements.field_base_import_import__bank_stmt_journal_id
+msgid "Bank Stmt Journal"
 msgstr ""

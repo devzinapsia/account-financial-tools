@@ -1,6 +1,7 @@
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.exceptions import UserError
 from odoo.tests import tagged
+from odoo.tools import BinaryBytes
 
 
 @tagged("post_install", "-at_install")
@@ -70,11 +71,11 @@ class TestBankStatementDuplicateFile(AccountTestInvoicingCommon):
             default_journal_id=self.bank_journal.id,
         ).create({
             'res_model': 'account.bank.statement.line',
-            'file': (
+            'file': BinaryBytes((
                 "Fecha,Importe,Descripcion\n"
                 "2026-01-01,100.0,Line 1\n"
                 "2026-01-02,200.0,Line 2\n"
-            ).encode(),
+            ).encode()),
             'file_name': 'test_import.csv',
             'file_type': 'text/csv',
         })
@@ -122,11 +123,11 @@ class TestBankStatementDuplicateFile(AccountTestInvoicingCommon):
             default_journal_id=self.bank_journal.id,
         ).create({
             'res_model': 'account.bank.statement.line',
-            'file': (
+            'file': BinaryBytes((
                 "Fecha,Importe,Descripcion\n"
                 "2026-01-05,150.0,Comision mensual A\n"
                 "2026-01-05,150.0,Comision mensual B\n"
-            ).encode(),
+            ).encode()),
             'file_name': 'test_import.csv',
             'file_type': 'text/csv',
         })
@@ -169,7 +170,7 @@ class TestBankStatementDuplicateFile(AccountTestInvoicingCommon):
             default_journal_id=self.bank_journal.id,
         ).create({
             'res_model': 'account.bank.statement.line',
-            'file': "Fecha,Importe,Descripcion\n2026-01-05,150.0,Comision mensual\n".encode(),
+            'file': BinaryBytes("Fecha,Importe,Descripcion\n2026-01-05,150.0,Comision mensual\n".encode()),
             'file_name': 'original.csv',
             'file_type': 'text/csv',
         })
@@ -193,7 +194,7 @@ class TestBankStatementDuplicateFile(AccountTestInvoicingCommon):
             'res_model': 'account.bank.statement.line',
             # A different file (different bytes/hash) with a row that
             # genuinely overlaps the one just imported above.
-            'file': "Fecha,Importe,Descripcion\n2026-01-05,150.0,Comision mensual (reimport)\n".encode(),
+            'file': BinaryBytes("Fecha,Importe,Descripcion\n2026-01-05,150.0,Comision mensual (reimport)\n".encode()),
             'file_name': 'reimport.csv',
             'file_type': 'text/csv',
         })

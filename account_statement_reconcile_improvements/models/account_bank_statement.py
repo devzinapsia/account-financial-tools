@@ -7,6 +7,7 @@ class AccountBankStatement(models.Model):
     # the native form view (account_accountant.view_bank_statement_form_bank_rec_widget)
     # already has a <chatter/> widget, but it silently renders empty without
     # this mixin. Used to post the rejected-duplicate-rows table on import.
+    _name = 'account.bank.statement'
     _inherit = ['account.bank.statement', 'mail.thread']
 
     import_file_hash = fields.Char(

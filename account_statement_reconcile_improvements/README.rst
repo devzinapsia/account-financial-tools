@@ -275,8 +275,8 @@ acá para que queden trazables:
   Contabilidad decide si las líneas conciliadas automáticamente (por el
   match de CUIT al importar, por el botón nuevo, o por un
   ``account.reconcile.model`` con validación automática) quedan marcadas
-  "a revisar" (campo nativo ``checked``/"Reviewed" de v19, heredado por
-  ``account.bank.statement.line`` desde ``account.move``) en vez de
+  "a revisar" (campo nativo ``review_state``, estado "To Review",
+  heredado por ``account.bank.statement.line`` desde ``account.move``) en vez de
   confirmadas. Activado por defecto.
 - **"Only auto-reconcile through outstanding accounts"**: Odoo concilia
   automáticamente una línea de extracto apenas tiene contacto asignado
@@ -416,6 +416,8 @@ amount" cog menu entry was implemented for that specific case. ``account.reconci
 remains the right tool for anything based on label/amount-range/partner
 rules, and this module also makes sure a reconcile model configured with
 "Automated" validation still respects the "to check" setting above.
+
+This version of the module is for Odoo 20.0.
 
 **Table of contents**
 

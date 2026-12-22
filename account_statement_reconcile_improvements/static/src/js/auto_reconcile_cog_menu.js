@@ -17,11 +17,6 @@ import { useService } from "@web/core/utils/hooks";
 export class AutoReconcileByAmountAndDate extends Component {
     static template = "account_statement_reconcile_improvements.AutoReconcileByAmountAndDate";
     static components = { DropdownItem };
-    static props = {};
-
-    setup() {
-        this.action = useService("action");
-    }
 
     //---------------------------------------------------------------------
     // Protected
@@ -36,7 +31,10 @@ export class AutoReconcileByAmountAndDate extends Component {
         } else if (context.default_journal_id) {
             activeIds = context.default_journal_id;
         }
-        await this.action.doActionButton({
+        // The menu unmounts this component on click: useService() and this.env
+        // would drop the call, so take what is needed from the services first.
+        const { model, services } = this.env;
+        await services.action.doActionButton({
             type: "object",
             resModel: "account.journal",
             name: "action_auto_reconcile_by_amount_and_date",
@@ -61,16 +59,17 @@ export class AutoReconcileByAmountAndDate extends Component {
         // also re-triggers the model's onRootLoaded hook (registered by
         // kanban_renderer.js), which recomputes the journal total/reconcile
         // counts alongside the line list.
-        return this.env.model.load();
+        return model.load();
     }
 }
 
 export const autoReconcileByAmountAndDateItem = {
     Component: AutoReconcileByAmountAndDate,
     groupNumber: 5, // same group as fetch missing/find duplicate transactions
-    isDisplayed: ({ config, isSmall }) => {
+    isDisplayed: ({ config }) => {
+        const ui = useService("ui");
         return (
-            !isSmall &&
+            !ui.isSmall &&
             config.actionType === "ir.actions.act_window" &&
             ["kanban", "list"].includes(config.viewType) &&
             ["bank_rec_widget_kanban", "bank_rec_list"].includes(config.viewSubType)

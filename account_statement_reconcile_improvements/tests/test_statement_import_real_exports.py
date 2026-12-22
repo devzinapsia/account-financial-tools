@@ -3,6 +3,7 @@ from odoo.addons.account_statement_reconcile_improvements.wizard.base_import_imp
     _infer_column_float_separators,
 )
 from odoo.tests import tagged
+from odoo.tools import BinaryBytes
 
 _CSV_OPTIONS = {
     'has_headers': True,
@@ -32,7 +33,7 @@ class TestStatementImportRealExports(AccountTestInvoicingCommon):
             default_journal_id=self.bank_journal.id,
         ).create({
             'res_model': 'account.bank.statement.line',
-            'file': content if isinstance(content, bytes) else content.encode(),
+            'file': BinaryBytes(content if isinstance(content, bytes) else content.encode()),
             'file_name': file_name,
             'file_type': file_type,
         })
@@ -171,6 +172,8 @@ class TestStatementImportRealExports(AccountTestInvoicingCommon):
     def test_bna_style_amounts_with_only_decimal_commas(self):
         """Banco Nación: '$ -1,42' with the import screen's default options
         (comma for thousands) used to become -142."""
+        # base_import only accepts the symbol of an active currency
+        self.env.ref('base.ARS').active = True
         csv_content = 'Fecha;Concepto;Monto\n11/11/2026;GRAVAMEN LEY 25413 S/DEB;$ -6,62\n11/11/2026;I.V.A. BASE;$ -14,49\n'
         result = self._wizard(csv_content).execute_import(
             ['date', 'payment_ref', 'amount'], ['Fecha', 'Concepto', 'Monto'],

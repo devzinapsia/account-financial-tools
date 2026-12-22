@@ -1,5 +1,6 @@
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.tests import tagged
+from odoo.tools import BinaryBytes
 
 
 @tagged("post_install", "-at_install")
@@ -94,7 +95,7 @@ class TestAutoReconcileAndToCheckFlag(AccountTestInvoicingCommon):
 
         self.env['account.bank.statement.line'].action_auto_reconcile_unassigned_by_amount_and_date(line.ids)
 
-        self.assertFalse(line.move_id.checked, "A date+amount-only match with no partner must be flagged to check")
+        self.assertEqual(line.move_id.review_state, 'todo', "A date+amount-only match with no partner must be flagged to check")
 
     def test_flag_to_check_skips_lines_with_a_confirmed_contact(self):
         """A line that already has a partner (e.g. resolved via CUIT on
@@ -102,20 +103,20 @@ class TestAutoReconcileAndToCheckFlag(AccountTestInvoicingCommon):
         with no contact backing the match are worth a second look.
         """
         line = self._create_unreconciled_line(amount=100.0, partner=self.partner_a)
-        line.move_id.checked = True
+        line.move_id.review_state = 'reviewed'
 
         line._flag_as_to_check_if_configured()
 
-        self.assertTrue(line.move_id.checked, "A line with a confirmed contact must not be flagged to check")
+        self.assertEqual(line.move_id.review_state, 'reviewed', "A line with a confirmed contact must not be flagged to check")
 
     def test_flag_to_check_does_nothing_when_the_setting_is_off(self):
         self.env.company.bank_statement_auto_reconcile_to_check = False
         line = self._create_unreconciled_line(amount=100.0)
-        line.move_id.checked = True
+        line.move_id.review_state = 'reviewed'
 
         line._flag_as_to_check_if_configured()
 
-        self.assertTrue(line.move_id.checked, "Nothing should be flagged when the setting is disabled")
+        self.assertEqual(line.move_id.review_state, 'reviewed', "Nothing should be flagged when the setting is disabled")
 
     def test_import_does_not_blanket_flag_lines_reconciled_by_native_strategies(self):
         """Regression test: account_accountant's own auto-reconcile step
@@ -126,7 +127,7 @@ class TestAutoReconcileAndToCheckFlag(AccountTestInvoicingCommon):
         flag every one of those "to check" too, not just the
         reconcile.model matches it was meant for - a line the system
         reconciled with no reconcile.model involved must be left at
-        whatever _compute_checked() already gives it (reviewed by default),
+        whatever Odoo already gives it (reviewed by default),
         the same as if a reconcile.model rule had matched it with a
         confirmed contact.
         """
@@ -136,7 +137,7 @@ class TestAutoReconcileAndToCheckFlag(AccountTestInvoicingCommon):
             default_journal_id=self.bank_journal.id,
         ).create({
             'res_model': 'account.bank.statement.line',
-            'file': csv_content.encode(),
+            'file': BinaryBytes(csv_content.encode()),
             'file_name': 'test_import.csv',
             'file_type': 'text/csv',
         })
@@ -156,7 +157,7 @@ class TestAutoReconcileAndToCheckFlag(AccountTestInvoicingCommon):
         if not line.is_reconciled:
             self.skipTest("Native auto-reconcile didn't match this line in this environment")
         self.assertFalse(line.partner_id, "This scenario is only meaningful when nothing set a partner")
-        self.assertTrue(line.move_id.checked, "A line the system reconciled with no reconcile.model involved must stay reviewed")
+        self.assertNotEqual(line.move_id.review_state, 'todo', "A line the system reconciled with no reconcile.model involved must stay reviewed")
 
     def test_journal_button_reconciles_every_pending_line_with_no_selection(self):
         """The journal dashboard button applies to every unreconciled,

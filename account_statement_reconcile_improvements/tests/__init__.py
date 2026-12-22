@@ -12,3 +12,5 @@ from . import test_mapping_profile_persistence
 from . import test_outstanding_only_auto_reconcile
 from . import test_reconcile_dialog_default_journal
 from . import test_statement_import_real_exports
+from . import test_odoo20
+from . import test_screens
