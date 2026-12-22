@@ -1,9 +1,12 @@
+from stdnum.ar import cuit
+
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_compare, float_round
 from odoo.tools.misc import format_date
 
 from ..tools.arca_file_parser import (
+    AFIP_IDENTIFICATION_TYPE_CODES,
     ArcaFileFormatError,
     normalize_vat,
     parse_arca_file,
@@ -142,7 +145,7 @@ class ArcaBillComparisonBatch(models.Model):
             )
         return folder
 
-    def _attach_source_file(self, filename, file_base64):
+    def _attach_source_file(self, filename, file_content):
         """Keep a permanent copy of the imported file in Documents, so it's still available for
         action_reprocess() (and for manual reference) after the wizard's own transient attachment
         is gone."""
@@ -156,7 +159,7 @@ class ArcaBillComparisonBatch(models.Model):
             {
                 "name": name,
                 "folder_id": folder.id,
-                "datas": file_base64,
+                "raw": file_content,
                 "owner_id": self.env.user.id,
                 "access_internal": DOCUMENTS_INTERNAL_ACCESS,
             }
@@ -177,7 +180,7 @@ class ArcaBillComparisonBatch(models.Model):
         if not document or not document.attachment_id:
             raise UserError(_("The original file is no longer available; nothing to reprocess."))
         try:
-            rows = parse_arca_file(document.attachment_id.raw, document.name)
+            rows = parse_arca_file(document.attachment_id.raw.content, document.name)
         except ArcaFileFormatError as exc:
             raise UserError(str(exc)) from exc
         self._run_comparison(rows)
@@ -305,6 +308,21 @@ class ArcaBillComparisonBatch(models.Model):
         return moves.filtered("l10n_latam_document_number")
 
     @staticmethod
+    def _get_issuer_identification(partner):
+        """Return the vendor's identification as ARCA informs it: (type name, number).
+
+        The number is not always the VAT: a DNI or CUIL is stored apart from
+        it. A vendor without a country is classified by Odoo as foreign even
+        when its VAT is a valid CUIT, so that case is resolved here.
+        """
+        code = partner.l10n_ar_afip_code
+        number = partner.l10n_ar_afip_id_value or partner.vat or ""
+        if not partner.commercial_partner_id.country_id and cuit.is_valid(number):
+            code = "80"
+        label = partner._get_preferred_legal_entity_identifier_vals().get("label") if partner else ""
+        return AFIP_IDENTIFICATION_TYPE_CODES.get(code) or str(label or ""), number
+
+    @staticmethod
     def _match_key(voucher_type_code, point_of_sale, issuer_id_type, issuer_vat):
         return (
             (voucher_type_code or "").strip(),
@@ -332,8 +350,7 @@ class ArcaBillComparisonBatch(models.Model):
             key = self._match_key(
                 move.l10n_latam_document_type_id.code,
                 point_of_sale,
-                move.partner_id.l10n_latam_identification_type_id.name,
-                move.partner_id.vat,
+                *self._get_issuer_identification(move.partner_id),
             )
             index.setdefault(key, []).append((move, number))
         return index
@@ -347,8 +364,7 @@ class ArcaBillComparisonBatch(models.Model):
                 continue
             key = self._issuer_key(
                 point_of_sale,
-                move.partner_id.l10n_latam_identification_type_id.name,
-                move.partner_id.vat,
+                *self._get_issuer_identification(move.partner_id),
             )
             index.setdefault(key, []).append((move, number))
         return index
@@ -379,7 +395,7 @@ class ArcaBillComparisonBatch(models.Model):
 
     def _issuer_mismatch_detail(self, row, moves):
         odoo_issuers = sorted(
-            "%s (%s)" % (name, vat) for name, vat in set(zip(moves.mapped("partner_id.name"), moves.mapped("partner_id.vat")))
+            "%s (%s)" % (partner.name, self._get_issuer_identification(partner)[1]) for partner in moves.partner_id
         )
         return _("Issuer: ARCA %(arca_name)s (%(arca_vat)s) vs Odoo %(odoo)s") % {
             "arca_name": row["issuer_name"],
@@ -406,7 +422,7 @@ class ArcaBillComparisonBatch(models.Model):
             ),
             key=lambda pair: pair[1],
         )
-        return self.env["account.move"].concat(*(move for move, _number in matches))
+        return self.env["account.move"].concat(move for move, _number in matches)
 
     def _amounts_differ(self, arca_amount, odoo_amount):
         """Whether two amounts disagree beyond the run's tolerance.
@@ -603,6 +619,7 @@ class ArcaBillComparisonBatch(models.Model):
         else:
             point_of_sale_display = _format_point_of_sale(point_of_sale)
             number_display = _format_number(number)
+        issuer_id_type, issuer_id_number = self._get_issuer_identification(move.partner_id)
         return {
             "batch_id": self.id,
             "move_id": move.id,
@@ -615,8 +632,8 @@ class ArcaBillComparisonBatch(models.Model):
             "arca_number_from": number_display,
             "arca_number_to": number_display,
             "arca_authorization_code": "",
-            "arca_issuer_id_type": move.partner_id.l10n_latam_identification_type_id.name or "",
-            "arca_issuer_vat": move.partner_id.vat or "",
+            "arca_issuer_id_type": issuer_id_type,
+            "arca_issuer_vat": issuer_id_number,
             "arca_issuer_name": move.partner_id.name or "",
             "arca_recipient_id_type": "",
             "arca_recipient_vat": "",

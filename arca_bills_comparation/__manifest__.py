@@ -1,6 +1,6 @@
 {
     "name": "Comparación con ARCA de facturas recibidas",
-    "version": "19.0.1.2.0",
+    "version": "20.0.1.2.0",
     "summary": "Compara la exportación 'Mis Comprobantes Recibidos' de ARCA con las facturas de proveedores de Odoo",
     "author": "Zinapsia",
     "website": "https://www.zinapsia.com",
@@ -12,8 +12,7 @@
         "documents",
     ],
     "data": [
-        "security/ir.model.access.csv",
-        "security/ir_rules.xml",
+        "security/ir.access.csv",
         "views/arca_bill_comparison_line_views.xml",
         "views/arca_bill_comparison_batch_views.xml",
         "wizards/arca_bill_comparison_wizard_views.xml",

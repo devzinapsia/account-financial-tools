@@ -19,3 +19,5 @@ ARCA is matched against Odoo by voucher type, point of sale, document number
 
 Results are grouped by outcome and can be exported to Excel using Odoo's
 native list export.
+
+This version of the module is for Odoo 20.0.

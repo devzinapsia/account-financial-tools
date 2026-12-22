@@ -52,9 +52,10 @@ Número Desde / Número Hasta             suffix of
                                          ``l10n_latam_document_number``
                                          (matches if it falls inside the
                                          range)
-Tipo Doc. Emisor                        ``partner_id.l10n_latam_identification
-                                         _type_id.name``
-Nro. Doc. Emisor                        ``partner_id.vat``
+Tipo Doc. Emisor                        ``partner_id.l10n_ar_afip_code``
+                                         (80 CUIT, 86 CUIL, 87 CDI, 96 DNI)
+Nro. Doc. Emisor                        ``partner_id.l10n_ar_afip_id_value``
+                                         (the CUIT, or the DNI/CUIL)
 Moneda                                  ``currency_id.name`` (via a symbol →
                                          ISO code table, since Odoo's own
                                          currency symbol is ``$`` for both

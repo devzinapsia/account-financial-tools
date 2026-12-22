@@ -1,4 +1,3 @@
-import base64
 import io
 import zipfile
 from datetime import date
@@ -7,7 +6,7 @@ from pathlib import Path
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 from odoo.exceptions import UserError
 from odoo.tests import tagged
-from odoo.tools import mute_logger
+from odoo.tools import BinaryBytes, mute_logger
 
 from ..tools.arca_file_parser import parse_arca_file
 
@@ -28,7 +27,7 @@ class TestArcaBillComparison(AccountTestInvoicingCommon):
 
         cls.doc_type_a = cls.env.ref("l10n_ar.dc_a_f")  # code "1" - Factura A
         cls.doc_type_b = cls.env.ref("l10n_ar.dc_b_f")  # code "6" - Factura B
-        cuit_type = cls.env.ref("l10n_ar.it_cuit")
+        cls.argentina = cls.env.ref("base.ar")
 
         cls.journal_purchase = cls.env["account.journal"].create(
             {
@@ -43,21 +42,21 @@ class TestArcaBillComparison(AccountTestInvoicingCommon):
         cls.partner_amx = cls.env["res.partner"].create(
             {
                 "name": "AMX ARGENTINA SOCIEDAD ANONIMA",
-                "l10n_latam_identification_type_id": cuit_type.id,
+                "country_id": cls.argentina.id,
                 "vat": "30663288497",
             }
         )
         cls.partner_allianz = cls.env["res.partner"].create(
             {
                 "name": "ALLIANZ ARGENTINA COMPANIA DE SEGUROS S. A.",
-                "l10n_latam_identification_type_id": cuit_type.id,
+                "country_id": cls.argentina.id,
                 "vat": "30500037217",
             }
         )
         cls.partner_other = cls.env["res.partner"].create(
             {
                 "name": "Other Test Vendor",
-                "l10n_latam_identification_type_id": cuit_type.id,
+                "country_id": cls.argentina.id,
                 "vat": "30111111118",
             }
         )
@@ -96,7 +95,7 @@ class TestArcaBillComparison(AccountTestInvoicingCommon):
 
     def _create_wizard(self, filename, date_from=False, date_to=False):
         vals = {
-            "file": base64.b64encode((DATA_DIR / filename).read_bytes()),
+            "file": BinaryBytes((DATA_DIR / filename).read_bytes()),
             "filename": filename,
         }
         if date_from:
@@ -627,7 +626,7 @@ class TestArcaBillComparison(AccountTestInvoicingCommon):
         env = self.env(user=accountant, context={"allowed_company_ids": self.company.ids})
         wizard = env["arca.bill.comparison.wizard"].create(
             {
-                "file": base64.b64encode((DATA_DIR / "mis_comprobantes_base.xlsx").read_bytes()),
+                "file": BinaryBytes((DATA_DIR / "mis_comprobantes_base.xlsx").read_bytes()),
                 "filename": "mis_comprobantes_base.xlsx",
             }
         )
@@ -841,3 +840,63 @@ class TestArcaBillComparison(AccountTestInvoicingCommon):
         line = batch.line_ids.filtered(lambda line: line.move_id == move)
         self.assertEqual(line.result, "match")
         self.assertIn("Odoo amounts in ARS converted to %s" % company_currency.name, line.difference_detail)
+
+    # ------------------------------------------------------------------
+    # Vendor identification (Odoo 20 keeps DNI/CUIL apart from the VAT)
+    # ------------------------------------------------------------------
+
+    def _compare_single_bill(self, partner, **row):
+        move = self._create_bill(partner, self.doc_type_a, "1-1", "2026-08-12", price_unit=100.0)
+        batch = self._new_batch()
+        batch._run_comparison([self._make_row(date=date(2026, 8, 12), total_amount=100.0, **row)])
+        return batch.line_ids.filtered(lambda line: line.move_id == move)
+
+    def test_vendor_identified_by_dni_or_cuil(self):
+        for key, id_type, number in (("AR_DNI", "DNI", "34586675"), ("AR_CUIL", "CUIL", "20055361682")):
+            with self.subTest(id_type=id_type):
+                partner = self.env["res.partner"].create(
+                    {
+                        "name": "Vendor with %s" % id_type,
+                        "country_id": self.argentina.id,
+                        "additional_identifiers": {key: number},
+                    }
+                )
+                line = self._compare_single_bill(partner, issuer_id_type=id_type, issuer_vat=number)
+                self.assertEqual(line.result, "match")
+                line.move_id.button_cancel()
+
+                values = self._new_batch()._prepare_line_from_move(line.move_id)
+                self.assertEqual(values["arca_issuer_id_type"], id_type)
+                self.assertEqual(values["arca_issuer_vat"], number)
+
+    def test_vendor_with_cuit_and_no_country(self):
+        partner = self.env["res.partner"].create({"name": "No country", "vat": "30500037217", "country_id": False})
+        line = self._compare_single_bill(partner, issuer_vat="30500037217")
+        self.assertEqual(line.result, "match")
+
+    def test_vendor_without_identification(self):
+        partner = self.env["res.partner"].create({"name": "No identification", "country_id": self.argentina.id})
+        self._create_bill(partner, self.doc_type_a, "1-1", "2026-08-12", price_unit=100.0)
+        batch = self._new_batch()
+        batch._run_comparison([])
+        self.assertEqual(batch.line_ids.arca_issuer_vat or "", "")
+
+    def test_file_dates_are_proposed_and_file_is_stored_unchanged(self):
+        content = (DATA_DIR / "mis_comprobantes_base.xlsx").read_bytes()
+        wizard = self._create_wizard("mis_comprobantes_base.xlsx")
+        wizard._onchange_file()
+        self.assertTrue(wizard.date_from and wizard.date_to)
+        wizard.action_process()
+        batch = self.env["arca.bill.comparison.batch"].search([], order="id desc", limit=1)
+        self.assertEqual(batch.source_document_id.sudo().attachment_id.raw.content, content)
+
+    def test_views_load(self):
+        for model, view_types in (
+            ("arca.bill.comparison.batch", ("list", "form")),
+            ("arca.bill.comparison.line", ("list", "search")),
+            ("arca.bill.comparison.wizard", ("form",)),
+            ("res.config.settings", ("form",)),
+        ):
+            for view_type in view_types:
+                with self.subTest(model=model, view_type=view_type):
+                    self.assertTrue(self.env[model].get_view(view_type=view_type)["arch"])

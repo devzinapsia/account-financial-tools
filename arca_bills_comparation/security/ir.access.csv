@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+access_arca_bill_comparison_batch_user,arca.bill.comparison.batch (accountant),arca.bill.comparison.batch,account.group_account_user,crud,
+rule_arca_bill_comparison_batch_company,ARCA bill comparison run: multi-company,arca.bill.comparison.batch,,crud,"[('company_id', '=', company_id)]"
+access_arca_bill_comparison_line_user,arca.bill.comparison.line (accountant),arca.bill.comparison.line,account.group_account_user,crud,
+rule_arca_bill_comparison_line_company,ARCA bill comparison line: multi-company,arca.bill.comparison.line,,crud,"[('company_id', '=', company_id)]"
+access_arca_bill_comparison_wizard,arca.bill.comparison.wizard,arca.bill.comparison.wizard,account.group_account_user,crud,

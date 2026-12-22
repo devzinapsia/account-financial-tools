@@ -1,4 +1,0 @@
-id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_arca_bill_comparison_batch_user,arca.bill.comparison.batch (accountant),model_arca_bill_comparison_batch,account.group_account_user,1,1,1,1
-access_arca_bill_comparison_line_user,arca.bill.comparison.line (accountant),model_arca_bill_comparison_line,account.group_account_user,1,1,1,1
-access_arca_bill_comparison_wizard,arca.bill.comparison.wizard,model_arca_bill_comparison_wizard,account.group_account_user,1,1,1,1

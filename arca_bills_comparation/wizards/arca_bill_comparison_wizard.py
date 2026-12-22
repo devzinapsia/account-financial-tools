@@ -1,5 +1,3 @@
-import base64
-
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -26,7 +24,7 @@ class ArcaBillComparisonWizard(models.TransientModel):
         if not self.file:
             return
         try:
-            rows = parse_arca_file(base64.b64decode(self.file), self.filename)
+            rows = parse_arca_file(self.file.content, self.filename)
         except ArcaFileFormatError as exc:
             return {"warning": {"title": _("Invalid file"), "message": str(exc)}}
         dates = [row["date"] for row in rows if row["date"]]
@@ -39,7 +37,7 @@ class ArcaBillComparisonWizard(models.TransientModel):
         if not self.file:
             raise UserError(_("Please attach a file to import."))
         try:
-            rows = parse_arca_file(base64.b64decode(self.file), self.filename)
+            rows = parse_arca_file(self.file.content, self.filename)
         except ArcaFileFormatError as exc:
             raise UserError(str(exc)) from exc
         if not rows:
