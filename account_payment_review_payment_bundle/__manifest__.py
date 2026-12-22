@@ -1,6 +1,6 @@
 {
     "name": "Revisión de órdenes de pago - Pagos múltiples",
-    "version": "19.0.1.1.0",
+    "version": "20.0.1.1.0",
     "summary": "Integra la revisión de órdenes de pago con l10n_ar_payment_bundle de ingadhoc: "
     "se revisa el pago principal del pago múltiple, no cada medio de pago vinculado.",
     "author": "Zinapsia",

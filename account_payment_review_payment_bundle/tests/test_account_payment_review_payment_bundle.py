@@ -95,7 +95,7 @@ class TestAccountPaymentReviewPaymentBundle(TransactionCase):
         linked = main.link_payment_ids
         self.assertTrue(main.is_main_payment)
         self.assertEqual(len(linked), 2)
-        self.assertTrue(all(p.state in ("in_process", "paid") for p in main | linked))
+        self.assertTrue(all(p.state in ("paid", "reconciled") for p in main | linked))
         self.assertTrue(main.review_is_reviewable)
         self.assertFalse(any(linked.mapped("review_is_reviewable")))
         self.assertFalse(any(linked.mapped("review_state")), "Linked payments stay out of the circuit.")

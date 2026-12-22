@@ -19,6 +19,8 @@ no list is forced (e.g. opening payments from the activities menu), and
 showing its optional columns there raised an error (*Name 'parent' is not
 defined*). That list is now only used inside the bundle form, as intended.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::
