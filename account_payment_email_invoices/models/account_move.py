@@ -57,7 +57,7 @@ class AccountMove(models.Model):
         for move in self:
             if move.is_sale_document():
                 if move.invoice_pdf_report_id:
-                    result[move] = move.invoice_pdf_report_id.raw
+                    result[move] = move.invoice_pdf_report_id.raw.content
                     continue
                 try:
                     report = move_send._get_default_pdf_report_id(move)
@@ -68,7 +68,7 @@ class AccountMove(models.Model):
             elif move.is_purchase_document():
                 attachment = move._get_payment_email_vendor_pdf()
                 if attachment:
-                    result[move] = attachment.raw
+                    result[move] = attachment.raw.content
 
         # Same rendering as account.move.send._prepare_invoice_pdf_report, but
         # without account.move.send._link_invoice_documents: nothing is stored

@@ -1,6 +1,6 @@
 {
     "name": "Facturas adjuntas al enviar órdenes de pago y recibos",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "summary": "Al enviar por correo una orden de pago o un recibo, adjunta también "
     "el PDF de las facturas y notas de crédito que intervienen en el pago.",
     "author": "Zinapsia",

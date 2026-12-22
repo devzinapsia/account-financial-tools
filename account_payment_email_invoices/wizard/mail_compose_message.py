@@ -1,5 +1,5 @@
 from odoo import Command, _, api, fields, models
-from odoo.tools import human_size
+from odoo.tools import BinaryBytes, human_size
 
 # Stored in ir.attachment.description to recognize the invoice PDFs this
 # module adds to a composer.
@@ -101,7 +101,7 @@ class MailComposeMessage(models.TransientModel):
                 [
                     {
                         "name": name,
-                        "raw": content,
+                        "raw": BinaryBytes(content),
                         "mimetype": "application/pdf",
                         "res_model": "mail.compose.message",
                         "res_id": 0,

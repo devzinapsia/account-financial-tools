@@ -4,7 +4,7 @@ from unittest.mock import patch
 
 from odoo import Command, fields
 from odoo.tests import Form, new_test_user, tagged
-from odoo.tools import human_size
+from odoo.tools import BinaryBytes, human_size
 from odoo.tools.pdf import PdfReader, PdfWriter
 from odoo.tools.safe_eval import safe_eval
 
@@ -72,7 +72,7 @@ class TestAccountPaymentEmailInvoices(AccountTestInvoicingCommon):
             attachment = self.env["ir.attachment"].create(
                 {
                     "name": "vendor-%s.pdf" % bill.id,
-                    "raw": _pdf_bytes(),
+                    "raw": BinaryBytes(_pdf_bytes()),
                     "mimetype": "application/pdf",
                     "res_model": "account.move",
                     "res_id": bill.id,
@@ -275,7 +275,7 @@ class TestAccountPaymentEmailInvoices(AccountTestInvoicingCommon):
         stored = self.env["ir.attachment"].create(
             {
                 "name": "stored.pdf",
-                "raw": _pdf_bytes(2),
+                "raw": BinaryBytes(_pdf_bytes(2)),
                 "mimetype": "application/pdf",
                 "res_model": "account.move",
                 "res_id": invoice.id,
@@ -286,9 +286,9 @@ class TestAccountPaymentEmailInvoices(AccountTestInvoicingCommon):
         self.assertEqual(invoice.invoice_pdf_report_id, stored)
         payment = self._pay(invoice)
         attached = self._ours(self._composer(payment).attachment_ids)
-        self.assertEqual(attached.raw, stored.raw)
+        self.assertEqual(attached.raw.content, stored.raw.content)
         self.assertNotEqual(attached, stored, "A temporary copy, never the stored attachment itself.")
-        self.assertEqual(len(PdfReader(io.BytesIO(attached.raw)).pages), 2)
+        self.assertEqual(len(PdfReader(io.BytesIO(attached.raw.content)).pages), 2)
 
     def test_sale_pdf_rendered_without_storing(self):
         """Without a stored PDF, the document is rendered as the sending flow
@@ -304,7 +304,7 @@ class TestAccountPaymentEmailInvoices(AccountTestInvoicingCommon):
         report = self.env["account.move.send"]._get_default_pdf_report_id(invoice)
         invoice_data = {invoice: {"pdf_report": report}}
         self.env["account.move.send"]._prepare_invoice_pdf_report(invoice_data)
-        self.assertEqual(attached.raw, invoice_data[invoice]["pdf_attachment_values"]["raw"])
+        self.assertEqual(attached.raw.content, invoice_data[invoice]["pdf_attachment_values"]["raw"])
 
         invoice.invalidate_recordset(["invoice_pdf_report_id", "invoice_pdf_report_file"])
         self.assertFalse(invoice.invoice_pdf_report_id)
@@ -322,14 +322,14 @@ class TestAccountPaymentEmailInvoices(AccountTestInvoicingCommon):
         other_pdf = self.env["ir.attachment"].create(
             {
                 "name": "other.pdf",
-                "raw": _pdf_bytes(3),
+                "raw": BinaryBytes(_pdf_bytes(3)),
                 "mimetype": "application/pdf",
                 "res_model": "account.move",
                 "res_id": with_other_pdf.id,
             }
         )
         with_other_pdf.message_main_attachment_id = self.env["ir.attachment"].create(
-            {"name": "scan.png", "raw": b"\x89PNG\r\n\x1a\n", "res_model": "account.move", "res_id": with_other_pdf.id}
+            {"name": "scan.png", "raw": BinaryBytes(b"\x89PNG\r\n\x1a\n"), "res_model": "account.move", "res_id": with_other_pdf.id}
         )
         without_pdf = self._bill(300, partner=self.partner_b, with_pdf=False)
         payment = self._pay(with_main | with_other_pdf | without_pdf)
@@ -337,10 +337,10 @@ class TestAccountPaymentEmailInvoices(AccountTestInvoicingCommon):
         attached = self._ours(self._composer(payment).attachment_ids)
         self.assertEqual(self._names(attached), self._file_names(with_main | with_other_pdf))
         by_name = {a.name: a for a in attached}
-        self.assertEqual(by_name[with_main._get_payment_email_attachment_name()].raw, with_main.message_main_attachment_id.raw)
-        self.assertEqual(by_name[with_other_pdf._get_payment_email_attachment_name()].raw, other_pdf.raw)
+        self.assertEqual(by_name[with_main._get_payment_email_attachment_name()].raw.content, with_main.message_main_attachment_id.raw.content)
+        self.assertEqual(by_name[with_other_pdf._get_payment_email_attachment_name()].raw.content, other_pdf.raw.content)
         for attachment in attached:
-            self.assertTrue(PdfReader(io.BytesIO(attachment.raw)).pages)
+            self.assertTrue(PdfReader(io.BytesIO(attachment.raw.content)).pages)
 
     def test_file_names(self):
         """Invalid file name characters are replaced, and a name already taken
@@ -351,7 +351,7 @@ class TestAccountPaymentEmailInvoices(AccountTestInvoicingCommon):
         self.assertTrue(invoice._get_payment_email_attachment_name().endswith(".pdf"))
         payment = self._pay(invoice)
         clashing = self.env["ir.attachment"].create(
-            {"name": invoice._get_payment_email_attachment_name(), "raw": b"static", "res_model": "mail.template"}
+            {"name": invoice._get_payment_email_attachment_name(), "raw": BinaryBytes(b"static"), "res_model": "mail.template"}
         )
         template = self.template.copy({"attachment_ids": [Command.set(clashing.ids)]})
         composer = self._composer(payment, template=template)
@@ -376,14 +376,14 @@ class TestAccountPaymentEmailInvoices(AccountTestInvoicingCommon):
         composer = self._composer(payment)
         receipt = composer.attachment_ids - self._ours(composer.attachment_ids)
         self.assertEqual(receipt.mapped("name"), receipt_without.mapped("name"))
-        self.assertEqual(receipt.raw, receipt_without.raw)
+        self.assertEqual(receipt.raw.content, receipt_without.raw.content)
 
         # Another module (e.g. l10n_ar_tax) appends its own attachment after
         # this module's preview: it gets a higher ID.
         certificate = self.env["ir.attachment"].create(
             {
                 "name": "Certificados de Retención.pdf",
-                "raw": _pdf_bytes(),
+                "raw": BinaryBytes(_pdf_bytes()),
                 "res_model": "mail.compose.message",
                 "res_id": 0,
             }
@@ -404,11 +404,11 @@ class TestAccountPaymentEmailInvoices(AccountTestInvoicingCommon):
         self._set_params(receipt=True)
         payment = self._pay(self._invoice(1000) | self._invoice(500))
         self.env["ir.mail_server"].sudo().search([]).write({"max_email_size": 0})
-        self.env["ir.config_parameter"].sudo().set_param("base.default_max_email_size", "50")
+        self.env["ir.config_parameter"].sudo().set_float("base.default_max_email_size", 50)
         composer = self._composer(payment)
         self.assertFalse(composer.payment_attachment_size_warning)
 
-        self.env["ir.config_parameter"].sudo().set_param("base.default_max_email_size", "0.001")
+        self.env["ir.config_parameter"].sudo().set_float("base.default_max_email_size", 0.001)
         composer = self._composer(payment)
         count = len(composer.attachment_ids)
         self.assertEqual(len(self._ours(composer.attachment_ids)), 2)
@@ -439,7 +439,7 @@ class TestAccountPaymentEmailInvoices(AccountTestInvoicingCommon):
         )
         self.assertEqual(len(temporary), 6)
         self.assertEqual(
-            sorted(temporary.ids), sorted(self._ours(self.env["mail.compose.message"].concat(*composers).attachment_ids).ids)
+            sorted(temporary.ids), sorted(self._ours(self.env["mail.compose.message"].concat(composers).attachment_ids).ids)
         )
 
         sent = self._ours(composers[0]._action_send_mail()[1].attachment_ids)
@@ -508,7 +508,7 @@ class TestAccountPaymentEmailInvoices(AccountTestInvoicingCommon):
         invoice_1, invoice_2 = self._invoice(1000), self._invoice(500)
         payment = self._pay(invoice_1 | invoice_2)
         self.env["ir.mail_server"].sudo().search([]).write({"max_email_size": 0})
-        self.env["ir.config_parameter"].sudo().set_param("base.default_max_email_size", "0.001")
+        self.env["ir.config_parameter"].sudo().set_float("base.default_max_email_size", 0.001)
         form = Form(
             self.env["mail.compose.message"].with_context(
                 default_model="account.payment",
@@ -525,7 +525,7 @@ class TestAccountPaymentEmailInvoices(AccountTestInvoicingCommon):
         composer = form.save()
         # Attachment added after the preview, e.g. by the user.
         later = self.env["ir.attachment"].create(
-            {"name": "later.pdf", "raw": _pdf_bytes(), "res_model": "mail.compose.message", "res_id": 0}
+            {"name": "later.pdf", "raw": BinaryBytes(_pdf_bytes()), "res_model": "mail.compose.message", "res_id": 0}
         )
         composer.attachment_ids = [Command.link(later.id)]
         names = self._names(composer._action_send_mail()[1].attachment_ids)
@@ -553,7 +553,7 @@ class TestAccountPaymentEmailInvoices(AccountTestInvoicingCommon):
         ).create({})
         self.assertEqual(self._names(self._ours(composer.attachment_ids)), self._file_names(invoice))
         later = self.env["ir.attachment"].with_user(user).create(
-            {"name": "later.pdf", "raw": _pdf_bytes(), "res_model": "mail.compose.message", "res_id": 0}
+            {"name": "later.pdf", "raw": BinaryBytes(_pdf_bytes()), "res_model": "mail.compose.message", "res_id": 0}
         )
         composer.attachment_ids = [Command.link(later.id)]
         message = composer._action_send_mail()[1]
@@ -561,9 +561,10 @@ class TestAccountPaymentEmailInvoices(AccountTestInvoicingCommon):
 
     def test_exchange_difference_not_attached(self):
         """A foreign currency invoice paid at another rate: only the invoice is
-        attached, not the exchange difference entry."""
+        attached, not the exchange difference entry. A rate applies from the
+        day after its date."""
         self._set_params(receipt=True)
-        currency = self.setup_other_currency("EUR", rates=[("2026-01-01", 2.0), ("2026-01-02", 4.0)])
+        currency = self.setup_other_currency("EUR", rates=[("2025-12-31", 2.0), ("2026-01-01", 4.0)])
         invoice = self.env["account.move"].create(
             {
                 "move_type": "out_invoice",

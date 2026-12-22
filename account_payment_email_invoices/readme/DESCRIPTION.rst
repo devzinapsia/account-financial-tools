@@ -49,3 +49,5 @@ composer shows a warning with the total and the limit. Nothing is removed:
 the user decides.
 
 With both settings off, emails are exactly the same as without this module.
+
+This version of the module is for Odoo 20.0.
