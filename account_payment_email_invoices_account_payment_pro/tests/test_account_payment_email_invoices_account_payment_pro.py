@@ -27,13 +27,15 @@ class TestAccountPaymentEmailInvoicesPaymentPro(AccountTestInvoicingCommon):
         cls.template = cls.env.ref("account.mail_template_data_payment_receipt")
         cls.bank_journal = cls.company_data["default_journal_bank"]
 
-    def _move(self, amount, move_type="in_invoice"):
+    def _move(self, amount, move_type="in_invoice", due_date=False):
         move = self.env["account.move"].create(
             {
                 "move_type": move_type,
                 "partner_id": self.partner_a.id,
                 "invoice_date": "2026-01-01",
                 "date": "2026-01-01",
+                "invoice_date_due": due_date,
+                "invoice_payment_term_id": False,
                 "invoice_line_ids": [Command.create({"name": "line", "quantity": 1, "price_unit": amount, "tax_ids": []})],
             }
         )
@@ -109,7 +111,8 @@ class TestAccountPaymentEmailInvoicesPaymentPro(AccountTestInvoicingCommon):
     def test_partial_payment(self):
         """Debts selected but not reached by a partial payment are not attached;
         an invoice paid by two payments is attached to both."""
-        bill_1, bill_2 = self._move(1000), self._move(1000)
+        # The bill that is due first is paid first.
+        bill_1, bill_2 = self._move(1000, due_date="2026-01-10"), self._move(1000, due_date="2026-01-20")
         payment_1 = self._payment(300, bill_1 | bill_2)
         self.assertEqual(self._attached(payment_1), self._names(bill_1))
         payment_2 = self._payment(1700, bill_1 | bill_2)

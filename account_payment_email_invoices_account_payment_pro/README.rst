@@ -18,6 +18,8 @@ order or receipt (reconciled with an invoice in the same operation), and a
 partial payment only attaches the debts it actually reached, not every debt
 selected in it.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::
