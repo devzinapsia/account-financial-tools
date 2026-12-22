@@ -1,26 +1,17 @@
 # Zinapsia — Odoo development project memory
 
-This file is generic and lives in multiple repositories on this machine —
-every Odoo module development repo (e.g. `account-financial-tools`,
-`stock`), and every client/odoo.sh deployment repo. Only the section
-relevant to the repo you are actually in applies. Detect which kind of
-repo you're in before doing anything:
+This file is generic and is kept in sync across multiple repositories and
+machines — every Odoo module development repo, and every client/odoo.sh
+deployment repo, whether opened on a macOS or a Windows machine. Only the
+section relevant to the repo you are actually in applies, and within it,
+only the OS-specific paths for the machine you're actually on. Detect both
+before doing anything:
 
 - If it contains Odoo module folders (each with its own `__manifest__.py`),
-  it's a **module development repo** → use Section A. These live under
-  `E:\zinapsia\devzinapsia\`.
+  it's a **module development repo** → use Section A.
 - If it has a `.gitmodules` file referencing other git repos (e.g.
   `zinapsia/*`, `ingadhoc/*`, `OCA/*`), it's a **client/deployment repo** →
-  use Section B. These live under `E:\zinapsia\clientes\`, one subfolder
-  per client.
-
-> **Adaptation note:** this file was adapted from a colleague's macOS
-> version to Windows. It assumes you work from Git Bash (MINGW64, bundled
-> with Git for Windows), since the commands below use bash/POSIX syntax
-> (`grep`, forward-slash paths, etc.). If you actually work from plain
-> PowerShell instead, tell Claude and this file should be updated —
-> `grep` isn't native there (`Select-String` is the equivalent) and
-> Git Bash paths like `/e/zinapsia/...` need to become `E:\zinapsia\...`.
+  use Section B.
 
 ## Company info (used in every manifest / LICENSE / README)
 
@@ -48,7 +39,7 @@ repo you're in before doing anything:
    - Which fields should be available as filters in its search view, and
      which (if any) as default group-by options?
 3. **New field added to an existing model** (e.g. adding a field to
-   `account.move`, `stock.picking`, `res.partner`, etc.): ask —
+   `account.move`, `res.partner`, etc.): ask —
    - Should it be searchable/filterable from the search bar?
    - Should it be available as a "Group By" option?
    - Should it be added as an optional column in the relevant list/grid
@@ -58,23 +49,32 @@ repo you're in before doing anything:
 
 ---
 
-## Section A — Module development repos (e.g. account-financial-tools, stock)
+## Section A — Module development repos (e.g. account-financial-tools)
 
 ### Environment
-- OS: Windows. Shell: Git Bash (see adaptation note above).
+- OS: macOS or Windows, depending on the machine. On Windows this file is
+  used from Git Bash (MINGW64, bundled with Git for Windows), since the
+  commands elsewhere in this file use bash/POSIX syntax (`grep`,
+  forward-slash paths, etc.); if you're actually on plain PowerShell
+  instead, flag it — `grep` isn't native there (`Select-String` is the
+  equivalent) and Git Bash-style paths like `/e/zinapsia/...` need to
+  become `E:\zinapsia\...`.
 - Odoo 19 source, used for tests and to confirm real view/menu XML ids
   before writing any xpath (never guess these from memory):
-  `E:\zinapsia\odoo\19`
+  - macOS: `/Users/pablocampo/devzinapsia/odoo19`
+  - Windows: `E:\zinapsia\odoo\19`
 - Odoo 18 source, same purpose, for modules targeting 18.0:
-  `E:\zinapsia\odoo\18`
+  - macOS: `/Users/pablocampo/devzinapsia/odoo18`
+  - Windows: `E:\zinapsia\odoo\18`
 - Always confirm the current git branch matches the Odoo version you're
   developing for (branch `19.0` → check against the Odoo 19 source, branch
   `18.0` → Odoo 18 source). Run `git branch` and check before starting;
   don't assume the checked-out branch is the right one.
-- Module development repos (this repo and its siblings) live under:
-  `E:\zinapsia\devzinapsia\<repo>`
+- Module development repos (this repo and its siblings) — on Windows, live
+  under `E:\zinapsia\devzinapsia\<repo>`. No fixed parent path is enforced
+  on macOS.
 
-### Local test databases & client backups
+### Local test databases & client backups (Windows)
 - `E:\zinapsia\databases` holds local Odoo test database dumps, including
   client odoo.sh backups (`.zip`) kept here for local reproduction/
   debugging of client-reported issues.
@@ -89,6 +89,8 @@ repo you're in before doing anything:
   local Odoo filestore path. Confirm the exact restore steps with the
   user before improvising if a particular backup's format is unfamiliar
   — don't guess.
+- No equivalent folder is confirmed yet for macOS — ask before assuming
+  one exists there instead of guessing a path.
 
 ### Module folder naming
 - English, snake_case, descriptive of the feature. This is the technical
@@ -199,9 +201,7 @@ repo you're in before doing anything:
 - `account.move` has a single shared form view across all `move_type`
   values (invoices, bills, credit/debit notes) — use
   `invisible="move_type not in (...)"` to scope a field, instead of
-  duplicating views. (The same "one shared view across sub-types" pattern
-  shows up elsewhere in Odoo too — e.g. `stock.picking` across picking
-  types — check for it before assuming you need separate inherited views.)
+  duplicating views.
 - Modern view syntax only: `readonly="..."`, `invisible="..."` as direct
   attributes — never `attrs={}` (deprecated).
 - Extra grid/list columns that shouldn't show by default: `optional="hide"`.
@@ -209,29 +209,25 @@ repo you're in before doing anything:
   auto-activated, unless the user explicitly asks for auto-activation.
 
 ### Security patterns
-- `ir.model.access.csv`: read access for the module's relevant base user
-  group, full CRUD for the module's relevant manager/admin group (e.g.
-  `account.group_account_invoice` / `account.group_account_manager` for
-  accounting modules, `stock.group_stock_user` /
-  `stock.group_stock_manager` for inventory modules — adjust to the
-  module's actual domain, don't default to accounting groups on a stock
-  module).
+- `ir.model.access.csv`: read access for `account.group_account_invoice`,
+  full CRUD for `account.group_account_manager` (adjust groups to the
+  module's actual domain when it's not accounting-specific).
 - Multi-company models: `ir.rule` domain
   `['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]`
   (empty `company_id` = shared across all companies).
 
 ### Testing & validation before showing a diff
-1. `python -m py_compile` on all `.py` files (confirm first whether your
-   Git Bash resolves `python` or `python3` to the right interpreter — run
-   `python --version` / `python3 --version` and use whichever is correct;
-   don't assume `python3` like on macOS/Linux).
+1. `python3 -m py_compile` on all `.py` files on macOS. On Windows Git
+   Bash, confirm first whether `python` or `python3` resolves to the right
+   interpreter (`python --version` / `python3 --version`) — don't assume
+   `python3` like on macOS/Linux.
 2. Well-formed XML check on all `.xml` files.
 3. TransactionCase tests covering the core scenarios of the module.
 4. **Always run this install/uninstall cycle against the matching local
    Odoo source** (the 19 or 18 path above, whichever matches the branch)
-   before considering the module done, using a local test database (see
-   "Local test databases & client backups" above for existing dumps to
-   start from):
+   before considering the module done, using a local test database (on
+   Windows, see "Local test databases & client backups" above for
+   existing dumps to start from):
    - Install the module. Confirm it installs with no errors.
    - Verify it's actually active (e.g. `-i <module> --stop-after-init` exits
      cleanly, and/or check `ir.module.module` state is `installed`).
@@ -250,7 +246,7 @@ repo you're in before doing anything:
   every time.
 - Commit message format (English): `[ADD] <module_name>: <short summary>`.
 
-### Hard-won Odoo debugging lessons
+### Hard-won Odoo 19 debugging lessons
 - A `.po` file's `#:` occurrence comments aren't cosmetic — Odoo's
   translation loader uses each one to decide which specific record/field
   gets the `msgstr` written into its JSONB-translated column. Two records
@@ -284,20 +280,21 @@ repo you're in before doing anything:
   cursor savepoint that rolls back once the expected exception is caught —
   this erases every change the code made before raising, not just the
   exception itself. If a test needs to inspect state *after* an expected
-  exception, use a manual `try/except` + `self.fail(...)` instead of
-  `self.assertRaises()`.
+  exception (e.g. confirming a payment stayed blocked, with the right
+  activity/message left behind), use a manual `try/except` +
+  `self.fail(...)` instead of `self.assertRaises()`.
 - When overriding a method on a core model that *other installed modules
-  also override* (e.g. `account.payment.action_post()`,
-  `stock.picking.button_validate()`), never assume your override is the
-  one that actually runs, or that it runs at all. Verify with
-  `inspect.getsourcefile(type(record).method_name)` /
+  also override* (e.g. `account.payment.action_post()`), never assume your
+  override is the one that actually runs, or that it runs at all. Verify
+  with `inspect.getsourcefile(type(record).method_name)` /
   `inspect.getsourcelines(...)` in `odoo-bin shell` before spending time
   debugging logic that never executes — the real MRO owner is sometimes a
   third-party module loaded later.
 - A field meant to identify "the related record" that a user will also
-  need to reference from a *visual* domain/filter builder should reuse an
-  existing, obviously-named core field rather than a new custom technical
-  field with a different label. Users naturally pick the field with the
+  need to reference from a *visual* domain/filter builder (e.g. the
+  invoice linked to a payment) should reuse an existing, obviously-named
+  core field (like `invoice_ids`) rather than a new custom technical field
+  with a different label. Users naturally pick the field with the
   intuitive name in the picker; if that's not the one your code actually
   populates, conditions silently never match and the bug looks like
   "nothing works" with no error anywhere.
@@ -307,20 +304,21 @@ repo you're in before doing anything:
   also read that same field, not just your own logic.
 - If a module needs to optionally interoperate with a third-party module
   that isn't installed in every deployment reusing this repo (e.g.
-  ingadhoc's modules on some clients but not others), build a separate
-  glue module (`<base_module>_<other_module>`, `depends=[base, other]`,
-  `auto_install=True`) rather than hard-depending on the optional module
-  from the base one, or littering it with defensive
+  ingadhoc's `account_payment_pro` on some clients but not others), build
+  a separate glue module (`<base_module>_<other_module>`,
+  `depends=[base, other]`, `auto_install=True`) rather than hard-depending
+  on the optional module from the base one, or littering it with defensive
   `if field in self._fields` checks. Keeps the base module portable across
   every client repo that reuses it.
 - Some third-party modules add their own separate, *unnamed* `<notebook>`
-  to a form instead of extending a core model's named one. Inserting a new
-  tab into the "obviously correct" named notebook can silently render as a
-  disconnected second tab strip. Before assuming a tab landed where you
-  put it, check the actual resolved view (`env['model'].get_view(view_id=...,
-  view_type='form')` and inspect the `<notebook>` elements in the returned
-  arch) — and use `position="move"` plus a high view `priority` to relocate
-  it if needed.
+  to a form instead of extending a core model's named one (e.g.
+  `l10n_latam_check` does this on `account.payment`, instead of using the
+  core `payment_notebook`). Inserting a new tab into the "obviously
+  correct" named notebook can silently render as a disconnected second tab
+  strip. Before assuming a tab landed where you put it, check the actual
+  resolved view (`env['model'].get_view(view_id=..., view_type='form')`
+  and inspect the `<notebook>` elements in the returned arch) — and use
+  `position="move"` plus a high view `priority` to relocate it if needed.
 - A checkbox nested inside a `<setting>` block, meant to sit inline with
   its own **non-bold** label on one row: a plain `<field name="x"/>`
   followed directly by `<label for="x" class="fw-normal me-1"/>` — no
@@ -337,37 +335,36 @@ repo you're in before doing anything:
   stray border in this nested context.
 - To verify a fix against a client's actual third-party modules instead of
   guessing: point a temporary `--addons-path` at that client's deployment
-  repo submodules (e.g. `E:\zinapsia\clientes\<client>\ingadhoc\*`,
+  repo submodules (e.g. `<client-repo>/ingadhoc/*`, `<client-repo>/OCA/*` —
+  on Windows, `E:\zinapsia\clientes\<client>\ingadhoc\*`,
   `E:\zinapsia\clientes\<client>\OCA\*`) and install for real in a scratch
-  local database. Reading those submodules for this kind of investigation/
-  testing is fine and often the only reliable way to reproduce a
-  client-specific bug — the "never touch `ingadhoc/*`/`OCA/*`" rule
-  (Section B) is about not *modifying* them, not about being unable to
-  read/install them locally for diagnosis.
+  local database. Reading those
+  submodules for this kind of investigation/testing is fine and often the
+  only reliable way to reproduce a client-specific bug — the "never touch
+  `ingadhoc/*`/`OCA/*`" rule (Section B) is about not *modifying* them, not
+  about being unable to read/install them locally for diagnosis.
 
 ---
 
 ## Section B — Client / odoo.sh deployment repos (e.g. grupolara)
 
 ### Environment
-- These repos deploy Odoo for a specific client via odoo.sh, and live
-  under `E:\zinapsia\clientes\<client>` — one subfolder per client,
-  each tracking that client's own odoo.sh deployment repo.
-- They consume module repos (developed in `E:\zinapsia\devzinapsia`, e.g.
-  account-financial-tools, stock) as git submodules, typically grouped
-  under a `zinapsia/` folder alongside other submodule groups such as
-  `ingadhoc/*` and `OCA/*`.
+- These repos deploy Odoo for a specific client via odoo.sh, and consume
+  module repos (like account-financial-tools) as git submodules, typically
+  grouped under a `zinapsia/` folder alongside other submodule groups such
+  as `ingadhoc/*` and `OCA/*`.
+- On Windows, these client repos live under `E:\zinapsia\clientes\<client>`,
+  one subfolder per client. No fixed parent path is enforced on macOS.
 - **Never touch `ingadhoc/*` or `OCA/*` submodules unless explicitly
   asked** — only work with `zinapsia/*`.
 - Confirm the tracked branch of a submodule with:
   `grep -A5 "<submodule-name>" .gitmodules`
 
 ### Golden rules for submodule commands
-1. Always run submodule commands from the **repo root**
-   (`E:\zinapsia\clientes\<client>`), never from inside a subfolder — a
-   submodule path is relative to the repo root, and running the command
-   elsewhere can make git silently update *all* submodules instead of
-   just the intended one.
+1. Always run submodule commands from the **repo root**, never from inside
+   a subfolder — a submodule path is relative to the repo root, and
+   running the command elsewhere can make git silently update *all*
+   submodules instead of just the intended one.
 2. Always scope the update to the specific path:
    ```bash
    git submodule update --remote --merge -- zinapsia/<module-repo>
@@ -382,7 +379,7 @@ repo you're in before doing anything:
 
 ### Standard update flow (repeat per branch — pointers are independent per branch)
 ```bash
-cd E:\zinapsia\clientes\<client>   # or, in Git Bash: cd /e/zinapsia/clientes/<client>
+cd <repo root>   # on Windows Git Bash, e.g.: cd /e/zinapsia/clientes/<client>
 git checkout <branch>
 git submodule update --remote --merge -- zinapsia/<module-repo>
 git status   # must show ONLY the intended submodule as modified
