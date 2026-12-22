@@ -1,5 +1,5 @@
 from odoo.exceptions import ValidationError
-from odoo.tests import tagged
+from odoo.tests import new_test_user, tagged
 from odoo.addons.account.tests.common import AccountTestInvoicingCommon
 
 
@@ -17,6 +17,36 @@ class TestAccountMoveClassification(AccountTestInvoicingCommon):
         cls.classification_b = cls.env["account.move.classification"].create(
             {"name": "External", "color": 3}
         )
+
+    def test_views_load(self):
+        """The views of the module and the ones it extends load."""
+        for view_type in ("list", "form", "search"):
+            with self.subTest(view_type=view_type):
+                self.assertTrue(self.env["account.move.classification"].get_view(view_type=view_type)["arch"])
+        for xmlid, view_type in (
+            ("view_move_form", "form"), ("view_invoice_tree", "list"),
+            ("view_account_move_filter", "search"), ("view_account_invoice_filter", "search"),
+        ):
+            with self.subTest(view=xmlid):
+                arch = self.env["account.move"].get_view(self.env.ref(f"account.{xmlid}").id, view_type)["arch"]
+                self.assertIn('name="classification_id"', arch)
+
+    def test_access_rights(self):
+        """Billing users read, accounting managers edit, only in their companies."""
+        other = self.env["account.move.classification"].sudo().create({
+            "name": "Other company", "company_id": self.env["res.company"].sudo().create({"name": "Other"}).id})
+        shared = self.env["account.move.classification"].create({"name": "Shared", "company_id": False})
+        for login, group, operations in (
+            ("amc_billing", "account.group_account_invoice", {"read"}),
+            ("amc_manager", "account.group_account_manager", {"read", "write", "create", "unlink"}),
+        ):
+            user = new_test_user(self.env, login=login, groups=group, company_id=self.env.company.id,
+                                 company_ids=[(6, 0, self.env.company.ids)])
+            for operation in ("read", "write", "unlink"):
+                with self.subTest(group=group, operation=operation):
+                    self.assertEqual(shared.with_user(user).has_access(operation), operation in operations)
+                    self.assertFalse(other.with_user(user).has_access(operation))
+            self.assertEqual(shared.with_user(user).browse().has_access("create"), "create" in operations)
 
     def _make_out_invoice(self):
         return self.env["account.move"].create(

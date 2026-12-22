@@ -1,6 +1,6 @@
 {
     "name": "Account Move Classification",
-    "version": "19.0.1.0.2",
+    "version": "20.0.1.0.2",
     "summary": "Classify invoices and journal entries with a color tag.",
     "author": "Zinapsia",
     "website": "https://github.com/devzinapsia/account-financial-tools",
@@ -8,10 +8,9 @@
     "category": "Accounting/Accounting",
     "depends": ["account"],
     "data": [
-        "security/ir.model.access.csv",
-        "security/account_move_classification_rules.xml",
         "views/account_move_classification_views.xml",
         "views/account_move_views.xml",
+        "security/ir.access.csv",
     ],
     "assets": {
         "web.assets_backend": [
