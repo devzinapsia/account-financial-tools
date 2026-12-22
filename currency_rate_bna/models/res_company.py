@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from odoo import models, fields, api
 import requests
 from bs4 import BeautifulSoup
@@ -29,18 +31,18 @@ class ResCompany(models.Model):
 
     def update_currency_rates(self):
         """El módulo l10n_ar_currency_update (ARCA/AFIP, auto_install) pisa
-        currency_provider a 'afip' para toda compañía AR mediante su propio
+        currency_provider a 'arca' para toda compañía AR mediante su propio
         _compute_currency_provider, sin respetar una selección manual de 'bna'.
         Nos auto-corregimos acá, justo antes de ejecutar la actualización real,
         para no depender del orden de carga de módulos ni de cuándo se
         dispara ese compute.
         """
         ar_bna_companies = self.filtered(
-            lambda c: c.country_id.code == 'AR' and c.currency_provider == 'afip'
+            lambda c: c.country_id.code == 'AR' and c.currency_provider == 'arca'
         )
         if ar_bna_companies:
             _logger.warning(
-                "currency_provider fue sobrescrito a 'afip' (probablemente por "
+                "currency_provider fue sobrescrito a 'arca' (probablemente por "
                 "l10n_ar_currency_update / ARCA). Restaurando 'bna' para: %s",
                 ", ".join(ar_bna_companies.mapped('name')),
             )
@@ -51,6 +53,10 @@ class ResCompany(models.Model):
         """Método llamado por el sistema de Odoo para obtener tasas desde BNA."""
         rslt = {}
         available_currency_names = available_currencies.mapped('name')
+        # Odoo 20 aplica cada cotización desde el día siguiente a su fecha: se
+        # guarda con la fecha de ayer para que rija hoy, igual que hacen los
+        # demás proveedores de Odoo.
+        rate_date = fields.Date.today() - timedelta(days=1)
 
         try:
             session = requests.Session()
@@ -82,12 +88,12 @@ class ResCompany(models.Model):
                     # Obtener la cotización de venta es la celda 2. Si queres compra, usa cells[1]
                     cotiz = float(cells[2].text.strip().replace(',', '.'))
                     if 'USD' in available_currency_names:
-                        rslt['USD'] = (1.0 / cotiz, fields.Date.today())
+                        rslt['USD'] = (1.0 / cotiz, rate_date)
                     break
 
             # Agregar ARS como moneda base
             if 'ARS' in available_currency_names:
-                rslt['ARS'] = (1.0, fields.Date.today())
+                rslt['ARS'] = (1.0, rate_date)
 
         except Exception as e:
             _logger.error("Error BNA: %s", e)

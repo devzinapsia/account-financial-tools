@@ -1,6 +1,6 @@
 {
     'name': 'Currency Rate BNA (Argentina)',
-    'version': '19.0.1.0.0',
+    'version': '20.0.1.0.0',
     'category': 'Accounting/Localizations',
     'summary': 'Update currency rates from Banco Nación Argentina',
     'description': """
@@ -18,11 +18,8 @@
     'depends': [
         'currency_rate_live',
     ],
-    'data': [
-        'security/ir.model.access.csv',
-    ],
     'external_dependencies': {
-        'python': ['requests', 'bs4'],
+        'python': ['requests', 'beautifulsoup4'],
     },
     'installable': True,
     'auto_install': False,
