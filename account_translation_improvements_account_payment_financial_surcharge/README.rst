@@ -29,6 +29,8 @@ other modules add to these buttons (for example ``account_payment``'s
 authorized online transactions), so "Pay" and "Collect" behave the same
 way.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::
