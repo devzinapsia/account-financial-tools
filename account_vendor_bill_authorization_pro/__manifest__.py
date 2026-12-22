@@ -1,6 +1,6 @@
 {
     "name": "Autorización de facturas de proveedor - Excepción por pago directo",
-    "version": "19.0.1.1.0",
+    "version": "20.0.1.1.0",
     "summary": "Las facturas de proveedor pagadas en la carga con un diario de pago "
     "directo habilitado (p. ej. Fondo Fijo) no requieren autorización.",
     "author": "Zinapsia",

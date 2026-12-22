@@ -41,3 +41,5 @@ This module was built for a specific client's setup. It depends on
 ``account_payment_authorization`` and
 ``account_vendor_bill_authorization_payment_pro``, as well as on
 ``account_payment_pro`` and ``account_journal_security`` (ingadhoc).
+
+This version of the module is for Odoo 20.0.
