@@ -1,7 +1,7 @@
 {
     "name": "Importación de facturas de proveedor con IA - órdenes de compra",
     "summary": "Vincula las facturas importadas con IA a la orden de compra del proveedor que coincide en artículos y cantidades",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "author": "Zinapsia",
     "website": "https://www.zinapsia.com",
     "license": "AGPL-3",

@@ -20,3 +20,5 @@ that matches its items and quantities.
   and why. A vendor without pending orders and no order printed on the
   invoice gets no warning.
 * Credit notes are never linked to purchase orders.
+
+This version of the module is for Odoo 20.0.

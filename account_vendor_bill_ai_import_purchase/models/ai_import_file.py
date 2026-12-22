@@ -1,6 +1,5 @@
 from odoo import models
 from odoo.exceptions import AccessError
-from odoo.tools import float_compare
 
 from odoo.addons.account_vendor_bill_ai_import.models.ai_import_file import INFO, REVIEW
 from odoo.addons.account_vendor_bill_ai_import.models.ai_import_history import description_key
@@ -95,7 +94,7 @@ class AccountAiImportFile(models.Model):
                 vals["purchase_line_id"] = order_line.id
                 if not vals.get("product_id") and order_line.product_id:
                     vals["product_id"] = order_line.product_id.id
-                    vals["product_uom_id"] = order_line.product_uom_id.id
+                    vals["product_uom_id"] = order_line.uom_id.id
                 by_description = by_description or how == "description"
             if printed and order not in by_reference:
                 warning = (
@@ -177,8 +176,7 @@ class AccountAiImportFile(models.Model):
                 if not how or quantity <= 0:
                     continue
                 limit = self._po_line_pending(order_line) * (1 + tolerance / 100.0)
-                rounding = order_line.product_uom_id.rounding or 0.01
-                if float_compare(quantity, limit, precision_rounding=rounding) <= 0:
+                if order_line.uom_id.compare(quantity, limit) <= 0:
                     choices.append((order_line, how))
             if not choices:
                 return None

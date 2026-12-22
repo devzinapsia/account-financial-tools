@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0+e\n"
+"Project-Id-Version: Odoo Server 20.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-09 01:07+0000\n"
 "PO-Revision-Date: 2026-12-09 01:07+0000\n"
@@ -26,11 +26,6 @@ msgstr " Orden de compra impresa en el comprobante: %s."
 #: model:ir.model,name:account_vendor_bill_ai_import_purchase.model_account_ai_import_file
 msgid "AI vendor bill import file"
 msgstr "Archivo de importación de facturas de proveedor con IA"
-
-#. module: account_vendor_bill_ai_import_purchase
-#: model:ir.model,name:account_vendor_bill_ai_import_purchase.model_res_company
-msgid "Companies"
-msgstr "Empresas"
 
 #. module: account_vendor_bill_ai_import_purchase
 #: model:ir.model,name:account_vendor_bill_ai_import_purchase.model_res_config_settings
