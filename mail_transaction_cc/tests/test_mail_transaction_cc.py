@@ -754,6 +754,7 @@ class TestMailTransactionCc(AccountTestInvoicingCommon, MockEmail):
             with self.subTest(model=model):
                 arch = self.env[model].get_view(self.env.ref(xmlid).id, "form")["arch"]
                 self.assertIn("transaction_bcc", arch)
+        self.assertIn('invisible="partner_cc_allowed or transaction_cc_available"', arch)
 
     def test_access_rights(self):
         rule = self._create_rule(cc_emails="all@test.example.com")

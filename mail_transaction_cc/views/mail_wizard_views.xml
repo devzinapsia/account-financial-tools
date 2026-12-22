@@ -23,6 +23,9 @@
                 <field name="transaction_cc" widget="transaction_cc_emails" invisible="not transaction_cc_available or subtype_is_log" placeholder="No visible copy"/>
                 <field name="transaction_bcc" widget="transaction_cc_emails" invisible="not transaction_cc_available or subtype_is_log" placeholder="No hidden copy"/>
             </xpath>
+            <xpath expr="//field[@name='partner_cc_allowed']" position="attributes">
+                <attribute name="invisible">partner_cc_allowed or transaction_cc_available</attribute>
+            </xpath>
         </field>
     </record>
 </odoo>

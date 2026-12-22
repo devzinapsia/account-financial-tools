@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-inherit="mail.Composer" t-inherit-mode="extension">
+        <xpath expr="//button[@t-if='!this.chatterState.isCcEnabled']" position="attributes">
+            <attribute name="t-if">!this.chatterState.isCcEnabled and !this.transactionCc.available</attribute>
+        </xpath>
         <xpath expr="//RecipientsInput[@recipientType=&quot;'cc'&quot;]/.." position="after">
             <t t-if="this.transactionCc.available">
                 <div class="d-flex align-items-center o-mail-TransactionCc">

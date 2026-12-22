@@ -25,6 +25,9 @@ CODE = """
         const input = document.querySelector(".o-mail-TransactionCc input");
         return input && input.value === "all@test.example.com";
     });
+    if ([...document.querySelectorAll(".o-mail-Composer button")].some((el) => el.textContent.trim() === "Cc")) {
+        throw new Error("Odoo's own Cc button must be hidden");
+    }
     const bcc = document.querySelector(".o-mail-TransactionBcc input");
     type(bcc, "@mtcc_hidden");
     bcc.dispatchEvent(new Event("change", { bubbles: true }));
