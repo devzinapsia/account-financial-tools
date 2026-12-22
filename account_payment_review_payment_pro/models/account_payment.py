@@ -13,9 +13,11 @@ class AccountPayment(models.Model):
         convert it to company currency to compare it with the setting.
         """
         self.ensure_one()
-        if not self.use_payment_pro:
-            return super()._review_amount()
         company = self.company_id
+        # Not the payment's own use_payment_pro: it is False when its payment
+        # method has no outstanding account, as in a bundle's main payment.
+        if not company.use_payment_pro:
+            return super()._review_amount()
         currency = self.destination_currency_id or self.currency_id
         amount = abs(self.payment_total)
         if currency == company.currency_id:
