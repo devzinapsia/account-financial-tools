@@ -17,3 +17,5 @@ flow too:
 
 It installs automatically once both ``account_vendor_bill_authorization``
 and ``account_payment_pro`` are present.
+
+This version of the module is for Odoo 20.0.

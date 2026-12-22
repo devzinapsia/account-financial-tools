@@ -1,6 +1,6 @@
 {
     "name": "Autorización de facturas de proveedor - Payment Pro",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "summary": "Integra la autorización de facturas de proveedor con account_payment_pro "
     "de ingadhoc: los recibos no incluyen facturas pendientes de autorización y no se "
     "puede pagar al confirmar una factura que la requiere.",
