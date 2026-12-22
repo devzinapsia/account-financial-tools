@@ -32,6 +32,8 @@ Payments, opening balances and any document without analytic distribution
 (or without income/expense lines, for the accounts column) stay empty. The
 real analytic distribution, analytic items and reports are not changed.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::

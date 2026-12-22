@@ -15,7 +15,7 @@ class TestAccountLedgerAnalytic(AccountTestInvoicingCommon):
         Plan = cls.env["account.analytic.plan"]
         Account = cls.env["account.analytic.account"]
         cls.project_plan = Plan.create({"name": "Test projects"})
-        cls.env["ir.config_parameter"].sudo().set_param("analytic.project_plan", cls.project_plan.id)
+        cls.env["ir.config_parameter"].sudo().set_int("analytic.project_plan", cls.project_plan.id)
         cls.cost_plan = Plan.create({"name": "Test cost centers"})
         cls.proj_a = Account.create({"name": "Tower", "code": "125", "plan_id": cls.project_plan.id})
         cls.proj_b = Account.create({"name": "Airport", "code": "101", "plan_id": cls.project_plan.id})

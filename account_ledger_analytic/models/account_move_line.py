@@ -71,8 +71,8 @@ class AccountMoveLine(models.Model):
     def _ledger_project_plan(self):
         """Project plan as configured in Odoo (``analytic.project_plan``);
         an empty recordset when it is not set."""
-        plan_id = self.env["ir.config_parameter"].sudo().get_param("analytic.project_plan")
-        plan = self.env["account.analytic.plan"].sudo().browse(int(plan_id or 0)).exists()
+        plan_id = self.env["ir.config_parameter"].sudo().get_int("analytic.project_plan")
+        plan = self.env["account.analytic.plan"].sudo().browse(plan_id).exists()
         return plan
 
     def _ledger_source_lines(self):
