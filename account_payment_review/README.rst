@@ -29,6 +29,8 @@ Review statuses:
 
 Customer payments are not part of the circuit.
 
+This version of the module is for Odoo 20.0.
+
 **Table of contents**
 
 .. contents::

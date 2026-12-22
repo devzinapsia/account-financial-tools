@@ -111,7 +111,7 @@
                 <field name="review_user_id"/>
                 <field name="review_issuer_id"/>
             </field>
-            <filter name="reconciled" position="after">
+            <filter name="outstanding" position="after">
                 <separator/>
                 <filter string="Pending review" name="review_pending"
                         domain="[('review_state', '=', 'pending'), ('review_is_reviewable', '=', True)]"/>

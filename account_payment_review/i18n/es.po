@@ -4,7 +4,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 19.0+e\n"
+"Project-Id-Version: Odoo Server 20.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-10-13 00:24+0000\n"
 "PO-Revision-Date: 2026-10-13 00:24+0000\n"
@@ -114,11 +114,6 @@ msgstr "Comentario que dejó el revisor en la última revisión."
 #: code:addons/account_payment_review/models/account_review_mixin.py:0
 msgid "Comment:"
 msgstr "Comentario:"
-
-#. module: account_payment_review
-#: model:ir.model,name:account_payment_review.model_res_company
-msgid "Companies"
-msgstr "Compañías"
 
 #. module: account_payment_review
 #: model:ir.model,name:account_payment_review.model_res_config_settings
@@ -696,3 +691,8 @@ msgstr "No tiene permiso para responder las observaciones de %s."
 #: code:addons/account_payment_review/models/account_review_mixin.py:0
 msgid "You can't review payments you registered or confirmed yourself: %s"
 msgstr "No puede revisar pagos que usted mismo registró o confirmó: %s"
+
+#. module: account_payment_review
+#: model:res.groups.privilege,placeholder:account_payment_review.res_groups_privilege_payment_review
+msgid "No"
+msgstr "No"

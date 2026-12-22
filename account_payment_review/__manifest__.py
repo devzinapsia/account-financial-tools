@@ -1,6 +1,6 @@
 {
     "name": "Revisión de órdenes de pago",
-    "version": "19.0.1.2.0",
+    "version": "20.0.1.2.0",
     "summary": "Control interno posterior de los pagos a proveedores ya confirmados: "
     "un revisor los firma como revisados o deja observaciones que el emisor responde.",
     "author": "Zinapsia",
@@ -10,7 +10,6 @@
     "depends": ["account", "mail"],
     "data": [
         "security/account_payment_review_security.xml",
-        "security/ir.model.access.csv",
         "data/mail_message_subtype_data.xml",
         "data/mail_activity_type_data.xml",
         "views/account_payment_views.xml",
@@ -18,6 +17,7 @@
         "wizards/account_payment_review_wizard_views.xml",
         "wizards/account_payment_review_answer_wizard_views.xml",
         "views/menus.xml",
+        "security/ir.access.csv",
     ],
     "assets": {
         "web.assets_backend": [

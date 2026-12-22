@@ -15,7 +15,7 @@ def post_init_hook(env):
            SET review_state = 'not_required',
                review_issuer_id = create_uid
          WHERE review_state IS NULL
-           AND state IN ('in_process', 'paid')
+           AND state IN ('paid', 'reconciled')
            AND payment_type = 'outbound'
            AND partner_type = 'supplier'
         """

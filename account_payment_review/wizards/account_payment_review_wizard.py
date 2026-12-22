@@ -49,6 +49,8 @@ class AccountPaymentReviewWizard(models.TransientModel):
 
     def action_confirm(self):
         self.ensure_one()
+        # Without access the lines look empty instead of raising an error.
+        self.check_access("write")
         if not self.line_ids:
             raise UserError(_("There are no payments left to review."))
         if self.is_single:

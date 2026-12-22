@@ -82,7 +82,7 @@ class TestAccountPaymentReview(AccountTestInvoicingCommon):
         payment = self._create_payment(post=False)
         self.assertFalse(payment.review_state, "A draft payment is outside the review circuit.")
         payment.with_user(self.accountant).action_post()
-        self.assertIn(payment.state, ("in_process", "paid"))
+        self.assertIn(payment.state, ("paid", "reconciled"))
         self.assertEqual(payment.review_state, "pending")
         self.assertTrue(payment.review_is_reviewable)
         self.assertEqual(payment.review_issuer_id, self.accountant, "The issuer is whoever confirmed the payment.")
@@ -396,3 +396,26 @@ class TestAccountPaymentReview(AccountTestInvoicingCommon):
         self.assertFalse(move_writes, "Reviewing must never write the payment's journal entry.")
         self.assertEqual(payment.state, state)
         self.assertEqual(move.line_ids.read(["account_id", "balance", "reconciled"]), lines)
+
+    def test_views_load(self):
+        for xmlid, view_type in (("view_account_payment_form", "form"), ("view_account_payment_search", "search")):
+            with self.subTest(view=xmlid):
+                view = self.env.ref(f"account.{xmlid}")
+                self.assertIn("review", self.env["account.payment"].get_view(view.id, view_type)["arch"])
+        for model in ("account.payment.review.wizard", "account.payment.review.answer.wizard"):
+            with self.subTest(model=model):
+                self.assertTrue(self.env[model].with_user(self.reviewer_issuer).get_view(view_type="form")["arch"])
+
+    def test_wizard_access_rights(self):
+        review = self.env["account.payment.review.wizard"]
+        answer = self.env["account.payment.review.answer.wizard"]
+        self.assertTrue(review.with_user(self.reviewer).has_access("create"))
+        self.assertFalse(review.with_user(self.accountant).has_access("create"))
+        self.assertTrue(answer.with_user(self.accountant).has_access("create"))
+
+    def test_reconciled_payment_is_reviewable(self):
+        """A payment already matched with the bank is still in the review circuit."""
+        payment = self._create_payment(post=False)
+        payment.write({"state": "reconciled"})
+        self.assertEqual(payment.review_state, "pending")
+        self.assertTrue(payment.review_is_reviewable)

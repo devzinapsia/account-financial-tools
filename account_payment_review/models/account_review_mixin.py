@@ -96,6 +96,11 @@ class AccountReviewMixin(models.AbstractModel):
         search="_search_review_is_reviewable",
     )
 
+    @api.model
+    def _valid_field_parameter(self, field, name):
+        # The models using this mixin also inherit mail.thread.
+        return name == "tracking" or super()._valid_field_parameter(field, name)
+
     # ------------------------------------------------------------------
     # Hooks to implement on the inheriting model
     # ------------------------------------------------------------------

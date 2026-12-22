@@ -1,7 +1,7 @@
 from odoo import _, api, models
 from odoo.tools.safe_eval import safe_eval
 
-CONFIRMED_STATES = ("in_process", "paid")
+CONFIRMED_STATES = ("paid", "reconciled")
 
 
 class AccountPayment(models.Model):
@@ -86,7 +86,7 @@ class AccountPayment(models.Model):
 
     def write(self, vals):
         # Confirmation is detected on the state transition rather than in
-        # action_post(): the "Register Payment" wizard writes 'in_process'
+        # action_post(): the "Register Payment" wizard writes 'paid'
         # on its own before calling action_post(), and action_post() itself
         # only assigns the state.
         to_confirm = to_reset = self.browse()
