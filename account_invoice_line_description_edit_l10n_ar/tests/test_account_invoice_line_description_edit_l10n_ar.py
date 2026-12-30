@@ -20,7 +20,8 @@ class TestAccountInvoiceLineDescriptionEditL10nAr(TestArCommon):
         wizard = self.env[action["res_model"]].browse(action["res_id"])
         wizard.line_ids[:1].name = "Edited OC 123"
         wizard.action_confirm()
-        self.assertIn("Edited OC 123", invoice.invoice_line_ids.mapped("name"))
+        line = invoice.invoice_line_ids[:1]
+        self.assertEqual(line.name, f"{line.product_id.display_name}\nEdited OC 123")
 
     def test_export_invoice_not_editable(self):
         invoice = self._create_invoice_ar(

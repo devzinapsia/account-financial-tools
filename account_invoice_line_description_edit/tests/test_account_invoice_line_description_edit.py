@@ -16,6 +16,8 @@ class TestAccountInvoiceLineDescriptionEdit(AccountTestInvoicingCommon):
         cls.env.user.group_ids |= cls.env.ref("analytic.group_analytic_accounting")
         plan = cls.env["account.analytic.plan"].create({"name": "Test plan"})
         cls.analytic = cls.env["account.analytic.account"].create({"name": "Tower", "plan_id": plan.id})
+        cls.label_a = cls.product_a.display_name
+        cls.label_b = cls.product_b.display_name
 
     def _invoice(self, move_type="out_invoice", post=True):
         move = self.env["account.move"].create({
@@ -26,17 +28,19 @@ class TestAccountInvoiceLineDescriptionEdit(AccountTestInvoicingCommon):
                 Command.create({"display_type": "line_section", "name": "Section A"}),
                 Command.create({
                     "product_id": self.product_a.id,
-                    "name": "Camera bullet",
+                    "name": f"{self.label_a}\nCamera bullet",
                     "quantity": 2,
                     "price_unit": 100,
                     "analytic_distribution": {str(self.analytic.id): 100},
                 }),
                 Command.create({
+                    # Label typed by hand, without the product name.
                     "product_id": self.product_b.id,
                     "name": "Camera fisheye",
                     "quantity": 1,
                     "price_unit": 50,
                 }),
+                Command.create({"name": "Free text line", "quantity": 1, "price_unit": 10}),
                 Command.create({"display_type": "line_note", "name": "A note"}),
             ],
         })
@@ -48,52 +52,84 @@ class TestAccountInvoiceLineDescriptionEdit(AccountTestInvoicingCommon):
         action = move.action_open_line_description_edit()
         return self.env[action["res_model"]].browse(action["res_id"])
 
-    def _set_name(self, wizard, old_name, new_name):
-        wizard.line_ids.filtered(lambda line: line.move_line_id.name == old_name).name = new_name
+    def _wline(self, wizard, product=None, name=None):
+        if product:
+            return wizard.line_ids.filtered(lambda line: line.move_line_id.product_id == product)
+        return wizard.line_ids.filtered(lambda line: line.name == name)
 
-    def test_edit_description_only(self):
+    def _line(self, invoice, product):
+        return invoice.invoice_line_ids.filtered(lambda line: line.product_id == product)
+
+    def test_wizard_shows_only_extra_text(self):
+        invoice = self._invoice()
+        wizard = self._wizard(invoice)
+        self.assertEqual(len(wizard.line_ids), 5, "Sections, notes and all invoice lines are offered")
+        wline = self._wline(wizard, self.product_a)
+        self.assertEqual(wline.product_label, self.label_a)
+        self.assertEqual(wline.name, "Camera bullet", "The product name is not part of the editable text")
+        self.assertFalse(self._wline(wizard, name="Free text line").product_label)
+
+    def test_edit_keeps_product_name(self):
         invoice = self._invoice()
         amounts = (invoice.amount_untaxed, invoice.amount_tax, invoice.amount_total)
         balances = invoice.line_ids.sorted("id").mapped("balance")
         wizard = self._wizard(invoice)
-        self.assertEqual(len(wizard.line_ids), 4, "Sections, notes and product lines are offered")
-        self._set_name(wizard, "Camera fisheye", "Camera fisheye\nOC 4700040839 / ID 21753")
+        self._wline(wizard, self.product_a).name = "Camera bullet\nOC 4700040839 / ID 21753"
         wizard.action_confirm()
 
-        line = invoice.invoice_line_ids.filtered(lambda line: line.product_id == self.product_b)
-        self.assertEqual(line.name, "Camera fisheye\nOC 4700040839 / ID 21753")
+        self.assertEqual(self._line(invoice, self.product_a).name, f"{self.label_a}\nCamera bullet\nOC 4700040839 / ID 21753")
         self.assertEqual(invoice.state, "posted")
         self.assertEqual((invoice.amount_untaxed, invoice.amount_tax, invoice.amount_total), amounts)
         self.assertEqual(invoice.line_ids.sorted("id").mapped("balance"), balances)
-        other = invoice.invoice_line_ids.filtered(lambda line: line.product_id == self.product_a)
-        self.assertEqual(other.name, "Camera bullet", "Unchanged lines are not touched")
+        self.assertEqual(self._line(invoice, self.product_b).name, "Camera fisheye", "Untouched lines are not touched")
         body = invoice.message_ids[:1].body
-        self.assertIn("Camera fisheye", body)
         self.assertIn("OC 4700040839", body)
 
-    def test_edit_section_and_note(self):
+    def test_replace_all_text_keeps_product_name(self):
         invoice = self._invoice()
         wizard = self._wizard(invoice)
-        self._set_name(wizard, "Section A", "Section B")
-        self._set_name(wizard, "A note", "Another note")
+        self._wline(wizard, self.product_a).name = "Something else"
+        self._wline(wizard, self.product_b).name = "Fisheye OC 9"
         wizard.action_confirm()
-        self.assertIn("Section B", invoice.invoice_line_ids.mapped("name"))
-        self.assertIn("Another note", invoice.invoice_line_ids.mapped("name"))
+        self.assertEqual(self._line(invoice, self.product_a).name, f"{self.label_a}\nSomething else")
+        self.assertEqual(self._line(invoice, self.product_b).name, f"{self.label_b}\nFisheye OC 9",
+                         "As in the invoice form, the product name is added back")
+
+    def test_clear_extra_text_leaves_product_name(self):
+        invoice = self._invoice()
+        wizard = self._wizard(invoice)
+        self._wline(wizard, self.product_a).name = False
+        wizard.action_confirm()
+        self.assertEqual(self._line(invoice, self.product_a).name, self.label_a)
+
+    def test_edit_free_text_section_and_note(self):
+        invoice = self._invoice()
+        wizard = self._wizard(invoice)
+        self._wline(wizard, name="Section A").name = "Section B"
+        self._wline(wizard, name="A note").name = "Another note"
+        self._wline(wizard, name="Free text line").name = "Completely new text"
+        wizard.action_confirm()
+        names = invoice.invoice_line_ids.mapped("name")
+        self.assertIn("Section B", names)
+        self.assertIn("Another note", names)
+        self.assertIn("Completely new text", names)
 
     def test_no_change_no_message(self):
         invoice = self._invoice()
+        names = invoice.invoice_line_ids.mapped("name")
         message_count = len(invoice.message_ids)
         self._wizard(invoice).action_confirm()
         self.assertEqual(len(invoice.message_ids), message_count)
+        self.assertEqual(invoice.invoice_line_ids.mapped("name"), names)
 
     def test_analytic_lines_follow(self):
         invoice = self._invoice()
-        line = invoice.invoice_line_ids.filtered(lambda line: line.product_id == self.product_a)
+        line = self._line(invoice, self.product_a)
         self.assertTrue(line.analytic_line_ids)
         wizard = self._wizard(invoice)
-        self._set_name(wizard, "Camera bullet", "Camera bullet OC 123")
+        self._wline(wizard, self.product_a).name = "Camera bullet OC 123"
         wizard.action_confirm()
-        self.assertEqual(set(line.analytic_line_ids.mapped("name")), {"Camera bullet OC 123"})
+        self.assertEqual(set(line.analytic_line_ids.mapped("name")), {f"{self.label_a}\nCamera bullet OC 123"})
 
     def test_pdf_is_detached(self):
         invoice = self._invoice()
@@ -102,7 +138,7 @@ class TestAccountInvoiceLineDescriptionEdit(AccountTestInvoicingCommon):
         old_pdf = invoice.invoice_pdf_report_id
         self.assertTrue(old_pdf)
         wizard = self._wizard(invoice)
-        self._set_name(wizard, "Camera bullet", "Camera bullet OC 123")
+        self._wline(wizard, self.product_a).name = "Camera bullet OC 123"
         wizard.action_confirm()
         invoice.invalidate_recordset(["invoice_pdf_report_id", "invoice_pdf_report_file"])
         self.assertFalse(invoice.invoice_pdf_report_id, "Next send/download regenerates the PDF")
@@ -113,21 +149,21 @@ class TestAccountInvoiceLineDescriptionEdit(AccountTestInvoicingCommon):
         invoice = self._invoice()
         invoice.company_id.fiscalyear_lock_date = fields.Date.from_string("2026-01-31")
         wizard = self._wizard(invoice)
-        self._set_name(wizard, "Camera bullet", "Camera bullet OC 123")
+        self._wline(wizard, self.product_a).name = "Camera bullet OC 123"
         wizard.action_confirm()
-        self.assertIn("Camera bullet OC 123", invoice.invoice_line_ids.mapped("name"))
+        self.assertEqual(self._line(invoice, self.product_a).name, f"{self.label_a}\nCamera bullet OC 123")
 
     def test_credit_note(self):
         refund = self._invoice(move_type="out_refund")
         wizard = self._wizard(refund)
-        self._set_name(wizard, "Camera bullet", "Returned camera")
+        self._wline(wizard, self.product_a).name = "Returned camera"
         wizard.action_confirm()
-        self.assertIn("Returned camera", refund.invoice_line_ids.mapped("name"))
+        self.assertEqual(self._line(refund, self.product_a).name, f"{self.label_a}\nReturned camera")
 
-    def test_empty_description_rejected(self):
+    def test_empty_free_text_rejected(self):
         invoice = self._invoice()
         wizard = self._wizard(invoice)
-        self._set_name(wizard, "Camera bullet", "  ")
+        self._wline(wizard, name="Free text line").name = "  "
         with self.assertRaises(UserError):
             wizard.action_confirm()
 
@@ -145,6 +181,6 @@ class TestAccountInvoiceLineDescriptionEdit(AccountTestInvoicingCommon):
         invoice = self._invoice()
         wizard = self._wizard(invoice)
         invoice.button_draft()
-        self._set_name(wizard, "Camera bullet", "Camera bullet OC 123")
+        self._wline(wizard, self.product_a).name = "Camera bullet OC 123"
         with self.assertRaises(UserError):
             wizard.action_confirm()

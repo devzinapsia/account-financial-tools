@@ -5,6 +5,9 @@ be reset to draft or cancelled with a credit note and issued again.
 This module adds an **Edit descriptions** button on posted customer invoices,
 credit notes and receipts. It opens a window with the document lines
 (products, sections and notes) where only the description can be changed.
+On lines with a product, the product name always stays at the start of the
+label, as in the invoice form: only the additional description below it is
+edited.
 Amounts, products, quantities, taxes and the accounting entry stay exactly as
 they are, the same way the document reference can be edited on a posted
 document.

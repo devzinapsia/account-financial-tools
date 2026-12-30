@@ -37,12 +37,17 @@ class AccountMove(models.Model):
     def action_open_line_description_edit(self):
         self.ensure_one()
         self._check_line_description_editable()
+        line_commands = []
+        for line in self.invoice_line_ids.sorted(lambda line: (line.sequence, line.id)):
+            product_label, description = line._split_product_label_and_description()
+            line_commands.append(Command.create({
+                "move_line_id": line.id,
+                "product_label": product_label,
+                "name": description,
+            }))
         wizard = self.env["account.move.description.edit"].create({
             "move_id": self.id,
-            "line_ids": [
-                Command.create({"move_line_id": line.id, "name": line.name})
-                for line in self.invoice_line_ids.sorted(lambda line: (line.sequence, line.id))
-            ],
+            "line_ids": line_commands,
         })
         return {
             "type": "ir.actions.act_window",
@@ -52,3 +57,31 @@ class AccountMove(models.Model):
             "view_mode": "form",
             "target": "new",
         }
+
+
+class AccountMoveLine(models.Model):
+    _inherit = "account.move.line"
+
+    def _split_product_label_and_description(self):
+        """Split the label of a product line into the product name and the extra text.
+
+        Odoo stores the label of a product line as "<product name>\n<extra text>"
+        and its invoice form only lets the user edit the extra text, adding the
+        product name back when saving. Do the same: return the product name to
+        keep and the text to edit. Lines without product return no product name.
+        """
+        self.ensure_one()
+        name = self.name or ""
+        if self.display_type != "product" or not self.product_id:
+            return False, name
+        candidates = {
+            self.product_id.display_name,
+            self.product_id.with_context(lang=self.move_id.partner_id.lang).display_name,
+        }
+        product_label = self.product_id.display_name
+        for candidate in sorted(filter(None, candidates), key=len, reverse=True):
+            if candidate in name:
+                product_label = candidate
+                name = name.replace(candidate, "", 1)
+                break
+        return product_label, name.strip()

@@ -1,6 +1,6 @@
 {
     "name": "Edición de descripciones en facturas emitidas",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "summary": "Permite corregir o completar las descripciones de las líneas "
     "de facturas y notas de crédito de clientes ya validadas, sin tocar "
     "importes ni artículos.",

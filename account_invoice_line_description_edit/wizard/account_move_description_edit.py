@@ -34,11 +34,20 @@ class AccountMoveDescriptionEdit(models.TransientModel):
             line = wizard_line.move_line_id
             if line.move_id != move:
                 raise UserError(_("The line does not belong to this document."))
-            new_name = (wizard_line.name or "").strip("\n")
+            description = (wizard_line.name or "").strip()
+            if description == line._split_product_label_and_description()[1]:
+                continue  # untouched line: keep its label exactly as it is
+            if wizard_line.product_label:
+                # The product name always stays, as in the invoice form.
+                new_name = wizard_line.product_label
+                if description:
+                    new_name = f"{new_name}\n{description}"
+            else:
+                new_name = description
+                if not new_name:
+                    raise UserError(_("The description of a line cannot be empty."))
             if (line.name or "") == new_name:
                 continue
-            if not new_name.strip():
-                raise UserError(_("The description of a line cannot be empty."))
             changes.append((line, line.name, new_name))
         if not changes:
             return {"type": "ir.actions.act_window_close"}
@@ -86,4 +95,9 @@ class AccountMoveDescriptionEditLine(models.TransientModel):
     quantity = fields.Float(related="move_line_id.quantity")
     currency_id = fields.Many2one(related="move_line_id.currency_id")
     price_subtotal = fields.Monetary(related="move_line_id.price_subtotal")
+    product_label = fields.Char(
+        string="Product name",
+        readonly=True,
+        help="Product name kept at the start of the line label. Only the text below it can be edited.",
+    )
     name = fields.Text(string="Description")

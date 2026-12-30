@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 16:35+0000\n"
-"PO-Revision-Date: 2026-12-30 16:35+0000\n"
+"POT-Creation-Date: 2026-12-30 18:17+0000\n"
+"PO-Revision-Date: 2026-12-30 18:17+0000\n"
 "Last-Translator: Zinapsia\n"
 "Language-Team: \n"
 "Language: es\n"
@@ -88,6 +88,10 @@ msgid "Journal Entry"
 msgstr "Asiento contable"
 
 #. module: account_invoice_line_description_edit
+msgid "Journal Item"
+msgstr "Apunte contable"
+
+#. module: account_invoice_line_description_edit
 msgid "Journal item"
 msgstr "Apunte contable"
 
@@ -115,6 +119,14 @@ msgstr "Líneas"
 
 #. module: account_invoice_line_description_edit
 msgid ""
+"On lines with a product, the product name always stays: only the additional"
+" description below it is edited."
+msgstr ""
+"En las líneas con producto, el nombre del producto se mantiene siempre: "
+"solo se edita la descripción adicional que va debajo."
+
+#. module: account_invoice_line_description_edit
+msgid ""
 "Only the descriptions can be changed. Amounts, products and taxes stay as "
 "they are."
 msgstr ""
@@ -124,6 +136,18 @@ msgstr ""
 #. module: account_invoice_line_description_edit
 msgid "Product"
 msgstr "Producto"
+
+#. module: account_invoice_line_description_edit
+msgid "Product name"
+msgstr "Nombre del producto"
+
+#. module: account_invoice_line_description_edit
+msgid ""
+"Product name kept at the start of the line label. Only the text below it "
+"can be edited."
+msgstr ""
+"Nombre del producto que se mantiene al inicio de la descripción de la "
+"línea. Solo se puede editar el texto debajo."
 
 #. module: account_invoice_line_description_edit
 msgid "Quantity"

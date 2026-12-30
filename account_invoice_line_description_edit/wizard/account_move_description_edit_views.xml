@@ -7,6 +7,7 @@
             <form string="Edit descriptions">
                 <div class="alert alert-info" role="alert">
                     <p class="mb-1">Only the descriptions can be changed. Amounts, products and taxes stay as they are.</p>
+                    <p class="mb-1">On lines with a product, the product name always stays: only the additional description below it is edited.</p>
                     <p class="mb-0">The change is logged in the chatter and the PDF is regenerated the next time it is sent or downloaded.</p>
                 </div>
                 <field name="move_id" invisible="1"/>
@@ -17,8 +18,9 @@
                         <field name="display_type" column_invisible="1"/>
                         <field name="currency_id" column_invisible="1"/>
                         <field name="move_line_id" column_invisible="1"/>
+                        <field name="product_label" column_invisible="1"/>
                         <field name="product_id" readonly="1"/>
-                        <field name="name" widget="text" required="1"/>
+                        <field name="name" widget="text" required="not product_label"/>
                         <field name="quantity" readonly="1" invisible="display_type != 'product'"/>
                         <field name="price_subtotal" readonly="1" invisible="display_type != 'product'"/>
                     </list>

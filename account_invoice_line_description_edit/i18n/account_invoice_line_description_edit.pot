@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 16:35+0000\n"
-"PO-Revision-Date: 2026-12-30 16:35+0000\n"
+"POT-Creation-Date: 2026-12-30 18:17+0000\n"
+"PO-Revision-Date: 2026-12-30 18:17+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -60,6 +60,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move__display_name
 #: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit__display_name
 #: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit_line__display_name
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_line__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -95,12 +96,18 @@ msgstr ""
 #: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move__id
 #: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit__id
 #: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit_line__id
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_line__id
 msgid "ID"
 msgstr ""
 
 #. module: account_invoice_line_description_edit
 #: model:ir.model,name:account_invoice_line_description_edit.model_account_move
 msgid "Journal Entry"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model,name:account_invoice_line_description_edit.model_account_move_line
+msgid "Journal Item"
 msgstr ""
 
 #. module: account_invoice_line_description_edit
@@ -140,6 +147,13 @@ msgstr ""
 #. module: account_invoice_line_description_edit
 #: model_terms:ir.ui.view,arch_db:account_invoice_line_description_edit.view_account_move_description_edit_form
 msgid ""
+"On lines with a product, the product name always stays: only the additional "
+"description below it is edited."
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model_terms:ir.ui.view,arch_db:account_invoice_line_description_edit.view_account_move_description_edit_form
+msgid ""
 "Only the descriptions can be changed. Amounts, products and taxes stay as "
 "they are."
 msgstr ""
@@ -147,6 +161,18 @@ msgstr ""
 #. module: account_invoice_line_description_edit
 #: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit_line__product_id
 msgid "Product"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit_line__product_label
+msgid "Product name"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model.fields,help:account_invoice_line_description_edit.field_account_move_description_edit_line__product_label
+msgid ""
+"Product name kept at the start of the line label. Only the text below it can"
+" be edited."
 msgstr ""
 
 #. module: account_invoice_line_description_edit
