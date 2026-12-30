@@ -1,0 +1,41 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# * account_invoice_line_description_edit_l10n_ar
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-30 16:35+0000\n"
+"PO-Revision-Date: 2026-12-30 16:35+0000\n"
+"Last-Translator: Zinapsia\n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.10.3\n"
+
+#. module: account_invoice_line_description_edit_l10n_ar
+msgid "Display Name"
+msgstr "Nombre para mostrar"
+
+#. module: account_invoice_line_description_edit_l10n_ar
+msgid "ID"
+msgstr "ID"
+
+#. module: account_invoice_line_description_edit_l10n_ar
+msgid "Journal Entry"
+msgstr "Asiento contable"
+
+#. module: account_invoice_line_description_edit_l10n_ar
+#. odoo-python
+#: code:addons/account_invoice_line_description_edit_l10n_ar/models/account_move.py
+#, python-format
+msgid ""
+"The line descriptions of %s are reported to ARCA, they cannot be edited. "
+"Issue a credit note and a new document instead."
+msgstr ""
+"Las descripciones de las líneas de %s se informan a ARCA, no se pueden "
+"editar. Emita una nota de crédito y un nuevo comprobante."
+
