@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_account_move_description_edit,account.move.description.edit,model_account_move_description_edit,account.group_account_invoice,1,1,1,1
+access_account_move_description_edit_line,account.move.description.edit.line,model_account_move_description_edit_line,account.group_account_invoice,1,1,1,1

@@ -1,0 +1,181 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# * account_invoice_line_description_edit
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-30 16:35+0000\n"
+"PO-Revision-Date: 2026-12-30 16:35+0000\n"
+"Last-Translator: Zinapsia\n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.10.3\n"
+
+#. module: account_invoice_line_description_edit
+#. odoo-python
+#: code:addons/account_invoice_line_description_edit/models/account_move.py
+#, python-format
+msgid "%s is protected by a hash, its descriptions cannot be edited."
+msgstr "%s está protegido por un hash, no se pueden editar sus descripciones."
+
+#. module: account_invoice_line_description_edit
+msgid "Created by"
+msgstr "Creado por"
+
+#. module: account_invoice_line_description_edit
+msgid "Created on"
+msgstr "Creado el"
+
+#. module: account_invoice_line_description_edit
+msgid "Currency"
+msgstr "Moneda"
+
+#. module: account_invoice_line_description_edit
+msgid "Description"
+msgstr "Descripción"
+
+#. module: account_invoice_line_description_edit
+#. odoo-python
+#: code:addons/account_invoice_line_description_edit/models/account_move.py
+msgid ""
+"Descriptions can only be edited on posted customer invoices and credit "
+"notes."
+msgstr ""
+"Las descripciones solo se pueden editar en facturas y notas de crédito de "
+"clientes validadas."
+
+#. module: account_invoice_line_description_edit
+msgid "Discard"
+msgstr "Descartar"
+
+#. module: account_invoice_line_description_edit
+msgid "Display Name"
+msgstr "Nombre para mostrar"
+
+#. module: account_invoice_line_description_edit
+msgid "Display Type"
+msgstr "Tipo de visualización"
+
+#. module: account_invoice_line_description_edit
+msgid "Document"
+msgstr "Comprobante"
+
+#. module: account_invoice_line_description_edit
+#. odoo-python
+#: code:addons/account_invoice_line_description_edit/models/account_move.py
+msgid "Edit descriptions"
+msgstr "Editar descripciones"
+
+#. module: account_invoice_line_description_edit
+msgid "Edit line descriptions of a posted invoice"
+msgstr "Editar descripciones de líneas de una factura validada"
+
+#. module: account_invoice_line_description_edit
+msgid "Edit line descriptions of a posted invoice (line)"
+msgstr "Editar descripciones de líneas de una factura validada (línea)"
+
+#. module: account_invoice_line_description_edit
+msgid "ID"
+msgstr "ID"
+
+#. module: account_invoice_line_description_edit
+msgid "Journal Entry"
+msgstr "Asiento contable"
+
+#. module: account_invoice_line_description_edit
+msgid "Journal item"
+msgstr "Apunte contable"
+
+#. module: account_invoice_line_description_edit
+msgid "Last Updated by"
+msgstr "Última actualización por"
+
+#. module: account_invoice_line_description_edit
+msgid "Last Updated on"
+msgstr "Última actualización el"
+
+#. module: account_invoice_line_description_edit
+msgid "Line Description Editable"
+msgstr "Descripciones de líneas editables"
+
+#. module: account_invoice_line_description_edit
+#. odoo-python
+#: code:addons/account_invoice_line_description_edit/wizard/account_move_description_edit.py
+msgid "Line descriptions edited:"
+msgstr "Descripciones de líneas editadas:"
+
+#. module: account_invoice_line_description_edit
+msgid "Lines"
+msgstr "Líneas"
+
+#. module: account_invoice_line_description_edit
+msgid ""
+"Only the descriptions can be changed. Amounts, products and taxes stay as "
+"they are."
+msgstr ""
+"Solo se pueden cambiar las descripciones. Los importes, productos e "
+"impuestos no se modifican."
+
+#. module: account_invoice_line_description_edit
+msgid "Product"
+msgstr "Producto"
+
+#. module: account_invoice_line_description_edit
+msgid "Quantity"
+msgstr "Cantidad"
+
+#. module: account_invoice_line_description_edit
+msgid "Save"
+msgstr "Guardar"
+
+#. module: account_invoice_line_description_edit
+msgid "Subtotal"
+msgstr "Subtotal"
+
+#. module: account_invoice_line_description_edit
+msgid ""
+"Technical field: whether the line descriptions of this posted document can "
+"be edited."
+msgstr ""
+"Campo técnico: indica si se pueden editar las descripciones de las líneas "
+"de este comprobante validado."
+
+#. module: account_invoice_line_description_edit
+msgid ""
+"The change is logged in the chatter and the PDF is regenerated the next "
+"time it is sent or downloaded."
+msgstr ""
+"El cambio queda registrado en el historial y el PDF se regenera la próxima "
+"vez que se envía o descarga."
+
+#. module: account_invoice_line_description_edit
+#. odoo-python
+#: code:addons/account_invoice_line_description_edit/wizard/account_move_description_edit.py
+msgid "The description of a line cannot be empty."
+msgstr "La descripción de una línea no puede estar vacía."
+
+#. module: account_invoice_line_description_edit
+#. odoo-python
+#: code:addons/account_invoice_line_description_edit/wizard/account_move_description_edit.py
+msgid "The line does not belong to this document."
+msgstr "La línea no pertenece a este comprobante."
+
+#. module: account_invoice_line_description_edit
+msgid ""
+"The optional quantity expressed by this line, eg: number of product sold. "
+"The quantity is not a legal requirement but is very useful for some "
+"reports."
+msgstr ""
+"La cantidad opcional expresada por esta línea, por ejemplo: número de "
+"productos vendidos. La cantidad no es un requisito legal pero es muy útil "
+"para algunos informes."
+
+#. module: account_invoice_line_description_edit
+msgid "Wizard"
+msgstr "Asistente"
+

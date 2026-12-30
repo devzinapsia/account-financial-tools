@@ -1,0 +1,204 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* account_invoice_line_description_edit
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-30 16:35+0000\n"
+"PO-Revision-Date: 2026-12-30 16:35+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: account_invoice_line_description_edit
+#. odoo-python
+#: code:addons/account_invoice_line_description_edit/models/account_move.py:0
+msgid "%s is protected by a hash, its descriptions cannot be edited."
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit__create_uid
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit_line__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit__create_date
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit_line__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit_line__currency_id
+msgid "Currency"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit_line__name
+msgid "Description"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#. odoo-python
+#: code:addons/account_invoice_line_description_edit/models/account_move.py:0
+msgid ""
+"Descriptions can only be edited on posted customer invoices and credit "
+"notes."
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model_terms:ir.ui.view,arch_db:account_invoice_line_description_edit.view_account_move_description_edit_form
+msgid "Discard"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move__display_name
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit__display_name
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit_line__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit_line__display_type
+msgid "Display Type"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit__move_id
+msgid "Document"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#. odoo-python
+#: code:addons/account_invoice_line_description_edit/models/account_move.py:0
+#: model_terms:ir.ui.view,arch_db:account_invoice_line_description_edit.view_account_move_description_edit_form
+#: model_terms:ir.ui.view,arch_db:account_invoice_line_description_edit.view_move_form
+msgid "Edit descriptions"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model,name:account_invoice_line_description_edit.model_account_move_description_edit
+msgid "Edit line descriptions of a posted invoice"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model,name:account_invoice_line_description_edit.model_account_move_description_edit_line
+msgid "Edit line descriptions of a posted invoice (line)"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move__id
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit__id
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit_line__id
+msgid "ID"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model,name:account_invoice_line_description_edit.model_account_move
+msgid "Journal Entry"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit_line__move_line_id
+msgid "Journal item"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit__write_uid
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit_line__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit__write_date
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit_line__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_bank_statement_line__line_description_editable
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move__line_description_editable
+msgid "Line Description Editable"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#. odoo-python
+#: code:addons/account_invoice_line_description_edit/wizard/account_move_description_edit.py:0
+msgid "Line descriptions edited:"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit__line_ids
+msgid "Lines"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model_terms:ir.ui.view,arch_db:account_invoice_line_description_edit.view_account_move_description_edit_form
+msgid ""
+"Only the descriptions can be changed. Amounts, products and taxes stay as "
+"they are."
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit_line__product_id
+msgid "Product"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit_line__quantity
+msgid "Quantity"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model_terms:ir.ui.view,arch_db:account_invoice_line_description_edit.view_account_move_description_edit_form
+msgid "Save"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit_line__price_subtotal
+msgid "Subtotal"
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model.fields,help:account_invoice_line_description_edit.field_account_bank_statement_line__line_description_editable
+#: model:ir.model.fields,help:account_invoice_line_description_edit.field_account_move__line_description_editable
+msgid ""
+"Technical field: whether the line descriptions of this posted document can "
+"be edited."
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model_terms:ir.ui.view,arch_db:account_invoice_line_description_edit.view_account_move_description_edit_form
+msgid ""
+"The change is logged in the chatter and the PDF is regenerated the next time"
+" it is sent or downloaded."
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#. odoo-python
+#: code:addons/account_invoice_line_description_edit/wizard/account_move_description_edit.py:0
+msgid "The description of a line cannot be empty."
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#. odoo-python
+#: code:addons/account_invoice_line_description_edit/wizard/account_move_description_edit.py:0
+msgid "The line does not belong to this document."
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model.fields,help:account_invoice_line_description_edit.field_account_move_description_edit_line__quantity
+msgid ""
+"The optional quantity expressed by this line, eg: number of product sold. "
+"The quantity is not a legal requirement but is very useful for some reports."
+msgstr ""
+
+#. module: account_invoice_line_description_edit
+#: model:ir.model.fields,field_description:account_invoice_line_description_edit.field_account_move_description_edit_line__wizard_id
+msgid "Wizard"
+msgstr ""
