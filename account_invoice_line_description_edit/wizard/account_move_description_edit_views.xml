@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_account_move_description_edit_form" model="ir.ui.view">
+        <field name="name">account.move.description.edit.form</field>
+        <field name="model">account.move.description.edit</field>
+        <field name="arch" type="xml">
+            <form string="Edit descriptions">
+                <div class="alert alert-info" role="alert">
+                    <p class="mb-1">Only the descriptions can be changed. Amounts, products and taxes stay as they are.</p>
+                    <p class="mb-1">On lines with a product, the product name always stays: only the additional description below it is edited.</p>
+                    <p class="mb-0">The change is logged in the chatter and the PDF is regenerated the next time it is sent or downloaded.</p>
+                </div>
+                <field name="move_id" invisible="1"/>
+                <field name="line_ids" nolabel="1">
+                    <list editable="bottom" create="0" delete="0"
+                          decoration-bf="display_type in ('line_section', 'line_subsection')"
+                          decoration-it="display_type == 'line_note'">
+                        <field name="display_type" column_invisible="1"/>
+                        <field name="currency_id" column_invisible="1"/>
+                        <field name="move_line_id" column_invisible="1"/>
+                        <field name="product_label" column_invisible="1"/>
+                        <field name="product_id" readonly="1"/>
+                        <field name="name" widget="text" required="not product_label"/>
+                        <field name="quantity" readonly="1" invisible="display_type != 'product'"/>
+                        <field name="price_subtotal" readonly="1" invisible="display_type != 'product'"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_confirm" string="Save" type="object" class="btn-primary" data-hotkey="q"/>
+                    <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
